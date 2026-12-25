@@ -1387,7 +1387,7 @@
 
   /* ============================================================
      Intro splash (first load only · tap to skip · auto fade ~3.2s)
-     Random 10/20 equation · pastel macaron tiles · gentle diagonal
+     4–5 random 10/20 mini equations scattered around the title
      ============================================================ */
   .intro {
     position: fixed;
@@ -1438,65 +1438,80 @@
     line-height: 1;
     color: var(--c, #ffd08a);
   }
-  .intro-equation {
-    position: relative;
-    z-index: 1;
+  .intro-layer {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: min(100vw, 460px);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .intro-eq {
+    --rot: 0deg;
+    --cx: 50%;
+    --cy: 50%;
+    --d: 0s;
+    position: absolute;
+    left: var(--cx);
+    top: var(--cy);
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    max-width: 100%;
-    padding: 10px 4px 12px;
+    gap: 3px;
     flex-wrap: nowrap;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--rot));
+    animation: introEqIn 0.55s cubic-bezier(0.2, 1.3, 0.4, 1) var(--d) both;
   }
-  .intro-equation.three-term { gap: 4px; padding: 8px 4px 10px; }
+  .intro-eq.three-term { gap: 2px; }
   .intro-tile {
     --dy: 0px;
     --tilt: 0deg;
     flex: none;
-    width: 64px;
-    height: 64px;
-    border-radius: 18px;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-family: var(--font-display);
-    font-size: 32px;
+    font-size: 18px;
     line-height: 1;
     background: var(--bg);
     color: var(--fg);
-    box-shadow: 0 4px 0 var(--sh), inset 0 2px 0 rgba(255, 255, 255, 0.7);
-    opacity: 0;
+    box-shadow: 0 2.5px 0 var(--sh), inset 0 1.5px 0 rgba(255, 255, 255, 0.7);
     transform: translateY(var(--dy)) rotate(var(--tilt));
-    animation: introTilePop 3.4s ease-in-out var(--d, 0s) both;
+    animation: introTileBob 2.3s ease-in-out calc(var(--d) + 0.4s) infinite;
   }
   .intro-tile.intro-res {
-    width: 74px;
-    font-size: 34px;
+    width: 40px;
+    font-size: 19px;
   }
-  .intro-equation.three-term .intro-tile {
-    width: 52px;
-    height: 52px;
-    border-radius: 15px;
-    font-size: 26px;
+  .intro-eq.three-term .intro-tile {
+    width: 27px;
+    height: 27px;
+    border-radius: 9px;
+    font-size: 15px;
+    box-shadow: 0 2px 0 var(--sh), inset 0 1px 0 rgba(255, 255, 255, 0.7);
   }
-  .intro-equation.three-term .intro-tile.intro-res {
-    width: 62px;
-    font-size: 28px;
+  .intro-eq.three-term .intro-tile.intro-res {
+    width: 32px;
+    font-size: 16px;
   }
   .intro-op {
     --dy: 0px;
     --tilt: 0deg;
     flex: none;
     font-family: var(--font-display);
-    font-size: 24px;
+    font-size: 15px;
     line-height: 1;
     color: #8a93a0;
-    opacity: 0;
     transform: translateY(var(--dy)) rotate(var(--tilt));
-    animation: introOpPop 0.4s ease var(--d, 0s) both;
+    animation: introTileBob 2.3s ease-in-out calc(var(--d) + 0.4s) infinite;
   }
-  .intro-equation.three-term .intro-op { font-size: 19px; }
+  .intro-eq.three-term .intro-op { font-size: 12px; }
   .intro-title {
     position: relative;
     z-index: 1;
@@ -1506,7 +1521,7 @@
     line-height: 1;
     color: #3a4450;
     opacity: 0;
-    animation: introRise 0.4s ease 0.62s forwards;
+    animation: introRise 0.4s ease 0.5s forwards;
   }
   .intro-sub {
     position: relative;
@@ -1516,20 +1531,17 @@
     color: #5f6b78;
     text-align: center;
     opacity: 0;
-    animation: introRise 0.4s ease 0.82s forwards;
+    animation: introRise 0.4s ease 0.72s forwards;
   }
-  @keyframes introTilePop {
-    0% { opacity: 0; transform: translateY(calc(var(--dy) + 14px)) rotate(var(--tilt)) scale(0.3); }
-    18% { opacity: 1; transform: translateY(calc(var(--dy) - 6px)) rotate(calc(var(--tilt) + 2deg)) scale(1.12); }
-    27% { transform: translateY(calc(var(--dy) + 2px)) rotate(var(--tilt)) scale(0.96); }
-    35% { transform: translateY(var(--dy)) rotate(var(--tilt)) scale(1); }
-    56% { transform: translateY(calc(var(--dy) - 3px)) rotate(calc(var(--tilt) + 1.5deg)) scale(1.02); }
-    76% { transform: translateY(calc(var(--dy) + 1px)) rotate(var(--tilt)) scale(0.99); }
-    100% { opacity: 1; transform: translateY(var(--dy)) rotate(var(--tilt)) scale(1); }
+  @keyframes introEqIn {
+    0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--rot)) scale(0.25); }
+    60% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--rot)) scale(1.1); }
+    80% { transform: translate(-50%, -50%) rotate(var(--rot)) scale(0.96); }
+    100% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--rot)) scale(1); }
   }
-  @keyframes introOpPop {
-    from { opacity: 0; transform: translateY(calc(var(--dy) + 10px)) rotate(var(--tilt)) scale(0.7); }
-    to { opacity: 1; transform: translateY(var(--dy)) rotate(var(--tilt)) scale(1); }
+  @keyframes introTileBob {
+    0%, 100% { transform: translateY(var(--dy)) rotate(var(--tilt)); }
+    50% { transform: translateY(calc(var(--dy) - 2px)) rotate(calc(var(--tilt) + 1.5deg)); }
   }
   @keyframes introTwinkle {
     0% { opacity: 0; transform: translate(0, 10px) scale(0.5) rotate(0deg); }
@@ -1542,8 +1554,10 @@
     to { opacity: 1; transform: none; }
   }
   @media (max-width: 359px) {
-    .intro-equation.three-term .intro-tile { width: 44px; height: 44px; font-size: 23px; }
-    .intro-equation.three-term .intro-tile.intro-res { width: 54px; font-size: 24px; }
+    .intro-eq.three-term .intro-tile { width: 24px; height: 24px; font-size: 14px; }
+    .intro-eq.three-term .intro-tile.intro-res { width: 29px; font-size: 15px; }
+    .intro-tile { width: 31px; height: 31px; font-size: 16px; }
+    .intro-tile.intro-res { width: 36px; font-size: 17px; }
   }
 
   /* Responsive polish on wide screens */
@@ -1555,15 +1569,38 @@
 </style>
 </head>
 <body>
-<!-- 인트로 스플래시: 매번 다른 10/20 수식이 약 3.2초 보이고, 탭하면 즉시 사라져요 -->
+<!-- 인트로 스플래시: 매번 다른 10/20 수식 4~5개가 로고 둘레에 흩어져 약 3.2초 보이고, 탭하면 즉시 사라져요 -->
 <div class="intro" id="introScreen" role="presentation" aria-hidden="true">
   <div class="intro-sparkles" id="introSparkles" aria-hidden="true"></div>
-  <div class="intro-equation" id="introEquation">
-    <span class="intro-tile" style="--bg:linear-gradient(180deg,#fff6d8 0%,#fff0c2 100%);--fg:#8a6516;--sh:#e3cd86;--tilt:-6deg">3</span>
-    <span class="intro-op" style="--tilt:2deg">+</span>
-    <span class="intro-tile" style="--bg:linear-gradient(180deg,#f0e9fb 0%,#e8ddf8 100%);--fg:#5d3e8c;--sh:#bca7e0;--tilt:4deg">7</span>
-    <span class="intro-op" style="--tilt:-3deg">→</span>
-    <span class="intro-tile intro-res" style="--bg:linear-gradient(180deg,#e2f5fb 0%,#d2eef7 100%);--fg:#25607a;--sh:#9fcfdd;--tilt:4deg">10</span>
+  <div class="intro-layer" id="introLayer" aria-hidden="true">
+    <div class="intro-eq" style="--cx:29%;--cy:13%;--rot:-9deg;--d:0s">
+      <span class="intro-tile" style="--bg:linear-gradient(180deg,#fff6d8 0%,#fff0c2 100%);--fg:#8a6516;--sh:#e3cd86;--tilt:-4deg;--dy:4px">3</span>
+      <span class="intro-op" style="--tilt:-2deg;--dy:0px">+</span>
+      <span class="intro-tile" style="--bg:linear-gradient(180deg,#f0e9fb 0%,#e8ddf8 100%);--fg:#5d3e8c;--sh:#bca7e0;--tilt:3deg;--dy:-4px">7</span>
+      <span class="intro-op" style="--tilt:-2deg;--dy:-2px">→</span>
+      <span class="intro-tile intro-res" style="--bg:linear-gradient(180deg,#e2f5fb 0%,#d2eef7 100%);--fg:#25607a;--sh:#9fcfdd;--tilt:3deg;--dy:-4px">10</span>
+    </div>
+    <div class="intro-eq" style="--cx:71%;--cy:22%;--rot:8deg;--d:0.22s">
+      <span class="intro-tile" style="--bg:linear-gradient(180deg,#ffeeda 0%,#ffe2c6 100%);--fg:#9a5223;--sh:#eabf94;--tilt:-4deg;--dy:-4px">2</span>
+      <span class="intro-op" style="--tilt:2deg;--dy:0px">+</span>
+      <span class="intro-tile" style="--bg:linear-gradient(180deg,#fce6f2 0%,#f8d9eb 100%);--fg:#8c3c6b;--sh:#dca8c8;--tilt:3deg;--dy:4px">8</span>
+      <span class="intro-op" style="--tilt:2deg;--dy:2px">→</span>
+      <span class="intro-tile intro-res" style="--bg:linear-gradient(180deg,#f0e9fb 0%,#e8ddf8 100%);--fg:#5d3e8c;--sh:#bca7e0;--tilt:3deg;--dy:4px">10</span>
+    </div>
+    <div class="intro-eq" style="--cx:29%;--cy:66%;--rot:9deg;--d:0.44s">
+      <span class="intro-tile" style="--bg:linear-gradient(180deg,#e6f7e9 0%,#d8f1dc 100%);--fg:#2e6e44;--sh:#a8d4b3;--tilt:-4deg;--dy:-4px">4</span>
+      <span class="intro-op" style="--tilt:2deg;--dy:0px">+</span>
+      <span class="intro-tile" style="--bg:linear-gradient(180deg,#e8edfd 0%,#dbe3fc 100%);--fg:#394f94;--sh:#a9b8e6;--tilt:3deg;--dy:4px">6</span>
+      <span class="intro-op" style="--tilt:2deg;--dy:2px">→</span>
+      <span class="intro-tile intro-res" style="--bg:linear-gradient(180deg,#e6f7e9 0%,#d8f1dc 100%);--fg:#2e6e44;--sh:#a8d4b3;--tilt:3deg;--dy:4px">10</span>
+    </div>
+    <div class="intro-eq" style="--cx:71%;--cy:78%;--rot:-7deg;--d:0.66s">
+      <span class="intro-tile" style="--bg:linear-gradient(180deg,#e2f5fb 0%,#d2eef7 100%);--fg:#25607a;--sh:#9fcfdd;--tilt:-4deg;--dy:4px">5</span>
+      <span class="intro-op" style="--tilt:-2deg;--dy:0px">+</span>
+      <span class="intro-tile" style="--bg:linear-gradient(180deg,#e4f4f1 0%,#d7edea 100%);--fg:#2b635e;--sh:#a1cdc7;--tilt:3deg;--dy:-4px">5</span>
+      <span class="intro-op" style="--tilt:-2deg;--dy:-2px">→</span>
+      <span class="intro-tile intro-res" style="--bg:linear-gradient(180deg,#e2f5fb 0%,#d2eef7 100%);--fg:#25607a;--sh:#9fcfdd;--tilt:3deg;--dy:-4px">10</span>
+    </div>
   </div>
   <div class="intro-title">텐 팝</div>
   <div class="intro-sub" id="introSub">손가락으로 이어서 10을 만들자!</div>
@@ -4832,8 +4869,8 @@
   /* ============================================================
      Init
      ============================================================ */
-  // 인트로 스플래시: 매번 다른 10/20 수식을 약 3.2초 보여 주고, 아무 곳이나 탭하면 즉시 사라져요.
-  // ?room=XXXX 초대 링크로 들어오면 인트로를 건너뛰고 바로 방으로 들어갑니다.
+  // 인트로 스플래시: 매번 다른 10/20 수식 4~5개가 로고 둘레에 흩어져 약 3.2초 보이고,
+  // 아무 곳이나 탭하면 즉시 사라져요. ?room=XXXX 초대 링크로 들어오면 인트로를 건너뛰고 바로 방으로 들어갑니다.
   (function initIntro() {
     const el = document.getElementById('introScreen');
     if (!el) return;
@@ -4848,6 +4885,14 @@
       '팡팡! 10의 배수면 다 터져요!',
       '오늘은 최고 기록 깨는 날!',
       '친구랑 같이 하면 두 배로 재밌어요!'
+    ];
+    // 로고 둘레 자리: 왼쪽 위 · 오른쪽 위 · 왼쪽 아래 · 오른쪽 아래 · 위쪽 가운데(대각선 포인트)
+    const INTRO_SLOTS = [
+      { cx: '29%', cy: '13%', rot: -9, delay: 0 },
+      { cx: '71%', cy: '22%', rot: 8, delay: 0.22 },
+      { cx: '29%', cy: '66%', rot: 9, delay: 0.44 },
+      { cx: '71%', cy: '78%', rot: -7, delay: 0.66 },
+      { cx: '50%', cy: '33%', rot: -11, delay: 0.88 }
     ];
     // 게임 타일과 같은 마카롱 파스텔 팔레트 (1~9)
     const INTRO_TILE_STYLES = {
@@ -4868,54 +4913,77 @@
       ['linear-gradient(180deg, #e6f7e9 0%, #d8f1dc 100%)', '#2e6e44', '#a8d4b3']
     ];
     const INTRO_SPARK_COLORS = ['#ffb3c1', '#ffd08a', '#ffe58a', '#a8e0b5', '#9ed8ea', '#aebdf0', '#c9b3ee', '#f0a8cf', '#9fd8d0'];
+    const INTRO_TILTS = [-4, 3, -2];
     const pick = arr => arr[Math.floor(Math.random() * arr.length)];
     const buildIntro = () => {
-      const eqEl = document.getElementById('introEquation');
+      const layer = document.getElementById('introLayer');
       const subEl = document.getElementById('introSub');
       const sparkEl = document.getElementById('introSparkles');
       if (subEl) subEl.textContent = pick(INTRO_SUBS);
-      if (eqEl) {
-        const eq = pick(INTRO_EQUATIONS);
-        const operands = eq.slice(0, -1);
-        const result = eq[eq.length - 1];
-        const threeTerm = operands.length > 2;
-        const tokens = [];
-        operands.forEach((v, i) => {
-          tokens.push({ kind: 'tile', v });
-          if (i < operands.length - 1) tokens.push({ kind: 'op', ch: '+' });
-        });
-        tokens.push({ kind: 'op', ch: '→' });
-        tokens.push({ kind: 'tile', v: result, res: true });
-        // 매번 위로 올라가는 대각선 아니면 아래로 내려가는 대각선
-        const up = Math.random() < 0.5;
-        const span = threeTerm ? 26 : 22;
-        const tilts = [-6, 4, -3];
-        const resStyle = pick(INTRO_RESULT_STYLES);
-        const slopeTilt = up ? -5 : 5;
-        eqEl.classList.toggle('three-term', threeTerm);
-        eqEl.textContent = '';
-        let tileNo = 0;
-        tokens.forEach((tk, i) => {
-          const t = tokens.length > 1 ? i / (tokens.length - 1) : 0.5;
-          const offset = (up ? (0.5 - t) : (t - 0.5)) * span;
-          const item = document.createElement('span');
-          item.style.setProperty('--dy', offset.toFixed(1) + 'px');
-          item.style.setProperty('--d', (0.06 + i * 0.085).toFixed(2) + 's');
-          if (tk.kind === 'tile') {
-            item.className = 'intro-tile' + (tk.res ? ' intro-res' : '');
-            const st = tk.res ? resStyle : (INTRO_TILE_STYLES[tk.v] || resStyle);
-            item.style.setProperty('--bg', st[0]);
-            item.style.setProperty('--fg', st[1]);
-            item.style.setProperty('--sh', st[2]);
-            item.style.setProperty('--tilt', (tk.res ? 4 : tilts[tileNo % tilts.length]) + 'deg');
-            tileNo++;
-            item.textContent = String(tk.v);
-          } else {
-            item.className = 'intro-op';
-            item.style.setProperty('--tilt', (tk.ch === '→' ? slopeTilt : slopeTilt * 0.5).toFixed(1) + 'deg');
-            item.textContent = tk.ch;
+      if (layer) {
+        // 4개 아니면 5개 — 10 만들기·20 만들기, 2타일·3타일이 섞이도록 서로 다른 수식으로 고릅니다.
+        const count = Math.random() < 0.55 ? 5 : 4;
+        let chosen = null;
+        for (let tries = 0; tries < 80 && !chosen; tries++) {
+          const shuffled = INTRO_EQUATIONS.slice();
+          for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = tmp;
           }
-          eqEl.appendChild(item);
+          const cand = shuffled.slice(0, count);
+          const has10 = cand.some(e => e[e.length - 1] === 10);
+          const has20 = cand.some(e => e[e.length - 1] === 20);
+          const hasTwo = cand.some(e => e.length === 3);
+          const hasThree = cand.some(e => e.length === 4);
+          if (has10 && has20 && hasTwo && hasThree) chosen = cand;
+        }
+        if (!chosen) chosen = INTRO_EQUATIONS.slice(0, count);
+        layer.textContent = '';
+        const slots = count === 5 ? INTRO_SLOTS : INTRO_SLOTS.slice(0, 4);
+        chosen.forEach((eq, idx) => {
+          const slot = slots[idx];
+          const operands = eq.slice(0, -1);
+          const result = eq[eq.length - 1];
+          const threeTerm = operands.length > 2;
+          const up = slot.rot < 0; // 식이 기운 방향과 같은 쪽으로 살짝 대각선
+          const span = threeTerm ? 10 : 8;
+          const resStyle = pick(INTRO_RESULT_STYLES);
+          const box = document.createElement('div');
+          box.className = 'intro-eq' + (threeTerm ? ' three-term' : '');
+          box.style.setProperty('--cx', slot.cx);
+          box.style.setProperty('--cy', slot.cy);
+          box.style.setProperty('--rot', slot.rot + 'deg');
+          box.style.setProperty('--d', slot.delay + 's');
+          const toks = [];
+          operands.forEach((v, i) => {
+            toks.push({ kind: 'tile', v });
+            if (i < operands.length - 1) toks.push({ kind: 'op', ch: '+' });
+          });
+          toks.push({ kind: 'op', ch: '→' });
+          toks.push({ kind: 'tile', v: result, res: true });
+          let tileNo = 0;
+          toks.forEach((tk, i) => {
+            const t = toks.length > 1 ? i / (toks.length - 1) : 0.5;
+            const offset = (up ? (0.5 - t) : (t - 0.5)) * span;
+            const item = document.createElement('span');
+            item.style.setProperty('--dy', offset.toFixed(1) + 'px');
+            if (tk.kind === 'tile') {
+              item.className = 'intro-tile' + (tk.res ? ' intro-res' : '');
+              const st = tk.res ? resStyle : (INTRO_TILE_STYLES[tk.v] || resStyle);
+              item.style.setProperty('--bg', st[0]);
+              item.style.setProperty('--fg', st[1]);
+              item.style.setProperty('--sh', st[2]);
+              item.style.setProperty('--tilt', (tk.res ? 3 : INTRO_TILTS[tileNo % INTRO_TILTS.length]) + 'deg');
+              tileNo++;
+              item.textContent = String(tk.v);
+            } else {
+              item.className = 'intro-op';
+              item.style.setProperty('--tilt', (tk.ch === '→' ? (up ? -3 : 3) : (up ? -1.5 : 1.5)) + 'deg');
+              item.textContent = tk.ch;
+            }
+            box.appendChild(item);
+          });
+          layer.appendChild(box);
         });
       }
       if (sparkEl) {
@@ -4926,7 +4994,7 @@
           s.className = 'intro-sparkle' + (star ? ' star' : '');
           const size = star ? 11 + Math.random() * 8 : 4 + Math.random() * 5;
           s.style.left = (7 + Math.random() * 86).toFixed(1) + '%';
-          s.style.top = (18 + Math.random() * 58).toFixed(1) + '%';
+          s.style.top = (10 + Math.random() * 80).toFixed(1) + '%';
           s.style.setProperty('--c', pick(INTRO_SPARK_COLORS));
           s.style.setProperty('--sz', size.toFixed(1) + 'px');
           s.style.setProperty('--sd', (Math.random() * 1.5).toFixed(2) + 's');
