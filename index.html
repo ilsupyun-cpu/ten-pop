@@ -2454,8 +2454,10 @@
   nickModal.addEventListener('click', e => { if (e.target === nickModal) closeNickModal(); });
   nickSave.addEventListener('click', saveNicknameFromModal);
   nickInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveNicknameFromModal(); });
+  nickInput.addEventListener('input', () => { if (nickError.textContent) nickError.textContent = ''; });
   overNickSubmit.addEventListener('click', submitOverNickname);
   overNickInput.addEventListener('keydown', e => { if (e.key === 'Enter') submitOverNickname(); });
+  overNickInput.addEventListener('input', () => { if (overNickError.textContent) overNickError.textContent = ''; });
 
   rankBtn.addEventListener('click', openRankModal);
   overRankBtn.addEventListener('click', openRankModal);
