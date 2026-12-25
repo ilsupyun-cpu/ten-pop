@@ -289,11 +289,18 @@
     text-overflow: ellipsis;
     padding: 0 12px;
   }
+  /* 선택 중에는 합계·정답 힌트 없이 차분한 중립색만 (합이 얼마인지 스포일러 금지) */
+  .sum-pill.selecting {
+    background: #eef2f7;
+    border-color: #b9c6d6;
+    color: #3f4c60;
+  }
   .sum-pill.under {
     background: #e3f2fb;
     border-color: #a9d4ea;
     color: #2b617c;
   }
+  /* 💡 힌트 버튼을 눌렀을 때만 쓰는 힌트 결과 색 */
   .sum-pill.exact {
     background: #e4f5e9;
     border-color: #8ecfa5;
@@ -608,27 +615,14 @@
   .tile[data-val="8"] .tile-face { background: linear-gradient(180deg, #fce6f2 0%, #f8d9eb 100%); color: #8c3c6b; box-shadow: 0 3px 0 #dca8c8, inset 0 2px 0 rgba(255,255,255,0.7); }
   .tile[data-val="9"] .tile-face { background: linear-gradient(180deg, #e4f4f1 0%, #d7edea 100%); color: #2b635e; box-shadow: 0 3px 0 #a1cdc7, inset 0 2px 0 rgba(255,255,255,0.7); }
 
+  /* 선택 중(손가락을 떼기 전): 합이 얼마든, 맞았든 틀렸든 전부 똑같은 차분한 슬레이트 블루 링.
+     합계·정답 여부 같은 '정답 스포일러'는 놓는 순간까지 절대 보여 주지 않는다(머리로 계산하는 퍼즐!). */
   .tile.selected .tile-face {
-    transform: scale(0.92);
-    outline: 3.5px solid #e3b25c;
-    outline-offset: -1px;
-    filter: brightness(1.03);
+    transform: scale(1.04);
+    outline: 3px solid #64748b;
+    outline-offset: -1.5px;
+    filter: brightness(1.04) drop-shadow(0 0 3px rgba(100, 116, 139, 0.35));
     z-index: 8;
-  }
-  .tile.selected.sum-exact .tile-face {
-    outline-color: #6fb995;
-    box-shadow: 0 0 0 2px #bfe3cd, 0 0 14px rgba(111, 185, 149, 0.55);
-    filter: brightness(1.04);
-  }
-  .tile.selected.sum-super .tile-face {
-    outline-color: #dea147;
-    box-shadow: 0 0 0 2px #f3d79a, 0 0 20px rgba(222, 161, 71, 0.6);
-    filter: brightness(1.05);
-    animation: superPulse 0.5s ease-in-out infinite alternate;
-  }
-  @keyframes superPulse {
-    from { transform: scale(0.92); }
-    to { transform: scale(0.96); }
   }
 
   .tile.hint .tile-face {
@@ -639,12 +633,39 @@
     to { outline: 4px solid #dea147; transform: scale(0.94); filter: brightness(1.08); }
   }
 
+  /* 놓는 순간 합이 10의 배수로 맞았을 때만: 블럭이 파스텔 축하 색으로 확 번쩍이며 터짐 */
   .tile.clearing .tile-face {
-    animation: popOut 0.22s ease-in forwards;
+    animation: popOut 0.28s ease-in forwards;
   }
+  .tile.clearing.hit-10 { --pop: 1.06; }
+  .tile.clearing.hit-20 { --pop: 1.07; }
+  .tile.clearing.hit-30 { --pop: 1.08; }
+  .tile.clearing.hit-10 .tile-face {
+    background: linear-gradient(180deg, #c6f6d5 0%, #86efac 100%);
+    color: #14532d;
+    outline: 3.5px solid #16a34a;
+    outline-offset: -1.5px;
+    box-shadow: 0 0 0 2px rgba(134, 239, 172, 0.85), 0 0 18px rgba(22, 163, 74, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+  }
+  .tile.clearing.hit-20 .tile-face {
+    background: linear-gradient(180deg, #fef08a 0%, #fcd34d 100%);
+    color: #78350f;
+    outline: 3.5px solid #d97706;
+    outline-offset: -1.5px;
+    box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.85), 0 0 20px rgba(217, 119, 6, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+  }
+  .tile.clearing.hit-30 .tile-face {
+    background: linear-gradient(180deg, #e9d5ff 0%, #c4b5fd 100%);
+    color: #4c1d95;
+    outline: 3.5px solid #7c3aed;
+    outline-offset: -1.5px;
+    box-shadow: 0 0 0 2px rgba(196, 181, 253, 0.85), 0 0 22px rgba(124, 58, 237, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+  }
+  .tile.clearing[class*="hit-"] .tile-num { text-shadow: none; }
   @keyframes popOut {
-    0% { transform: scale(1.06); opacity: 1; }
-    100% { transform: scale(0.18); opacity: 0; }
+    0% { transform: scale(var(--pop, 1.05)); opacity: 1; filter: brightness(1.12); }
+    40% { transform: scale(calc(var(--pop, 1.05) * 1.1)); opacity: 1; filter: brightness(1.18); }
+    100% { transform: scale(0.18); opacity: 0; filter: brightness(1.1); }
   }
 
   .tile.spawning {
@@ -685,6 +706,15 @@
     transition: opacity 0.18s ease, transform 0.18s ease;
   }
   .attack-badge.hidden { display: none; }
+  /* 따로 하기: 내가 공격을 보냈을 때 보내는 사람 화면에 뜨는 "↗ N칸 공격!" 배지 (소프트 피치, 실선) */
+  .attack-badge.attack-sent {
+    background: linear-gradient(180deg, #fff0d9 0%, #ffdcbd 100%);
+    border: 2px solid #f0a878;
+    color: #7a3a14;
+    box-shadow: 0 4px 12px rgba(210, 130, 70, 0.26);
+  }
+  /* 받은 공격 배지와 보낸 공격 배지가 동시에 뜨면 위아래로 나란히 */
+  .attack-badge.show + .attack-badge.attack-sent.show { top: 54px; }
   .attack-badge.show {
     opacity: 1;
     transform: translate(-50%, 0) scale(1);
@@ -1302,9 +1332,9 @@
     50% { transform: scale(1.07); box-shadow: 0 0 0 4px rgba(217, 122, 122, 0.2); }
   }
 
-  /* Partner's live finger trail */
+  /* Partner's live finger trail — lavender dashed ring (내 슬레이트 실선 링과 구분, 정답 스포일러 없음) */
   .tile.p-selected .tile-face {
-    outline: 3px dashed #d8a0d8;
+    outline: 3px dashed #a78bfa;
     outline-offset: -2px;
     filter: brightness(1.04);
   }
@@ -2135,6 +2165,7 @@
 
     <div class="board-wrap">
       <div class="attack-badge hidden" id="attackBadge" role="status" aria-live="polite"></div>
+      <div class="attack-badge attack-sent hidden" id="attackSentBadge" role="status" aria-live="polite"></div>
       <div class="board-frame" id="boardFrame">
         <div class="board" id="board">
           <div class="danger-line" id="dangerLine"></div>
@@ -2406,6 +2437,7 @@
   let partnerSelTimer = null;
   let toastTimer = null;
   let attackBadgeTimer = null;
+  let attackSentBadgeTimer = null;
   let backendPromise = null;
 
   // Game-over score submission state
@@ -2559,6 +2591,7 @@
   const toastEl = document.getElementById('toastEl');
   const versusBtn = document.getElementById('versusBtn');
   const attackBadge = document.getElementById('attackBadge');
+  const attackSentBadge = document.getElementById('attackSentBadge');
   const statusStrip = document.getElementById('statusStrip');
   const vsMini = document.getElementById('vsMini');
   const vsMiniLabel = document.getElementById('vsMiniLabel');
@@ -3115,40 +3148,46 @@
     hintIds.clear();
   }
 
-  function selectionKind(sum) {
-    if (sum >= 20 && sum % 10 === 0) return 'super';
-    if (sum === 10) return 'exact';
-    return 'under';
+  /* 놓는 순간 맞았을 때의 축하 색 단계: 10 → 민트, 20 → 골드, 30+ → 바이올렛 */
+  function clearTierClass(sum) {
+    if (sum >= 30 && sum % 10 === 0) return 'hit-30';
+    if (sum === 20) return 'hit-20';
+    if (sum === 10) return 'hit-10';
+    return '';
+  }
+
+  function clearTierFxColor(sum) {
+    if (sum >= 30 && sum % 10 === 0) return '#c4b5fd';
+    if (sum === 20) return '#fcd34d';
+    return '#86efac';
   }
 
   function renderSelection() {
-    const sum = selected.reduce((a, t) => a + t.val, 0);
-    const kind = selectionKind(sum);
-    const stateCls = kind === 'exact' ? 'sum-exact' : kind === 'super' ? 'sum-super' : 'sum-under';
+    // 정답 스포일러 금지: 선택 중에는 합계·"N 더!"·정답/오답 색 변화를 절대 보여 주지 않는다.
+    // 합이 10의 배수인지 아닌지는 손가락을 떼는 순간에만 드러난다 (머리로 계산하는 퍼즐!).
 
-    // Remove old selection styles
+    // Remove old selection styles — 모든 선택 블럭은 똑같은 차분한 슬레이트 블루 링 하나만.
     tilesLayer.querySelectorAll('.tile.selected').forEach(el => {
       el.classList.remove('selected', 'sum-exact', 'sum-super', 'sum-under');
     });
 
     selected.forEach(t => {
-      if (t.el) t.el.classList.add('selected', stateCls);
+      if (t.el) t.el.classList.add('selected');
     });
 
-    // Update SVG connector line
+    // Update SVG connector line — neutral slate (no spoiler color)
     pathSvg.innerHTML = '';
     if (selected.length >= 2) {
       const pts = selected.map(t => `${(t.c + 0.5) * 100},${(t.r + 0.5) * 100}`).join(' ');
-      const stroke = kind === 'exact' ? '#6fb995' : kind === 'super' ? '#dea147' : '#e3b25c';
 
       const glow = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
       glow.setAttribute('points', pts);
       glow.setAttribute('fill', 'none');
-      glow.setAttribute('stroke', stroke);
-      glow.setAttribute('stroke-width', kind === 'super' ? '30' : '22');
+      glow.setAttribute('stroke', '#64748b');
+      glow.setAttribute('stroke-width', '20');
       glow.setAttribute('stroke-linecap', 'round');
       glow.setAttribute('stroke-linejoin', 'round');
-      glow.setAttribute('opacity', kind === 'super' ? '0.5' : '0.35');
+      glow.setAttribute('opacity', '0.25');
       pathSvg.appendChild(glow);
 
       const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
@@ -3162,31 +3201,13 @@
       pathSvg.appendChild(line);
     }
 
-    // Update live sum pill
-    sumPill.classList.remove('under', 'exact', 'super');
+    // Update live status pill — only a calm tile count, never the sum or a hint of right/wrong.
+    sumPill.classList.remove('under', 'exact', 'super', 'selecting');
     if (selected.length === 0) {
       sumPill.textContent = '이어서 합이 10의 배수가 되게!';
     } else {
-      const expr = selected.length > 4
-        ? selected.slice(0, 4).map(t => t.val).join(' + ') + ' + …'
-        : selected.map(t => t.val).join(' + ');
-      if (kind === 'exact') {
-        sumPill.textContent = `${expr} = 10! 놓으면 팡!`;
-        sumPill.classList.add('exact');
-      } else if (kind === 'super') {
-        const mult = sum / 10;
-        sumPill.textContent = `${expr} = ${sum}! 대박 팡! (×${mult} 보너스)`;
-        sumPill.classList.add('super');
-      } else {
-        const nextMult = (Math.floor(sum / 10) + 1) * 10;
-        const need = nextMult - sum;
-        if (selected.length >= 2) {
-          sumPill.textContent = `${expr} = ${sum} (${need} 더하면 ${nextMult})`;
-        } else {
-          sumPill.textContent = `${expr} (${need} 더하면 ${nextMult})`;
-        }
-        sumPill.classList.add('under');
-      }
+      sumPill.textContent = `${selected.length}칸 선택 중`;
+      sumPill.classList.add('selecting');
     }
     scheduleSendSelecting();
   }
@@ -3257,14 +3278,18 @@
         }, 340);
       }
 
+      // 놓는 순간에만: 맞은 10의 배수 단계 색(민트/골드/바이올렛)으로 확 번쩍이며 터짐
+      const tierCls = clearTierClass(sum);
+      const fxColor = clearTierFxColor(sum);
       selected.forEach(t => {
-        spawnFxAtTile(t, TILE_COLORS[t.val] || '#d8cfc2', mult);
+        spawnFxAtTile(t, fxColor, mult);
         if (grid[t.r][t.c] === t) grid[t.r][t.c] = null;
         if (t.el) {
           t.el.classList.remove('selected', 'sum-exact', 'sum-super', 'sum-under');
+          if (tierCls) t.el.classList.add(tierCls);
           t.el.classList.add('clearing');
           const elRef = t.el;
-          setTimeout(() => elRef.remove(), 240);
+          setTimeout(() => elRef.remove(), 320);
         }
       });
 
@@ -3285,9 +3310,11 @@
       updateStats();
 
       // 따로 하기: 내 점수를 상대에게 알리고, 없앤 블럭 값 그대로 상대 보드에 공격으로 날려요!
+      // 2칸 클리어(예: 3+7)도 빠짐없이 그대로 공격으로 보냅니다(개수 하한 없음, values = 없앤 블럭 값 그대로).
       if (isVersus) {
         versusSyncMyScore(true);
         sendCoop('attack', { fromPid: sessionPid, fromNick: myNick(), values: clearVals, count, earned: pts, myScore: score });
+        showAttackSentBadge(clearVals.length);
         versusScheduleBoardSync();
         coop.nextSpawnAt = Math.max(Date.now() + 250, (coop.nextSpawnAt || Date.now() + dropIntervalMs()) - 650);
         coop.spawnInterval = dropIntervalMs();
@@ -3431,9 +3458,10 @@
     if (!running || paused || gameOver) return;
     clearHint();
     const path = findHintPath();
-    sumPill.classList.remove('under', 'exact', 'super');
+    sumPill.classList.remove('under', 'exact', 'super', 'selecting');
     if (!path) {
       sumPill.textContent = '지금 만들 수 있는 10이 없어요! 블럭을 내려 보세요';
+      sumPill.classList.add('under');
       playNoMatchSound();
       return;
     }
@@ -3756,11 +3784,17 @@
     for (const o of oldTiles) {
       if (used.has(o)) continue;
       removed.push(o);
+    }
+    // 사라지는 블럭들의 합이 10의 배수면(= 클리어된 블럭) 놓은 순간의 단계 색으로 번쩍임
+    const removedSum = removed.reduce((a, o) => a + (Number(o.val) || 0), 0);
+    const removedTier = (removed.length >= 2 && removedSum >= 10 && removedSum % 10 === 0) ? clearTierClass(removedSum) : '';
+    for (const o of removed) {
       if (o.el) {
         const el = o.el;
         el.classList.remove('selected', 'sum-exact', 'sum-super', 'sum-under', 'hint', 'p-selected');
+        if (removedTier) el.classList.add(removedTier);
         el.classList.add('clearing');
-        setTimeout(() => el.remove(), 240);
+        setTimeout(() => el.remove(), 320);
       }
       o.el = null;
     }
@@ -4083,7 +4117,7 @@
           if (Array.isArray(msg.grid)) syncGridFromValues(msg.grid);
           if (Number.isFinite(Number(msg.nextSpawnAt))) coop.nextSpawnAt = Number(msg.nextSpawnAt);
           playNoMatchSound();
-          sumPill.classList.remove('under', 'exact', 'super');
+          sumPill.classList.remove('under', 'exact', 'super', 'selecting');
           sumPill.textContent = '블럭이 바뀌었어요! 다시 이어 주세요';
           sumPill.classList.add('under');
         }
@@ -4403,6 +4437,20 @@
     }, 1500);
   }
 
+  // 보내는 사람 화면: 2칸 클리어라도 공격이 확실히 발사됐다는 걸 바로 보여 준다.
+  function showAttackSentBadge(n) {
+    if (!attackSentBadge) return;
+    attackSentBadge.textContent = `↗ ${n}칸 공격!`;
+    attackSentBadge.classList.remove('hidden', 'show');
+    void attackSentBadge.offsetWidth;
+    attackSentBadge.classList.add('show');
+    if (attackSentBadgeTimer) clearTimeout(attackSentBadgeTimer);
+    attackSentBadgeTimer = setTimeout(() => {
+      attackSentBadge.classList.remove('show');
+      attackSentBadgeTimer = setTimeout(() => attackSentBadge.classList.add('hidden'), 220);
+    }, 1250);
+  }
+
   function spawnAttackSpark(tile) {
     const cx = ((tile.c + 0.5) / COLS) * 100;
     const cy = ((tile.r + 0.5) / ROWS) * 100;
@@ -4480,7 +4528,7 @@
         p.className = 'particle';
         p.style.left = cx + '%';
         p.style.top = cy + '%';
-        if (byMe) p.style.background = (mult >= 2 && i % 2 === 0) ? '#ecc06a' : ((cell.v && TILE_COLORS[cell.v]) || '#d8cfc2');
+        if (byMe) p.style.background = clearTierFxColor(sum);
         else p.style.background = (i % 2 === 0) ? '#d9a3e0' : '#f4bfd8';
         const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.5;
         const dist = (mult >= 2 ? 34 : 26) + Math.random() * 24;
