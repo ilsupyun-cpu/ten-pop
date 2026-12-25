@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>텐 팝</title>
+<style>
+  :root {
+    --bg-top: #f7f4ee;
+    --bg-bot: #ece7dc;
+    --panel: #ffffff;
+    --ink: #1e2430;
+    --muted: #6e7787;
+    --board-bg: #232a36;
+    --board-well: #1a202a;
+    --grid-line: rgba(255, 255, 255, 0.05);
+    --danger: #ef4444;
+    --ok: #10b981;
+    --gold: #f59e0b;
+    --radius-lg: 20px;
+    --radius-tile: 12px;
+    --font-display: "Jua", "Pretendard", system-ui, -apple-system, sans-serif;
+    --font-ui: "Pretendard", system-ui, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    overscroll-behavior: none;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100dvh;
+    width: 100%;
+    padding:
+      calc(env(safe-area-inset-top, 0px) + 10px)
+      14px
+      calc(env(safe-area-inset-bottom, 0px) + 12px);
+    gap: 8px;
+  }
+
+  .shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 440px;
+    flex: 1;
+    min-height: 0;
+    gap: 8px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+  }
+
+  .title {
+    font-family: var(--font-display);
+    font-size: 25px;
+    letter-spacing: -0.02em;
+    color: #18202e;
+    line-height: 1;
+  }
+
+  .level-pill {
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(180deg, #3b82f6, #2563eb);
+    padding: 3px 8px;
+    border-radius: 999px;
+    line-height: 1.2;
+  }
+
+  .icon-btns {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(30, 36, 48, 0.1);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--ink);
+    font-size: 17px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(30, 36, 48, 0.06);
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .icon-btn:active { transform: scale(0.92); background: #fff; }
+
+  /* Score row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .stat-card {
+    background: var(--panel);
+    border-radius: 14px;
+    padding: 7px 12px;
+    box-shadow: 0 2px 8px rgba(30, 36, 48, 0.06);
+    border: 1px solid rgba(30, 36, 48, 0.06);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+
+  .stat-val {
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 1.1;
+    color: #161d29;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-card.combo-card {
+    min-width: 82px;
+    align-items: center;
+    text-align: center;
+    background: #f3f4f6;
+    transition: background 0.18s ease, transform 0.18s ease;
+  }
+  .stat-card.combo-card.active {
+    background: linear-gradient(180deg, #fef3c7, #fde68a);
+    border-color: #f59e0b;
+    transform: scale(1.03);
+  }
+  .stat-card.combo-card.active .stat-val { color: #b45309; }
+
+  /* Live sum bar + drop timer */
+  .status-strip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+  }
+
+  .sum-pill {
+    flex: 1;
+    height: 36px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1.5px solid rgba(30, 36, 48, 0.09);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 800;
+    color: #4b5563;
+    box-shadow: 0 2px 6px rgba(30, 36, 48, 0.05);
+    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.12s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 12px;
+  }
+  .sum-pill.under {
+    background: #eff6ff;
+    border-color: #3b82f6;
+    color: #1d4ed8;
+  }
+  .sum-pill.exact {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #047857;
+    transform: scale(1.02);
+  }
+  .sum-pill.over {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #b91c1c;
+  }
+
+  .drop-meter {
+    width: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .drop-meter-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--muted);
+  }
+  .drop-track {
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(30, 36, 48, 0.12);
+    overflow: hidden;
+  }
+  .drop-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #38bdf8, #2563eb);
+    transition: width 0.08s linear;
+  }
+  .drop-fill.warn {
+    background: linear-gradient(90deg, #f59e0b, #ef4444);
+  }
+
+  /* Board */
+  .board-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .board-frame {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    max-height: 100%;
+    aspect-ratio: 6 / 9;
+    margin: auto;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, #2b3443 0%, var(--board-bg) 100%);
+    padding: 8px;
+    box-shadow:
+      0 14px 32px rgba(24, 32, 46, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    touch-action: none;
+  }
+
+  .board {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    background-color: var(--board-well);
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: calc(100% / 6) calc(100% / 9);
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  /* Subtle top danger line (below row 0) */
+  .danger-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% / 9);
+    height: 0;
+    border-top: 2px dashed rgba(239, 68, 68, 0.35);
+    pointer-events: none;
+    z-index: 2;
+    transition: border-color 0.2s ease;
+  }
+  .danger-line.hot {
+    border-top-color: rgba(239, 68, 68, 0.9);
+  }
+
+  .path-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  .tiles-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .fx-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .tile {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(100% / 6);
+    height: calc(100% / 9);
+    padding: 3px;
+    transition: transform 0.2s cubic-bezier(0.22, 1.08, 0.38, 1);
+    will-change: transform;
+  }
+
+  .tile-face {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius-tile);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: clamp(22px, 6.2vw, 32px);
+    line-height: 1;
+    box-shadow:
+      0 3px 0 rgba(0, 0, 0, 0.28),
+      inset 0 2px 0 rgba(255, 255, 255, 0.45);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+  }
+
+  .tile-num {
+    position: relative;
+    transform: translateY(-1px);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+
+  /* 1-9 distinct warm ceramic palette (contrast >= 4.5:1) */
+  .tile[data-val="1"] .tile-face { background: linear-gradient(180deg, #ffe4e6, #fda4af); color: #881337; box-shadow: 0 3px 0 #e11d48, inset 0 2px 0 rgba(255,255,255,0.65); }
+  .tile[data-val="2"] .tile-face { background: linear-gradient(180deg, #ffedd5, #fdba74); color: #7c2d12; box-shadow: 0 3px 0 #ea580c, inset 0 2px 0 rgba(255,255,255,0.65); }
+  .tile[data-val="3"] .tile-face { background: linear-gradient(180deg, #fef9c3, #fde047); color: #713f12; box-shadow: 0 3px 0 #ca8a04, inset 0 2px 0 rgba(255,255,255,0.65); }
+  .tile[data-val="4"] .tile-face { background: linear-gradient(180deg, #dcfce7, #86efac); color: #14532d; box-shadow: 0 3px 0 #16a34a, inset 0 2px 0 rgba(255,255,255,0.65); }
+  .tile[data-val="5"] .tile-face { background: linear-gradient(180deg, #ccfbf1, #5eead4); color: #134e4a; box-shadow: 0 3px 0 #0d9488, inset 0 2px 0 rgba(255,255,255,0.65); }
+  .tile[data-val="6"] .tile-face { background: linear-gradient(180deg, #e0f2fe, #7dd3fc); color: #0c4a6e; box-shadow: 0 3px 0 #0284c7, inset 0 2px 0 rgba(255,255,255,0.65); }
+  .tile[data-val="7"] .tile-face { background: linear-gradient(180deg, #e0e7ff, #a5b4fc); color: #1e1b4b; box-shadow: 0 3px 0 #4f46e5, inset 0 2px 0 rgba(255,255,255,0.65); }
+  .tile[data-val="8"] .tile-face { background: linear-gradient(180deg, #f3e8ff, #d8b4fe); color: #4c1d95; box-shadow: 0 3px 0 #7c3aed, inset 0 2px 0 rgba(255,255,255,0.65); }
+  .tile[data-val="9"] .tile-face { background: linear-gradient(180deg, #fce7f3, #f9a8d4); color: #831843; box-shadow: 0 3px 0 #db2777, inset 0 2px 0 rgba(255,255,255,0.65); }
+
+  .tile.selected .tile-face {
+    transform: scale(0.92);
+    outline: 3.5px solid #38bdf8;
+    outline-offset: -1px;
+    filter: brightness(1.08);
+    z-index: 8;
+  }
+  .tile.selected.sum-exact .tile-face {
+    outline-color: #10b981;
+    box-shadow: 0 0 0 2px #6ee7b7, 0 0 14px rgba(16, 185, 129, 0.75);
+    filter: brightness(1.12);
+  }
+  .tile.selected.sum-over .tile-face {
+    outline-color: #ef4444;
+    filter: brightness(0.96);
+  }
+
+  .tile.hint .tile-face {
+    animation: hintPulse 0.75s ease-in-out infinite alternate;
+  }
+  @keyframes hintPulse {
+    from { outline: 3px solid #fde047; transform: scale(1); filter: brightness(1.05); }
+    to { outline: 4px solid #f59e0b; transform: scale(0.94); filter: brightness(1.18); }
+  }
+
+  .tile.clearing .tile-face {
+    animation: popOut 0.22s ease-in forwards;
+  }
+  @keyframes popOut {
+    0% { transform: scale(1.06); opacity: 1; }
+    100% { transform: scale(0.18); opacity: 0; }
+  }
+
+  .tile.spawning {
+    transition: none;
+  }
+
+  /* Floating score pop */
+  .pop-text {
+    position: absolute;
+    font-family: var(--font-display);
+    font-size: 22px;
+    color: #fff;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: floatPop 0.75s ease-out forwards;
+    white-space: nowrap;
+  }
+  .pop-text.combo {
+    color: #fde047;
+    font-size: 25px;
+  }
+  @keyframes floatPop {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(0.75); }
+    25% { opacity: 1; transform: translate(-50%, -70%) scale(1.15); }
+    100% { opacity: 0; transform: translate(-50%, -140%) scale(0.95); }
+  }
+
+  .particle {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: burst 0.45s cubic-bezier(0.16, 0.84, 0.32, 1) forwards;
+  }
+  @keyframes burst {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2); }
+  }
+
+  /* Bottom action buttons */
+  .bottom-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  .act-btn {
+    height: 46px;
+    border: 1px solid rgba(30, 36, 48, 0.09);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    box-shadow: 0 3px 0 rgba(30, 36, 48, 0.08);
+    cursor: pointer;
+    transition: transform 0.09s ease, background 0.12s ease;
+  }
+  .act-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 rgba(30, 36, 48, 0.08);
+  }
+  .act-btn.primary {
+    background: linear-gradient(180deg, #3b82f6, #2563eb);
+    border-color: #1d4ed8;
+    color: #fff;
+    box-shadow: 0 3px 0 #1e40af;
+  }
+  .act-btn.primary:active {
+    box-shadow: 0 1px 0 #1e40af;
+  }
+
+  /* Overlays */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: rgba(17, 24, 39, 0.72);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px 20px;
+    color: #fff;
+    gap: 12px;
+  }
+  .overlay.hidden { display: none; }
+
+  .overlay-title {
+    font-family: var(--font-display);
+    font-size: 32px;
+    line-height: 1.1;
+  }
+  .overlay-sub {
+    font-size: 14px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.88);
+    max-width: 240px;
+  }
+  .overlay-score {
+    font-family: var(--font-display);
+    font-size: 40px;
+    color: #fde047;
+    line-height: 1;
+  }
+  .overlay-btn {
+    margin-top: 6px;
+    min-width: 168px;
+    height: 48px;
+    padding: 0 24px;
+    border: none;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-size: 20px;
+    color: #111827;
+    background: linear-gradient(180deg, #fde047, #f59e0b);
+    box-shadow: 0 4px 0 #b45309;
+    cursor: pointer;
+  }
+  .overlay-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #b45309;
+  }
+
+  /* Responsive polish on wide screens */
+  @media (min-width: 700px) {
+    .app { padding: 18px 24px; }
+    .shell { max-width: 460px; }
+    .tile-face { font-size: 31px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="shell">
+    <div class="topbar">
+      <div class="title-wrap">
+        <span class="title">텐 팝</span>
+        <span class="level-pill" id="levelPill">LV 1</span>
+      </div>
+      <div class="icon-btns">
+        <button class="icon-btn" id="soundBtn" type="button" aria-label="효과음 켜기/끄기">🔊</button>
+        <button class="icon-btn" id="pauseBtn" type="button" aria-label="일시정지">⏸</button>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <span class="stat-label">점수</span>
+        <span class="stat-val" id="scoreVal">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">최고 점수</span>
+        <span class="stat-val" id="bestVal">0</span>
+      </div>
+      <div class="stat-card combo-card" id="comboCard">
+        <span class="stat-label">콤보</span>
+        <span class="stat-val" id="comboVal">-</span>
+      </div>
+    </div>
+
+    <div class="status-strip">
+      <div class="sum-pill" id="sumPill">손가락으로 이어서 10 만들기</div>
+      <div class="drop-meter">
+        <div class="drop-meter-head">
+          <span>다음 블럭</span>
+          <span id="dropSec">3.2s</span>
+        </div>
+        <div class="drop-track">
+          <div class="drop-fill" id="dropFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="board-wrap">
+      <div class="board-frame" id="boardFrame">
+        <div class="board" id="board">
+          <div class="danger-line" id="dangerLine"></div>
+          <svg class="path-svg" id="pathSvg" viewBox="0 0 600 900" preserveAspectRatio="none"></svg>
+          <div class="tiles-layer" id="tilesLayer"></div>
+          <div class="fx-layer" id="fxLayer"></div>
+
+          <div class="overlay" id="startOverlay">
+            <div class="overlay-title">텐 팝</div>
+            <div class="overlay-sub">위에서 내려오는 숫자 블럭을<br>손가락으로 이어서 <b>10</b>을 만들면 터져요!<br>가로 · 세로 · 대각선 모두 연결됩니다.</div>
+            <button class="overlay-btn" id="startBtn" type="button">시작하기</button>
+          </div>
+
+          <div class="overlay hidden" id="pauseOverlay">
+            <div class="overlay-title">일시정지</div>
+            <div class="overlay-sub">잠시 숨 고르는 중이에요.</div>
+            <button class="overlay-btn" id="resumeBtn" type="button">계속하기</button>
+          </div>
+
+          <div class="overlay hidden" id="overOverlay">
+            <div class="overlay-title">게임 오버</div>
+            <div class="overlay-score" id="finalScore">0</div>
+            <div class="overlay-sub" id="overSub">맨 위까지 블럭이 가득 찼어요!</div>
+            <button class="overlay-btn" id="retryBtn" type="button">다시 도전</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-actions">
+      <button class="act-btn" id="hintBtn" type="button">💡 힌트</button>
+      <button class="act-btn primary" id="dropBtn" type="button">⬇️ 블럭 내리기</button>
+      <button class="act-btn" id="restartBtn" type="button">↻ 새 게임</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const COLS = 6;
+  const ROWS = 9;
+  const BEST_KEY = 'tenpop_best_v1';
+  const SOUND_KEY = 'tenpop_sound_v1';
+
+  const TILE_COLORS = {
+    1: '#fb7185', 2: '#fb923c', 3: '#facc15',
+    4: '#4ade80', 5: '#2dd4bf', 6: '#38bdf8',
+    7: '#818cf8', 8: '#c084fc', 9: '#f472b6'
+  };
+
+  // State
+  let grid = []; // grid[r][c] = tile obj | null
+  let nextId = 1;
+  let score = 0;
+  let best = Number(localStorage.getItem(BEST_KEY) || 0) || 0;
+  let soundOn = localStorage.getItem(SOUND_KEY) !== '0';
+  let clearedCount = 0;
+  let combo = 0;
+  let lastClearAt = 0;
+
+  let running = false;
+  let paused = false;
+  let gameOver = false;
+
+  let dropElapsed = 0;
+  let lastFrame = 0;
+  let rafId = null;
+
+  // Selection drag
+  let dragging = false;
+  let activePointerId = null;
+  let selected = []; // array of tile objs
+  let hintIds = new Set();
+  let hintTimer = null;
+
+  // DOM
+  const boardEl = document.getElementById('board');
+  const tilesLayer = document.getElementById('tilesLayer');
+  const pathSvg = document.getElementById('pathSvg');
+  const fxLayer = document.getElementById('fxLayer');
+  const dangerLine = document.getElementById('dangerLine');
+
+  const scoreVal = document.getElementById('scoreVal');
+  const bestVal = document.getElementById('bestVal');
+  const comboVal = document.getElementById('comboVal');
+  const comboCard = document.getElementById('comboCard');
+  const levelPill = document.getElementById('levelPill');
+  const sumPill = document.getElementById('sumPill');
+  const dropFill = document.getElementById('dropFill');
+  const dropSec = document.getElementById('dropSec');
+
+  const startOverlay = document.getElementById('startOverlay');
+  const pauseOverlay = document.getElementById('pauseOverlay');
+  const overOverlay = document.getElementById('overOverlay');
+  const finalScore = document.getElementById('finalScore');
+  const overSub = document.getElementById('overSub');
+
+  const soundBtn = document.getElementById('soundBtn');
+  const pauseBtn = document.getElementById('pauseBtn');
+
+  // Audio
+  let audioCtx = null;
+  function getAudio() {
+    if (!soundOn) return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function playTone(freq, dur, type = 'sine', gain = 0.08, delay = 0) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(gain, now + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  }
+
+  function playSelectSound(step) {
+    const base = 360 + Math.min(step, 8) * 55;
+    playTone(base, 0.075, 'triangle', 0.06);
+  }
+
+  function playClearSound(count, comboNum) {
+    const shift = Math.min(comboNum - 1, 6) * 45;
+    playTone(523 + shift, 0.14, 'triangle', 0.1, 0);
+    playTone(659 + shift, 0.16, 'triangle', 0.09, 0.045);
+    playTone(784 + shift + (count >= 3 ? 80 : 0), 0.22, 'sine', 0.09, 0.09);
+  }
+
+  function playDropSound() {
+    playTone(170, 0.07, 'sine', 0.045);
+  }
+
+  function playBadSound() {
+    playTone(190, 0.09, 'sawtooth', 0.035);
+    playTone(150, 0.1, 'sawtooth', 0.03, 0.06);
+  }
+
+  function updateSoundBtn() {
+    soundBtn.textContent = soundOn ? '🔊' : '🔇';
+  }
+
+  // Helpers
+  function currentLevel() {
+    return 1 + Math.floor(score / 250);
+  }
+
+  function dropIntervalMs() {
+    // Starts gentle (3.4s per block) and scales down smoothly to 1.05s
+    const lv = currentLevel();
+    return Math.max(1050, 3400 - (lv - 1) * 240);
+  }
+
+  function emptyGrid() {
+    return Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+  }
+
+  function getLandingRow(col) {
+    for (let r = ROWS - 1; r >= 0; r--) {
+      if (!grid[r][col]) return r;
+    }
+    return -1;
+  }
+
+  function pickSmartValue() {
+    // Count current board values to softly encourage playable pairs summing to 10
+    const counts = new Array(10).fill(0);
+    let total = 0;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const t = grid[r][c];
+        if (t) { counts[t.val]++; total++; }
+      }
+    }
+    if (total > 0 && Math.random() < 0.58) {
+      // Pick a random existing tile and favor its 10-complement (or split)
+      const weights = new Array(10).fill(1);
+      for (let v = 1; v <= 9; v++) {
+        const comp = 10 - v;
+        weights[comp] += counts[v] * 1.4;
+      }
+      // Slightly soften 5s so board has lively variety
+      let sumW = 0;
+      for (let v = 1; v <= 9; v++) sumW += weights[v];
+      let rnd = Math.random() * sumW;
+      for (let v = 1; v <= 9; v++) {
+        rnd -= weights[v];
+        if (rnd <= 0) return v;
+      }
+    }
+    return 1 + Math.floor(Math.random() * 9);
+  }
+
+  function createTileEl(tile) {
+    const el = document.createElement('div');
+    el.className = 'tile spawning';
+    el.dataset.val = String(tile.val);
+    el.dataset.id = String(tile.id);
+    const face = document.createElement('div');
+    face.className = 'tile-face';
+    const num = document.createElement('span');
+    num.className = 'tile-num';
+    num.textContent = String(tile.val);
+    face.appendChild(num);
+    el.appendChild(face);
+    tile.el = el;
+    // Start above the top edge for smooth drop
+    el.style.transform = `translate3d(${tile.c * 100}%, -105%, 0)`;
+    tilesLayer.appendChild(el);
+    // Force reflow then animate to target row
+    void el.offsetWidth;
+    el.classList.remove('spawning');
+    placeTileEl(tile);
+  }
+
+  function placeTileEl(tile) {
+    if (!tile.el) return;
+    tile.el.style.transform = `translate3d(${tile.c * 100}%, ${tile.r * 100}%, 0)`;
+  }
+
+  function spawnBlock(preferredCol = -1, instantRow = -1) {
+    const openCols = [];
+    for (let c = 0; c < COLS; c++) {
+      if (getLandingRow(c) >= 0) openCols.push(c);
+    }
+    if (openCols.length === 0) {
+      triggerGameOver();
+      return false;
+    }
+
+    let col = preferredCol;
+    if (col < 0 || getLandingRow(col) < 0) {
+      // Slightly prefer shorter columns so board fills nicely and fairly
+      const maxEmpty = Math.max(...openCols.map(c => getLandingRow(c)));
+      const goodCols = openCols.filter(c => getLandingRow(c) >= maxEmpty - 2);
+      col = goodCols[Math.floor(Math.random() * goodCols.length)];
+    }
+
+    const r = instantRow >= 0 ? instantRow : getLandingRow(col);
+    if (r < 0) {
+      triggerGameOver();
+      return false;
+    }
+
+    const val = pickSmartValue();
+    const tile = { id: nextId++, r, c: col, val, el: null };
+    grid[r][col] = tile;
+    createTileEl(tile);
+
+    updateDangerVisual();
+
+    // If top row (row 0) just got occupied in this column, game over when next block drops or right away if full
+    checkTopOverflow();
+    return true;
+  }
+
+  function checkTopOverflow() {
+    let anyRow0 = false;
+    for (let c = 0; c < COLS; c++) {
+      if (grid[0][c]) { anyRow0 = true; break; }
+    }
+    dangerLine.classList.toggle('hot', anyRow0);
+
+    // If EVERY column has reached row 0 (no space left), game over!
+    let allFull = true;
+    for (let c = 0; c < COLS; c++) {
+      if (!grid[0][c]) { allFull = false; break; }
+    }
+    if (allFull) triggerGameOver();
+  }
+
+  function updateDangerVisual() {
+    let hot = false;
+    for (let c = 0; c < COLS; c++) {
+      if (grid[1][c] || grid[0][c]) { hot = true; break; }
+    }
+    dangerLine.classList.toggle('hot', hot);
+  }
+
+  function applyGravity() {
+    let moved = false;
+    for (let c = 0; c < COLS; c++) {
+      let writeR = ROWS - 1;
+      for (let r = ROWS - 1; r >= 0; r--) {
+        const t = grid[r][c];
+        if (t) {
+          if (r !== writeR) {
+            grid[writeR][c] = t;
+            grid[r][c] = null;
+            t.r = writeR;
+            placeTileEl(t);
+            moved = true;
+          }
+          writeR--;
+        }
+      }
+    }
+    updateDangerVisual();
+    return moved;
+  }
+
+  function updateStats() {
+    scoreVal.textContent = score.toLocaleString();
+    if (score > best) {
+      best = score;
+      localStorage.setItem(BEST_KEY, String(best));
+    }
+    bestVal.textContent = best.toLocaleString();
+    levelPill.textContent = `LV ${currentLevel()}`;
+    if (combo >= 2 && Date.now() - lastClearAt < 3800) {
+      comboVal.textContent = `×${combo}`;
+      comboCard.classList.add('active');
+    } else {
+      comboVal.textContent = '-';
+      comboCard.classList.remove('active');
+    }
+  }
+
+  function spawnFxAtTile(tile, color) {
+    const cx = ((tile.c + 0.5) / COLS) * 100;
+    const cy = ((tile.r + 0.5) / ROWS) * 100;
+    for (let i = 0; i < 6; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = cx + '%';
+      p.style.top = cy + '%';
+      p.style.background = color;
+      const ang = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.5;
+      const dist = 26 + Math.random() * 24;
+      p.style.setProperty('--dx', `${Math.cos(ang) * dist}px`);
+      p.style.setProperty('--dy', `${Math.sin(ang) * dist}px`);
+      fxLayer.appendChild(p);
+      setTimeout(() => p.remove(), 480);
+    }
+  }
+
+  function showPopText(r, c, text, isCombo = false) {
+    const el = document.createElement('div');
+    el.className = 'pop-text' + (isCombo ? ' combo' : '');
+    el.textContent = text;
+    el.style.left = `${((c + 0.5) / COLS) * 100}%`;
+    el.style.top = `${((r + 0.5) / ROWS) * 100}%`;
+    fxLayer.appendChild(el);
+    setTimeout(() => el.remove(), 780);
+  }
+
+  // Selection visual & SVG path
+  function clearHint() {
+    if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
+    hintIds.forEach(id => {
+      const el = tilesLayer.querySelector(`[data-id="${id}"]`);
+      if (el) el.classList.remove('hint');
+    });
+    hintIds.clear();
+  }
+
+  function renderSelection() {
+    const sum = selected.reduce((a, t) => a + t.val, 0);
+    const stateCls = sum === 10 ? 'sum-exact' : sum > 10 ? 'sum-over' : 'sum-under';
+
+    // Remove old selection styles
+    tilesLayer.querySelectorAll('.tile.selected').forEach(el => {
+      el.classList.remove('selected', 'sum-exact', 'sum-under', 'sum-over');
+    });
+
+    selected.forEach(t => {
+      if (t.el) t.el.classList.add('selected', stateCls);
+    });
+
+    // Update SVG connector line
+    pathSvg.innerHTML = '';
+    if (selected.length >= 2) {
+      const pts = selected.map(t => `${(t.c + 0.5) * 100},${(t.r + 0.5) * 100}`).join(' ');
+      const stroke = sum === 10 ? '#10b981' : sum > 10 ? '#ef4444' : '#38bdf8';
+
+      const glow = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+      glow.setAttribute('points', pts);
+      glow.setAttribute('fill', 'none');
+      glow.setAttribute('stroke', stroke);
+      glow.setAttribute('stroke-width', '22');
+      glow.setAttribute('stroke-linecap', 'round');
+      glow.setAttribute('stroke-linejoin', 'round');
+      glow.setAttribute('opacity', '0.35');
+      pathSvg.appendChild(glow);
+
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+      line.setAttribute('points', pts);
+      line.setAttribute('fill', 'none');
+      line.setAttribute('stroke', '#ffffff');
+      line.setAttribute('stroke-width', '8');
+      line.setAttribute('stroke-linecap', 'round');
+      line.setAttribute('stroke-linejoin', 'round');
+      line.setAttribute('opacity', '0.9');
+      pathSvg.appendChild(line);
+    }
+
+    // Update live sum pill
+    sumPill.classList.remove('under', 'exact', 'over');
+    if (selected.length === 0) {
+      sumPill.textContent = '손가락으로 이어서 10 만들기';
+    } else {
+      const expr = selected.map(t => t.val).join(' + ');
+      if (sum === 10) {
+        sumPill.textContent = `${expr} = 10! 놓으면 팡!`;
+        sumPill.classList.add('exact');
+      } else if (sum > 10) {
+        sumPill.textContent = `${expr} = ${sum} (10 초과)`;
+        sumPill.classList.add('over');
+      } else {
+        sumPill.textContent = `${expr} = ${sum}`;
+        sumPill.classList.add('under');
+      }
+    }
+  }
+
+  function isAdjacent(a, b) {
+    return Math.abs(a.r - b.r) <= 1 && Math.abs(a.c - b.c) <= 1 && !(a.r === b.r && a.c === b.c);
+  }
+
+  function tileAtClientPoint(clientX, clientY) {
+    const rect = boardEl.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    if (x < 0 || y < 0 || x >= rect.width || y >= rect.height) return null;
+    const c = Math.floor((x / rect.width) * COLS);
+    const r = Math.floor((y / rect.height) * ROWS);
+    if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return null;
+
+    // Slight forgiving center check when sliding diagonally
+    const cellW = rect.width / COLS;
+    const cellH = rect.height / ROWS;
+    const localX = (x - c * cellW) / cellW - 0.5;
+    const localY = (y - r * cellH) / cellH - 0.5;
+    if (dragging && selected.length > 0 && (localX * localX + localY * localY) > 0.34) {
+      return null;
+    }
+    return grid[r][c];
+  }
+
+  function finishSelection() {
+    if (selected.length === 0) return;
+    const sum = selected.reduce((a, t) => a + t.val, 0);
+    if (sum === 10 && selected.length >= 2) {
+      clearHint();
+      const now = Date.now();
+      if (now - lastClearAt <= 3800) combo++;
+      else combo = 1;
+      lastClearAt = now;
+
+      const count = selected.length;
+      const basePts = count * 15 + (count >= 3 ? (count - 2) * 20 : 0);
+      const pts = basePts * combo;
+      score += pts;
+      clearedCount += count;
+
+      const midTile = selected[Math.floor(count / 2)];
+      playClearSound(count, combo);
+
+      selected.forEach(t => {
+        spawnFxAtTile(t, TILE_COLORS[t.val] || '#ffffff');
+        if (grid[t.r][t.c] === t) grid[t.r][t.c] = null;
+        if (t.el) {
+          t.el.classList.remove('selected', 'sum-exact', 'sum-under', 'sum-over');
+          t.el.classList.add('clearing');
+          const elRef = t.el;
+          setTimeout(() => elRef.remove(), 240);
+        }
+      });
+
+      const popLabel = combo >= 2 ? `+${pts} (${combo}콤보!)` : `+${pts}`;
+      showPopText(midTile.r, midTile.c, popLabel, combo >= 2);
+
+      // Slight breathing room on drop timer when clearing
+      dropElapsed = Math.max(0, dropElapsed - 650);
+
+      selected = [];
+      renderSelection();
+      updateStats();
+
+      // Drop upper blocks immediately!
+      setTimeout(() => {
+        applyGravity();
+        checkTopOverflow();
+      }, 90);
+    } else {
+      if (selected.length >= 2) playBadSound();
+      selected = [];
+      renderSelection();
+    }
+  }
+
+  // Pointer handlers (works for both touch & mouse!)
+  boardEl.addEventListener('pointerdown', e => {
+    if (!running || paused || gameOver) return;
+    getAudio(); // unlock iOS AudioContext
+    const t = tileAtClientPoint(e.clientX, e.clientY);
+    if (!t) return;
+    e.preventDefault();
+    dragging = true;
+    activePointerId = e.pointerId;
+    if (boardEl.setPointerCapture) {
+      try { boardEl.setPointerCapture(e.pointerId); } catch {}
+    }
+    selected = [t];
+    playSelectSound(1);
+    renderSelection();
+  });
+
+  boardEl.addEventListener('pointermove', e => {
+    if (!dragging || e.pointerId !== activePointerId) return;
+    e.preventDefault();
+    const t = tileAtClientPoint(e.clientX, e.clientY);
+    if (!t || selected.length === 0) return;
+
+    const last = selected[selected.length - 1];
+    if (t === last) return;
+
+    // Backtrack 1 tile smoothly!
+    if (selected.length >= 2 && t === selected[selected.length - 2]) {
+      selected.pop();
+      playSelectSound(selected.length);
+      renderSelection();
+      return;
+    }
+
+    // Add adjacent tile if not already chosen
+    if (!selected.includes(t) && isAdjacent(last, t)) {
+      selected.push(t);
+      playSelectSound(selected.length);
+      renderSelection();
+    }
+  });
+
+  function endPointer(e) {
+    if (!dragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+    dragging = false;
+    activePointerId = null;
+    finishSelection();
+  }
+  boardEl.addEventListener('pointerup', endPointer);
+  boardEl.addEventListener('pointercancel', endPointer);
+
+  // Hint finder (BFS/DFS up to length 4)
+  function findHintPath() {
+    const dirs = [
+      [-1,-1],[-1,0],[-1,1],
+      [0,-1],        [0,1],
+      [1,-1],[1,0],[1,1]
+    ];
+    for (let r = ROWS - 1; r >= 0; r--) {
+      for (let c = 0; c < COLS; c++) {
+        const start = grid[r][c];
+        if (!start) continue;
+        const found = dfs(start, [start], start.val);
+        if (found) return found;
+      }
+    }
+    function dfs(cur, path, sum) {
+      if (sum === 10 && path.length >= 2) return path;
+      if (sum >= 10 || path.length >= 4) return null;
+      for (const [dr, dc] of dirs) {
+        const nr = cur.r + dr, nc = cur.c + dc;
+        if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
+        const nxt = grid[nr][nc];
+        if (!nxt || path.includes(nxt)) continue;
+        if (sum + nxt.val > 10) continue;
+        path.push(nxt);
+        const res = dfs(nxt, path, sum + nxt.val);
+        if (res) return res;
+        path.pop();
+      }
+      return null;
+    }
+    return null;
+  }
+
+  function showHint() {
+    if (!running || paused || gameOver) return;
+    clearHint();
+    const path = findHintPath();
+    if (!path) {
+      sumPill.textContent = '지금 만들 수 있는 10이 없어요! 블럭을 내려 보세요';
+      playBadSound();
+      return;
+    }
+    path.forEach(t => {
+      hintIds.add(t.id);
+      if (t.el) t.el.classList.add('hint');
+    });
+    sumPill.textContent = `힌트: ${path.map(t => t.val).join(' + ')} = 10`;
+    sumPill.classList.remove('under', 'over');
+    sumPill.classList.add('exact');
+    hintTimer = setTimeout(() => {
+      clearHint();
+      if (selected.length === 0) renderSelection();
+    }, 2600);
+  }
+
+  // Game Loop
+  function tick(ts) {
+    if (!running) return;
+    if (!lastFrame) lastFrame = ts;
+    const dt = Math.min(200, ts - lastFrame);
+    lastFrame = ts;
+
+    if (!paused && !gameOver) {
+      const interval = dropIntervalMs();
+      dropElapsed += dt;
+      if (dropElapsed >= interval) {
+        dropElapsed -= interval;
+        spawnBlock();
+        playDropSound();
+      }
+
+      const pct = Math.min(100, (dropElapsed / interval) * 100);
+      dropFill.style.width = `${pct}%`;
+      dropFill.classList.toggle('warn', pct > 75);
+      dropSec.textContent = `${Math.max(0, (interval - dropElapsed) / 1000).toFixed(1)}s`;
+
+      // Expire combo card nicely
+      if (combo >= 2 && Date.now() - lastClearAt >= 3800) {
+        combo = 0;
+        updateStats();
+      }
+    }
+
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startNewGame() {
+    clearHint();
+    dragging = false;
+    activePointerId = null;
+    selected = [];
+    grid = emptyGrid();
+    tilesLayer.innerHTML = '';
+    fxLayer.innerHTML = '';
+    pathSvg.innerHTML = '';
+
+    score = 0;
+    clearedCount = 0;
+    combo = 0;
+    lastClearAt = 0;
+    dropElapsed = 0;
+    lastFrame = 0;
+    gameOver = false;
+    paused = false;
+    running = true;
+
+    startOverlay.classList.add('hidden');
+    pauseOverlay.classList.add('hidden');
+    overOverlay.classList.add('hidden');
+    pauseBtn.textContent = '⏸';
+
+    // Seed bottom 3 rows nicely (18 starting blocks) so action begins right away!
+    for (let r = ROWS - 1; r >= ROWS - 3; r--) {
+      for (let c = 0; c < COLS; c++) {
+        spawnBlock(c, r);
+      }
+    }
+    updateStats();
+    renderSelection();
+
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function triggerGameOver() {
+    if (gameOver) return;
+    gameOver = true;
+    running = false;
+    dragging = false;
+    selected = [];
+    renderSelection();
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    finalScore.textContent = score.toLocaleString();
+    overSub.textContent = score >= best && score > 0
+      ? `새 최고 기록! 총 ${clearedCount}개의 블럭을 지웠어요.`
+      : `총 ${clearedCount}개의 블럭을 지웠어요. 다시 도전해 볼까요?`;
+    overOverlay.classList.remove('hidden');
+    playBadSound();
+  }
+
+  function togglePause() {
+    if (!running || gameOver) return;
+    paused = !paused;
+    pauseOverlay.classList.toggle('hidden', !paused);
+    pauseBtn.textContent = paused ? '▶' : '⏸';
+    if (!paused) lastFrame = 0;
+  }
+
+  // Buttons
+  document.getElementById('startBtn').addEventListener('click', () => { getAudio(); startNewGame(); });
+  document.getElementById('retryBtn').addEventListener('click', () => { getAudio(); startNewGame(); });
+  document.getElementById('resumeBtn').addEventListener('click', togglePause);
+  document.getElementById('restartBtn').addEventListener('click', () => { getAudio(); startNewGame(); });
+  document.getElementById('hintBtn').addEventListener('click', () => { getAudio(); showHint(); });
+  document.getElementById('dropBtn').addEventListener('click', () => {
+    if (!running || paused || gameOver) return;
+    getAudio();
+    dropElapsed = 0;
+    spawnBlock();
+    playDropSound();
+  });
+  pauseBtn.addEventListener('click', togglePause);
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    localStorage.setItem(SOUND_KEY, soundOn ? '1' : '0');
+    updateSoundBtn();
+    if (soundOn) playSelectSound(2);
+  });
+
+  // Init visual state
+  updateSoundBtn();
+  updateStats();
+})();
+</script>
+</body>
+</html>
