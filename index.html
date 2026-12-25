@@ -1916,6 +1916,161 @@
   }
 
   /* ============================================================
+     2026 크리스마스 인사 화면 (#xmasIntro) — 텐 팡 인트로(3.2초) 앞에 먼저 열리는
+     퍼즐 블럭 트리 카드. 5초 뒤 안내 문구가 뜨고, 화면을 터치하면 텐 팡 인트로가 이어져요.
+     ============================================================ */
+  .xmas-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 320;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding:
+      calc(env(safe-area-inset-top, 0px) + 16px)
+      18px
+      calc(env(safe-area-inset-bottom, 0px) + 30px);
+    box-sizing: border-box;
+    overflow: hidden;
+    background: linear-gradient(180deg, #f6f2eb 0%, #eef2f5 100%);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity 0.42s ease, visibility 0.42s ease;
+  }
+  .xmas-intro.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .xmas-intro.instant { transition: none; }
+
+  .xmas-snow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .xmas-flake {
+    position: absolute;
+    top: -8%;
+    left: var(--x, 50%);
+    width: var(--sz, 8px);
+    height: var(--sz, 8px);
+    border-radius: 50%;
+    background: var(--c, #fffdf9);
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+    opacity: 0;
+    animation: xmasSnowFall var(--dur, 6s) linear var(--d, 0s) infinite;
+  }
+  .xmas-flake.star {
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--c, #ffd08a);
+  }
+  .xmas-flake.star .ico { width: 100%; height: 100%; }
+  @keyframes xmasSnowFall {
+    0%   { opacity: 0; transform: translate(0, 0) rotate(0deg); }
+    12%  { opacity: 0.95; }
+    50%  { transform: translate(var(--sway, 14px), 52vh) rotate(120deg); }
+    88%  { opacity: 0.85; }
+    100% { opacity: 0; transform: translate(calc(var(--sway, 14px) * -0.6), 106vh) rotate(250deg); }
+  }
+
+  .xmas-sound {
+    position: absolute;
+    z-index: 2;
+    top: calc(env(safe-area-inset-top, 0px) + 14px);
+    right: 14px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    border: 1.5px solid #e9e0d0;
+    background: #fffdf9;
+    box-shadow: 0 3px 0 #e6dccb, 0 8px 18px rgba(120, 100, 75, 0.10);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .xmas-sound .ico { width: 24px; height: 24px; }
+  .xmas-sound.sound-off .ico-on { display: none; }
+  .xmas-sound.sound-off .ico-off { display: block; }
+
+  .xmas-tree {
+    position: relative;
+    z-index: 1;
+    width: min(66vw, 252px);
+    height: auto;
+    display: block;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    filter: drop-shadow(0 14px 22px rgba(120, 100, 75, 0.16));
+    opacity: 0;
+    animation:
+      xmasTreeIn 0.62s cubic-bezier(0.2, 1.25, 0.4, 1) 0.05s both,
+      xmasTreeBob 3.4s ease-in-out 0.7s infinite;
+  }
+  @keyframes xmasTreeIn {
+    0%   { opacity: 0; transform: translateY(16px) scale(0.8) rotate(-2.5deg); }
+    68%  { opacity: 1; transform: translateY(-4px) scale(1.035) rotate(0.9deg); }
+    100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+  }
+  @keyframes xmasTreeBob {
+    0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+    50%      { transform: translateY(-7px) scale(1.015) rotate(0.7deg); }
+  }
+
+  .xmas-greeting {
+    position: relative;
+    z-index: 1;
+    margin-top: 8px;
+    max-width: 100%;
+    padding: 10px 22px 12px;
+    border-radius: 24px;
+    background: #fffdf9;
+    border: 1.5px solid #ebe2d2;
+    box-shadow: 0 4px 0 #e6dccb, 0 12px 24px rgba(120, 100, 75, 0.10);
+    font-family: var(--font-display);
+    font-size: 28px;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: #3a4450;
+    text-align: center;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    opacity: 0;
+    animation: introRise 0.46s ease 0.26s forwards;
+  }
+  .xmas-greeting.long { font-size: 22px; padding: 10px 18px 12px; }
+
+  .xmas-hint {
+    position: relative;
+    z-index: 1;
+    margin-top: 14px;
+    font-family: var(--font-display);
+    font-size: 15px;
+    color: #7c8794;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.55s ease;
+  }
+  .xmas-intro.ready .xmas-hint {
+    opacity: 1;
+    animation: xmasHintPulse 1.9s ease-in-out 0.6s infinite;
+  }
+  @keyframes xmasHintPulse {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+  }
+  @media (max-height: 700px) {
+    .xmas-tree { width: min(56vw, 32vh, 252px); }
+    .xmas-greeting { font-size: 24px; }
+  }
+
+  /* ============================================================
      Main menu (dedicated full-screen home after the intro)
      ============================================================ */
   .main-menu {
@@ -2322,6 +2477,18 @@
     </symbol>
   </defs>
 </svg>
+
+<!-- 2026 크리스마스 인사 화면: 퍼즐 블럭 트리와 인사말이 먼저 반짝이고, 5초 뒤 안내 문구가 뜨면 화면을 터치해 텐 팡 인트로로 넘어가요 -->
+<div class="xmas-intro" id="xmasIntro" role="presentation" aria-hidden="true">
+  <div class="xmas-snow" id="xmasSnow" aria-hidden="true"></div>
+  <button class="xmas-sound" id="xmasSoundBtn" type="button" aria-label="캐롤 소리 끄기" title="캐롤 소리 끄기">
+    <svg class="ico ico-on" viewBox="0 0 48 48" aria-hidden="true"><path d="M20 34 V12 l16 -3 v22" fill="none" stroke="#4b5563" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="15.5" cy="34.5" rx="5.5" ry="4.5" fill="#ffd6dc" stroke="#4b5563" stroke-width="2.6"/><ellipse cx="31.5" cy="31.5" rx="5.5" ry="4.5" fill="#d2eef7" stroke="#4b5563" stroke-width="2.6"/></svg>
+    <svg class="ico ico-off" viewBox="0 0 48 48" aria-hidden="true"><path d="M20 34 V12 l16 -3 v22" fill="none" stroke="#9aa2ad" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="15.5" cy="34.5" rx="5.5" ry="4.5" fill="#ece7df" stroke="#9aa2ad" stroke-width="2.6"/><ellipse cx="31.5" cy="31.5" rx="5.5" ry="4.5" fill="#ece7df" stroke="#9aa2ad" stroke-width="2.6"/><path d="M9 10 L39 38" fill="none" stroke="#ef8a8a" stroke-width="3.4" stroke-linecap="round"/></svg>
+  </button>
+  <img class="xmas-tree" id="xmasTree" src="tree-xmas.png" alt="" draggable="false">
+  <div class="xmas-greeting" id="xmasGreeting">메리 크리스마스!</div>
+  <div class="xmas-hint" id="xmasHint">화면을 터치해 시작해요</div>
+</div>
 
 <!-- 인트로 스플래시: 매번 다른 10/20 수식 4~5개가 로고 둘레에 흩어져 약 3.2초 보이고, 탭하면 즉시 사라져요 -->
 <div class="intro" id="introScreen" role="presentation" aria-hidden="true">
@@ -2932,6 +3099,7 @@
      Audio (Web Audio API — iOS Safari friendly)
      ============================================================ */
   let audioCtx = null;
+  let xmasScreenLive = false; // #xmasIntro(크리스마스 인사 화면)가 떠 있는 동안 true — 캐롤 반주용
 
   function hasAudio() {
     return !!(window.AudioContext || window.webkitAudioContext);
@@ -3017,6 +3185,117 @@
     for (let i = 0; i < n; i++) {
       tone({ freq: scale[i % scale.length], dur: 0.14, type: 'sine', gain: gain || 0.06, delay: (delayBase || 0) + i * 0.05 });
     }
+  }
+
+  /* ============================================================
+     크리스마스 캐롤 오르골 — #xmasIntro 전용 (전통 캐롤 "We Wish You a Merry Christmas", 퍼블릭 도메인)
+     3/4박자 멜로디를 Web Audio만으로 연주해 오프라인·미니앱에서도 소리가 나요.
+     소리 끄기 설정(soundOn)을 따르고, 인사 화면을 떠날 때 부드럽게 페이드아웃돼요.
+     ============================================================ */
+  // [MIDI 음정, 길이(박)] — 4=G4, 5=A4, 71=B4, 72=C5, 74=D5, 76=E5, 77=F5, null은 쉼표
+  const CAROL_MELODY = [
+    // We wish you a merry Christmas
+    [67, 1], [72, 1], [72, 1], [74, 1], [72, 1], [71, 1], [69, 1], [69, 2],
+    // We wish you a merry Christmas
+    [69, 1], [74, 1], [74, 1], [76, 1], [74, 1], [72, 1], [71, 1], [67, 2],
+    // We wish you a merry Christmas
+    [67, 1], [76, 1], [76, 1], [77, 1], [76, 1], [74, 1], [72, 1], [69, 2],
+    // and a happy new year!
+    [67, 1], [67, 0.5], [69, 1], [74, 0.5], [71, 0.5], [72, 3],
+    [null, 1]
+  ];
+  const CAROL_BEAT = 0.5;   // 1박 = 0.5초 (3/4 왈츠처럼 잔잔하게)
+  const CAROL_VOL = 0.5;     // 오르골 버스 볼륨
+  const carol = { out: null, idx: 0, nextTime: 0, timer: null, on: false };
+
+  function carolFreq(midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  // 오르골 한 음: 기본음 + 2배음 + 3배음을 짧은 어택과 길게 떨어지는 여운으로 포개요.
+  function musicBoxNote(ctx, dest, freq, when, ring) {
+    const parts = [
+      [1, 1, ring],
+      [2.005, 0.3, ring * 0.6],
+      [3.01, 0.12, ring * 0.42]
+    ];
+    for (let i = 0; i < parts.length; i++) {
+      const mul = parts[i][0], amp = parts[i][1], dur = parts[i][2];
+      try {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = i === 0 ? 'triangle' : 'sine';
+        o.frequency.setValueAtTime(freq * mul, when);
+        g.gain.setValueAtTime(0.0001, when);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, 0.09 * amp), when + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+        o.connect(g);
+        g.connect(dest);
+        o.start(when);
+        o.stop(when + dur + 0.04);
+      } catch (e) {}
+    }
+  }
+
+  function carolTick() {
+    const ctx = audioCtx;
+    if (!carol.on || !ctx || !carol.out) return;
+    if (ctx.state !== 'running') return; // 첫 터치 전(iOS 자동재생 차단)에는 조용히 기다려요
+    if (carol.nextTime < ctx.currentTime - 0.25) carol.nextTime = ctx.currentTime + 0.08;
+    let guard = 0;
+    while (carol.nextTime < ctx.currentTime + 0.5 && guard++ < 10) {
+      const step = CAROL_MELODY[carol.idx];
+      const dur = step[1] * CAROL_BEAT;
+      if (step[0] !== null) {
+        const ring = Math.min(2.1, Math.max(0.75, dur * 1.55));
+        musicBoxNote(ctx, carol.out, carolFreq(step[0]), carol.nextTime, ring);
+      }
+      carol.nextTime += dur;
+      carol.idx = (carol.idx + 1) % CAROL_MELODY.length;
+    }
+  }
+
+  function carolStart() {
+    if (carol.on || !soundOn || !hasAudio()) return;
+    const ctx = getAudio();
+    if (!ctx) return;
+    try {
+      const out = ctx.createGain();
+      out.gain.setValueAtTime(0.0001, ctx.currentTime);
+      out.gain.exponentialRampToValueAtTime(CAROL_VOL, ctx.currentTime + 1.1);
+      out.connect(ctx.destination);
+      carol.out = out;
+      carol.on = true;
+      carol.idx = 0;
+      carol.nextTime = ctx.currentTime + 0.15;
+      carol.timer = setInterval(carolTick, 120);
+      carolTick();
+    } catch (e) {}
+  }
+
+  function carolStop(fade) {
+    if (carol.timer) { clearInterval(carol.timer); carol.timer = null; }
+    const out = carol.out;
+    const ctx = audioCtx;
+    carol.out = null;
+    carol.on = false;
+    if (out && ctx) {
+      try {
+        const now = ctx.currentTime;
+        const f = Math.max(0.08, fade == null ? 0.6 : fade);
+        const cur = Math.max(0.0001, out.gain.value);
+        out.gain.cancelScheduledValues(now);
+        out.gain.setValueAtTime(cur, now);
+        out.gain.exponentialRampToValueAtTime(0.0001, now + f);
+        setTimeout(() => { try { out.disconnect(); } catch (e) {} }, (f + 0.2) * 1000);
+      } catch (e) {}
+    }
+  }
+
+  // 소리 설정이 바뀌었을 때: 인사 화면이 떠 있으면 캐롤을 켜고/끄기
+  function carolSync() {
+    if (soundOn && xmasScreenLive) carolStart();
+    else if (!soundOn) carolStop(0.12);
   }
 
   function playSelectSound(step) {
@@ -3161,6 +3440,12 @@
       menuSoundBtn.classList.toggle('off', !soundOn);
       menuSoundBtn.setAttribute('aria-label', soundOn ? '소리 켜짐 · 끄기' : '소리 꺼짐 · 켜기');
       menuSoundBtn.title = soundOn ? '소리 켜짐' : '소리 꺼짐';
+    }
+    const xmasSoundBtnEl = document.getElementById('xmasSoundBtn');
+    if (xmasSoundBtnEl) {
+      xmasSoundBtnEl.classList.toggle('sound-off', !soundOn);
+      xmasSoundBtnEl.setAttribute('aria-label', soundOn ? '캐롤 소리 끄기' : '캐롤 소리 켜기');
+      xmasSoundBtnEl.title = soundOn ? '캐롤 소리 끄기' : '캐롤 소리 켜기';
     }
   }
 
@@ -3657,6 +3942,16 @@
     return Math.abs(a.r - b.r) <= 1 && Math.abs(a.c - b.c) <= 1 && !(a.r === b.r && a.c === b.c);
   }
 
+  // Active-drag hit zone is an octagon, not a circle.
+  // The old circle (radius √0.34 ≈ 0.58 cell) reached past the tile edge into the corners, so a
+  // diagonal slide across a corner could catch an orthogonal neighbour. The octagon stays generous
+  // on straight edges (|x|, |y| ≤ 0.42 of a cell) and chamfers the corners (|x| + |y| ≤ 0.60),
+  // leaving wide empty channels along every diagonal while a horizontal/vertical drag still
+  // registers as soon as the finger is ~0.08 of a cell inside the next tile.
+  // pointerdown (dragging === false) keeps the full tile bounding box, so starting a drag is easy.
+  const DRAG_HIT_SIDE = 0.42;
+  const DRAG_HIT_DIAG = 0.60;
+
   function tileAtClientPoint(clientX, clientY) {
     const rect = boardEl.getBoundingClientRect();
     const x = clientX - rect.left;
@@ -3666,13 +3961,15 @@
     const r = Math.floor((y / rect.height) * ROWS);
     if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return null;
 
-    // Slight forgiving center check when sliding diagonally
-    const cellW = rect.width / COLS;
-    const cellH = rect.height / ROWS;
-    const localX = (x - c * cellW) / cellW - 0.5;
-    const localY = (y - r * cellH) / cellH - 0.5;
-    if (dragging && selected.length > 0 && (localX * localX + localY * localY) > 0.34) {
-      return null;
+    // Octagon hit-test while dragging: generous on straight edges, chamfered corners leave wide diagonal channels
+    if (dragging && selected.length > 0) {
+      const cellW = rect.width / COLS;
+      const cellH = rect.height / ROWS;
+      const ax = Math.abs((x - c * cellW) / cellW - 0.5);
+      const ay = Math.abs((y - r * cellH) / cellH - 0.5);
+      if (Math.max(ax, ay) > DRAG_HIT_SIDE || (ax + ay) > DRAG_HIT_DIAG) {
+        return null;
+      }
     }
     return grid[r][c];
   }
@@ -6776,6 +7073,7 @@
     try { localStorage.setItem(SOUND_KEY, soundOn ? '1' : '0'); } catch (e) {}
     updateSoundBtn();
     if (soundOn) { unlockAudio(); playSelectSound(3); }
+    carolSync();
   }
   soundBtn.addEventListener('click', toggleSound);
   menuSoundBtn.addEventListener('click', toggleSound);
@@ -7015,6 +7313,96 @@
         }
       }
     };
+    /* ---------- 2026 크리스마스 인사 화면 (#xmasIntro) ---------- */
+    const xmasEl = document.getElementById('xmasIntro');
+    const xmasSnow = document.getElementById('xmasSnow');
+    const xmasGreeting = document.getElementById('xmasGreeting');
+    const xmasSoundBtn = document.getElementById('xmasSoundBtn');
+    const XMAS_LOCK_MS = 5000;
+
+    // 인사말: ?msg=메리크리스마스 미숙 → 그대로, ?to=미숙 → "메리 크리스마스, 미숙!".
+    // 공백 정리·40자 제한·금칙어 검사를 거쳐 비었거나 걸리면 기본 문구로 조용히 되돌아갑니다.
+    function xmasGreetingText() {
+      const DEFAULT = '메리 크리스마스!';
+      let text = '';
+      try {
+        const qp = new URLSearchParams(location.search);
+        const msg = String(qp.get('msg') || '').trim();
+        const to = String(qp.get('to') || '').trim();
+        if (msg) text = msg;
+        else if (to) text = `메리 크리스마스, ${to.slice(0, 24)}!`;
+      } catch (e) {}
+      text = String(text).replace(/[\u0000-\u001F\u007F]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40).trim();
+      if (!text || hasBadNickname(text)) return DEFAULT;
+      return text;
+    }
+
+    function buildXmasSnow() {
+      if (!xmasSnow) return;
+      xmasSnow.textContent = '';
+      const COLORS = ['#ffb3c1', '#ffd08a', '#ffe58a', '#a8e0b5', '#9ed8ea', '#aebdf0', '#c9b3ee', '#f0a8cf', '#9fd8d0', '#fffdf9'];
+      for (let i = 0; i < 16; i++) {
+        const s = document.createElement('span');
+        const star = i % 4 === 0;
+        s.className = 'xmas-flake' + (star ? ' star' : '');
+        s.style.left = (4 + Math.random() * 92).toFixed(1) + '%';
+        s.style.setProperty('--sz', (star ? 12 + Math.random() * 8 : 5 + Math.random() * 5).toFixed(1) + 'px');
+        s.style.setProperty('--c', star ? pick(['#ffd08a', '#ffe58a', '#ffb3c1', '#aebdf0']) : pick(COLORS));
+        s.style.setProperty('--dur', (5.5 + Math.random() * 4).toFixed(2) + 's');
+        s.style.setProperty('--d', (-Math.random() * 7).toFixed(2) + 's');
+        s.style.setProperty('--sway', (8 + Math.random() * 16).toFixed(1) + 'px');
+        if (star) s.innerHTML = SPARKLE_SVG;
+        xmasSnow.appendChild(s);
+      }
+    }
+
+    function hideXmasIntro(instant) {
+      xmasScreenLive = false;
+      if (!xmasEl) return;
+      if (instant) xmasEl.classList.add('instant');
+      xmasEl.classList.add('hidden');
+      setTimeout(() => { try { xmasEl.remove(); } catch (e) {} }, instant ? 60 : 480);
+    }
+
+    function showXmasIntro(onDone) {
+      if (!xmasEl) { onDone(); return; }
+      if (xmasGreeting) {
+        const g = xmasGreetingText();
+        xmasGreeting.textContent = g;
+        xmasGreeting.classList.toggle('long', g.length > 16);
+      }
+      buildXmasSnow();
+      xmasScreenLive = true;
+      carolStart(); // 자동재생이 허용된 브라우저(데스크톱·일부 안드로이드)에서는 바로 오르골 캐롤이 흘러요
+      let left = false;
+      let xmasReady = false;
+      let readyTimer = null;
+      const go = () => {
+        if (!xmasReady) {
+          // 5초 전 터치: 화면은 넘기지 않고, iOS처럼 자동재생이 막힌 경우 오디오만 풀어 캐롤을 시작해요.
+          unlockAudio();
+          carolStart();
+          return;
+        }
+        if (left) return;
+        left = true;
+        clearTimeout(readyTimer);
+        carolStop(0.7); // 인트로로 넘어가며 부드럽게 페이드아웃
+        hideXmasIntro(false);
+        onDone();
+      };
+      readyTimer = setTimeout(() => {
+        xmasReady = true;
+        xmasEl.classList.add('ready'); // "화면을 터치해 시작해요" 안내가 서서히 나타나고, 이제 터치로 넘어가요
+      }, XMAS_LOCK_MS);
+      xmasEl.addEventListener('pointerdown', go);
+      xmasEl.addEventListener('click', go);
+    }
+    if (xmasSoundBtn) {
+      xmasSoundBtn.addEventListener('pointerdown', e => { e.stopPropagation(); });
+      xmasSoundBtn.addEventListener('click', e => { e.stopPropagation(); toggleSound(); });
+    }
+
     let done = false;
     const dismiss = () => {
       if (done) return;
@@ -7026,12 +7414,21 @@
       el.classList.add('instant', 'hidden');
       done = true;
       setTimeout(() => { try { el.remove(); } catch (e) {} }, 60);
+      hideXmasIntro(true);
       return;
     }
-    buildIntro();
-    el.addEventListener('pointerdown', dismiss);
-    el.addEventListener('click', dismiss);
-    setTimeout(dismiss, 3200);
+    // 2026 크리스마스: 먼저 퍼즐 블럭 트리 인사 화면(#xmasIntro)을 보여 주고, 5초 뒤 안내 문구가 뜬 다음
+    // 화면을 터치하면 그때부터 텐 팡 인트로(3.2초)가 시작돼요.
+    showXmasIntro(() => {
+      buildIntro();
+      // 인사 화면이 사라지는 동안 같은 터치의 click이 인트로로 넘어가지 않도록, 페이드가 끝난 뒤에 인트로 조작을 켭니다.
+      setTimeout(() => {
+        if (done) return;
+        el.addEventListener('pointerdown', dismiss);
+        el.addEventListener('click', dismiss);
+        setTimeout(dismiss, 3200);
+      }, 430);
+    });
   })();
   updateSoundBtn();
   updateStats();

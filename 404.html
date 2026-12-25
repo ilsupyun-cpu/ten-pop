@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>텐 팡</title>
+<!--
+  GitHub Pages 404 fallback: 깔끔한 크리스마스 카드 주소를 지원해요.
+  예) https://ilsupyun-cpu.github.io/ten-pop/메리크리스 미숙
+      → https://ilsupyun-cpu.github.io/ten-pop/?msg=메리크리스%20미숙 로 이동 (기존 ?room= 등 쿼리도 유지)
+-->
+<script>
+(function () {
+  var BASE = '/ten-pop/';
+  try {
+    var path = '';
+    try { path = decodeURIComponent(location.pathname || ''); } catch (e) { path = location.pathname || ''; }
+    var seg = '';
+    if (path.indexOf(BASE) === 0) {
+      var rest = path.slice(BASE.length).replace(/^\/+|\/+$/g, '');
+      if (rest && rest.indexOf('/') === -1 && rest !== 'index.html' && rest !== '404.html') seg = rest;
+    }
+    var params = new URLSearchParams(location.search || '');
+    if (seg && !params.get('msg') && !params.get('to')) params.set('msg', seg);
+    var qs = params.toString();
+    location.replace(BASE + (qs ? '?' + qs : ''));
+  } catch (e) {
+    location.replace('/ten-pop/');
+  }
+})();
+</script>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #f6f2eb 0%, #eef2f5 100%);
+    color: #5f6b78;
+    font-family: "Jua", "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    font-size: 17px;
+  }
+</style>
+</head>
+<body>
+  <div>텐 팡으로 이동 중…</div>
+</body>
+</html>
