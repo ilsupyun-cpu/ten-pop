@@ -1386,7 +1386,7 @@
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
   /* ============================================================
-     Intro splash (first load only · tap to skip · auto fade ~1.4s)
+     Intro splash (first load only · tap to skip · auto fade ~3.2s)
      ============================================================ */
   .intro {
     position: fixed;
@@ -4762,7 +4762,7 @@
   /* ============================================================
      Init
      ============================================================ */
-  // 인트로 스플래시: 첫 화면에만 잠깐(약 1.4초) 보이고, 아무 곳이나 탭하면 즉시 사라져요.
+  // 인트로 스플래시: 첫 화면에만 잠깐(약 3.2초) 보이고, 아무 곳이나 탭하면 즉시 사라져요.
   // ?room=XXXX 초대 링크로 들어오면 인트로를 건너뛰고 바로 방으로 들어갑니다.
   (function initIntro() {
     const el = document.getElementById('introScreen');
@@ -4784,7 +4784,7 @@
     }
     el.addEventListener('pointerdown', dismiss);
     el.addEventListener('click', dismiss);
-    setTimeout(dismiss, 1400);
+    setTimeout(dismiss, 3200);
   })();
   updateSoundBtn();
   updateStats();
