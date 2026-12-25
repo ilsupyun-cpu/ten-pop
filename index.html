@@ -3062,7 +3062,7 @@
     }
     coop.channel = ch;
 
-    const events = ['hello', 'hello_ack', 'lobby_cfg', 'start', 'state_sync', 'clear_req', 'clear_ok', 'clear_reject', 'row_spawn', 'game_over', 'drop_req', 'restart_req', 'leave', 'selecting'];
+    const events = ['hello', 'hello_ack', 'lobby_cfg', 'start', 'state_sync', 'clear_req', 'clear_ok', 'clear_reject', 'row_spawn', 'game_over', 'drop_req', 'restart_req', 'leave', 'selecting', 'penalty_req', 'penalty_ok'];
     events.forEach(ev => {
       ch.on('broadcast', { event: ev }, msg => handleCoopMessage(ev, msg));
     });
