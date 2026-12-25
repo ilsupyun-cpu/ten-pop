@@ -2624,6 +2624,19 @@
     updateCoopHud();
   }
 
+  function armGuestJoinTimeout(ch) {
+    if (coop.joinTimer) clearTimeout(coop.joinTimer);
+    coop.joinTimer = setTimeout(() => {
+      if (coop.channel === ch && coop.active && !coop.isHost && !coop.partner && !coop.started) {
+        leaveCoopRoom(false).then(() => {
+          setCoopTab('join');
+          showCoopPane('choose');
+          showCoopError('방을 찾지 못했어요. 코드를 확인하거나 인터넷 연결을 점검해 주세요.');
+        });
+      }
+    }, 8000);
+  }
+
   async function joinCoopChannel(code, isHost) {
     await leaveCoopRoom(false);
     coop = createCoopState();
@@ -2661,16 +2674,7 @@
             if (!isHost) {
               sendCoop('hello', { pid: sessionPid, nick: myNick() });
               setTimeout(() => { if (coop.channel === ch && coop.active && !coop.partner) sendCoop('hello', { pid: sessionPid, nick: myNick() }); }, 900);
-              if (coop.joinTimer) clearTimeout(coop.joinTimer);
-              coop.joinTimer = setTimeout(() => {
-                if (coop.channel === ch && coop.active && !coop.isHost && !coop.partner && !coop.started) {
-                  leaveCoopRoom(false).then(() => {
-                    setCoopTab('join');
-                    showCoopPane('choose');
-                    showCoopError('방을 찾지 못했어요. 코드를 확인하거나 인터넷 연결을 점검해 주세요.');
-                  });
-                }
-              }, 8000);
+              armGuestJoinTimeout(ch);
             }
             updateCoopLobbyUI();
             setTimeout(() => { if (coop.channel === ch) updateCoopLobbyUI(); done(); }, 200);
@@ -2757,6 +2761,7 @@
       showToast(`${gone.nick} 님이 나갔어요. 혼자 이어서 할 수 있어요!`, 3200);
     } else if (coop.active && !coop.started) {
       showToast(`${gone.nick} 님이 나갔어요.`);
+      if (!coop.isHost && coop.channel) armGuestJoinTimeout(coop.channel);
     }
   }
 
