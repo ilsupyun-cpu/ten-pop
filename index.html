@@ -537,6 +537,51 @@
     transition: none;
   }
 
+  /* 따로 하기: 상대가 보낸 공격 블럭에 1초 동안 코랄 점선 링 + 반짝임 */
+  .tile.attack .tile-face {
+    outline: 2.5px dashed #e07a4f;
+    outline-offset: -2px;
+    animation: attackRing 0.95s ease-out;
+  }
+  @keyframes attackRing {
+    0% { transform: scale(1.09); filter: brightness(1.14); }
+    45% { transform: scale(0.97); }
+    100% { transform: scale(1); filter: brightness(1); }
+  }
+
+  /* 따로 하기: 상대 공격 도착 배지 (소프트 코랄) */
+  .attack-badge {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    z-index: 22;
+    padding: 7px 15px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ffe1cc 0%, #f7c4a5 100%);
+    border: 2px dashed #e28f66;
+    color: #6b3320;
+    font-family: var(--font-display);
+    font-size: 17px;
+    line-height: 1.1;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(200, 110, 70, 0.28);
+    transform: translate(-50%, -8px) scale(0.9);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  .attack-badge.hidden { display: none; }
+  .attack-badge.show {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+    animation: attackBadgePop 0.32s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+  @keyframes attackBadgePop {
+    0% { transform: translate(-50%, -10px) scale(0.82); }
+    60% { transform: translate(-50%, 2px) scale(1.06); }
+    100% { transform: translate(-50%, 0) scale(1); }
+  }
+
   /* Floating score pop */
   .pop-text {
     position: absolute;
@@ -1731,17 +1776,17 @@
   .menu-btns {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
     width: 100%;
   }
   .menu-btn {
     width: 100%;
-    min-height: 58px;
+    min-height: 52px;
     padding: 0 18px;
     border: none;
-    border-radius: 20px;
+    border-radius: 18px;
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: 21px;
     line-height: 1;
     cursor: pointer;
     transition: transform 0.09s ease, box-shadow 0.09s ease, filter 0.15s ease;
@@ -1749,15 +1794,21 @@
   .menu-btn.solo {
     background: linear-gradient(180deg, #cfe9e1 0%, #aed8cb 100%);
     color: #234a42;
-    box-shadow: 0 5px 0 #7fb3a4;
+    box-shadow: 0 4px 0 #7fb3a4;
   }
   .menu-btn.solo:active { transform: translateY(3px); box-shadow: 0 2px 0 #7fb3a4; }
   .menu-btn.coop {
     background: linear-gradient(180deg, #e0d7f7 0%, #c5b5ea 100%);
     color: #3a2a66;
-    box-shadow: 0 5px 0 #9a86cc;
+    box-shadow: 0 4px 0 #9a86cc;
   }
   .menu-btn.coop:active { transform: translateY(3px); box-shadow: 0 2px 0 #9a86cc; }
+  .menu-btn.versus {
+    background: linear-gradient(180deg, #ffe1cc 0%, #f7c4a5 100%);
+    color: #6b3320;
+    box-shadow: 0 4px 0 #df9f7c;
+  }
+  .menu-btn.versus:active { transform: translateY(3px); box-shadow: 0 2px 0 #df9f7c; }
   .menu-secondary {
     display: flex;
     align-items: center;
@@ -1895,6 +1946,7 @@
     <div class="menu-btns">
       <button class="menu-btn solo" id="startBtn" type="button">혼자 하기</button>
       <button class="menu-btn coop" id="coopBtn" type="button">같이 하기</button>
+      <button class="menu-btn versus" id="versusBtn" type="button">따로 하기</button>
     </div>
     <div class="menu-secondary">
       <button class="menu-mini" id="rankBtn" type="button" aria-label="랭킹"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M13 11 H9.5 a4.5 4.5 0 0 0 0 9 H13" fill="none" stroke="#4b5563" stroke-width="5" stroke-linecap="round"/><path d="M35 11 H38.5 a4.5 4.5 0 0 1 0 9 H35" fill="none" stroke="#4b5563" stroke-width="5" stroke-linecap="round"/><path d="M13 11 H9.5 a4.5 4.5 0 0 0 0 9 H13" fill="none" stroke="#ffe6cc" stroke-width="2.6" stroke-linecap="round"/><path d="M35 11 H38.5 a4.5 4.5 0 0 1 0 9 H35" fill="none" stroke="#ffe6cc" stroke-width="2.6" stroke-linecap="round"/><path d="M14.5 8.5 H33.5 V16 a9.5 9.5 0 0 1 -19 0 z" fill="#fff0c2" stroke="#4b5563" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 25.5 V30" stroke="#4b5563" stroke-width="2.8" stroke-linecap="round"/><rect x="17" y="29.5" width="14" height="4" rx="2" fill="#ffe6cc" stroke="#4b5563" stroke-width="2.2"/><rect x="4" y="34.5" width="12" height="9" rx="3.5" fill="#e8ddf8" stroke="#4b5563" stroke-width="2.4"/><rect x="18" y="33" width="12" height="10.5" rx="3.5" fill="#ffe6cc" stroke="#4b5563" stroke-width="2.4"/><rect x="32" y="36.5" width="12" height="7" rx="3.5" fill="#d8f1dc" stroke="#4b5563" stroke-width="2.4"/><path d="M40 3.5 l1.3 2.6 2.6 1.3 -2.6 1.3 -1.3 2.6 -1.3 -2.6 -2.6 -1.3 2.6 -1.3 z" fill="#ffe58a" stroke="#4b5563" stroke-width="1.4" stroke-linejoin="round"/></svg><span>랭킹</span></button>
@@ -1957,6 +2009,7 @@
     </div>
 
     <div class="board-wrap">
+      <div class="attack-badge hidden" id="attackBadge" role="status" aria-live="polite"></div>
       <div class="board-frame" id="boardFrame">
         <div class="board" id="board">
           <div class="danger-line" id="dangerLine"></div>
@@ -1983,12 +2036,12 @@
             <div class="coop-result hidden" id="coopResult">
               <div class="coop-result-row">
                 <div class="coop-result-cell">
-                  <span>친구 점수</span>
+                  <span id="coopResCell1Label">친구 점수</span>
                   <b id="coopResPartnerScore">0</b>
                   <small id="coopResPartnerNick"></small>
                 </div>
                 <div class="coop-result-cell">
-                  <span>함께 합계</span>
+                  <span id="coopResCell2Label">함께 합계</span>
                   <b id="coopResTotal">0</b>
                   <small id="coopResLevel">LV 1</small>
                 </div>
@@ -2057,7 +2110,7 @@
   <div class="modal-card">
     <button class="modal-close" id="coopClose" type="button" aria-label="닫기">✕</button>
     <div class="modal-title" id="coopTitle">같이 하기</div>
-    <div class="modal-sub">친구와 같은 보드에서 함께 터뜨려요.<br>점수와 콤보는 각자 따로 쌓이고, 각자 랭킹에 올라가요!</div>
+    <div class="modal-sub" id="coopSub">친구와 같은 보드에서 함께 터뜨려요.<br>점수와 콤보는 각자 따로 쌓이고, 각자 랭킹에 올라가요!</div>
 
     <div class="coop-nick-block hidden" id="coopNickBlock">
       <label class="field">친구에게 보일 닉네임
@@ -2129,6 +2182,7 @@
       <div class="how-item"><span class="how-num" style="--hb:#e2f5fb;--hf:#25607a">1</span><span>10의 배수 터뜨리기</span></div>
       <div class="how-item"><span class="how-num" style="--hb:#fce6f2;--hf:#8c3c6b">2</span><span>3칸 이상 연속 오선택 배수 감점</span></div>
       <div class="how-item"><span class="how-num" style="--hb:#e6f7e9;--hf:#2e6e44">3</span><span>같이 하기 각자 점수</span></div>
+      <div class="how-item"><span class="how-num" style="--hb:#ffe1cc;--hf:#6b3320">4</span><span>따로 하기: 내가 없앤 블럭이 상대 보드로 날아가는 1:1 대결!</span></div>
     </div>
     <button class="modal-btn ghost" id="howCloseBtn" type="button">닫기</button>
   </div>
@@ -2219,12 +2273,14 @@
     const savedDur = localStorage.getItem(COOP_DUR_KEY);
     if (savedDur != null) coopDurationSec = normalizeCoopDuration(savedDur);
   } catch (e) {}
-  let mode = 'solo'; // 'solo' | 'coop'
+  let mode = 'solo'; // 'solo' | 'coop' | 'versus'
+  let roomMode = 'coop'; // 'coop' | 'versus' — current room kind (같이 하기 / 따로 하기)
   const sessionPid = makePlayerId(); // per page-load id used inside a co-op room
   let coop = createCoopState();
   let coopModalTab = 'create';
   let partnerSelTimer = null;
   let toastTimer = null;
+  let attackBadgeTimer = null;
   let backendPromise = null;
 
   // Game-over score submission state
@@ -2376,6 +2432,12 @@
   const overCoopBtn = document.getElementById('overCoopBtn');
   const overSoloBtn = document.getElementById('overSoloBtn');
   const toastEl = document.getElementById('toastEl');
+  const versusBtn = document.getElementById('versusBtn');
+  const attackBadge = document.getElementById('attackBadge');
+  const coopTitle = document.getElementById('coopTitle');
+  const coopSub = document.getElementById('coopSub');
+  const coopResCell1Label = document.getElementById('coopResCell1Label');
+  const coopResCell2Label = document.getElementById('coopResCell2Label');
 
   /* ============================================================
      Audio (Web Audio API — iOS Safari friendly)
@@ -2582,6 +2644,14 @@
     sparkle(0.84, 4, 0.06);
   }
 
+  // 따로 하기: 상대가 보낸 공격이 도착했을 때 — 짧고 경쾌한 하강 휘슬 + 툭 (tone() respects sound toggle).
+  function playAttackInSound() {
+    tone({ freq: 880, slideTo: 330, dur: 0.18, type: 'triangle', gain: 0.13 });
+    tone({ freq: 330, slideTo: 196, dur: 0.16, type: 'sine', gain: 0.11, delay: 0.07 });
+    noiseBurst(0.09, 0.05, 0.02, 1800);
+    tone({ freq: 523.25, dur: 0.12, type: 'sine', gain: 0.08, delay: 0.19 });
+  }
+
   function updateSoundBtn() {
     soundBtn.classList.toggle('sound-off', !soundOn);
     soundBtn.setAttribute('aria-label', soundOn ? '효과음 끄기' : '효과음 켜기');
@@ -2775,13 +2845,15 @@
       best = score;
       localStorage.setItem(BEST_KEY, String(best));
     }
-    const lv = (mode === 'coop' && coop.active) ? coop.level : currentLevel();
+    const isCoopRoom = mode === 'coop' && coop.active;
+    const roomPlay = (mode === 'coop' || mode === 'versus') && coop.active && coop.started;
+    const lv = isCoopRoom ? coop.level : currentLevel();
     levelPill.textContent = `LV ${lv}`;
-    if (mode === 'coop' && coop.active && coop.started) {
-      // 같이 하기 HUD: big 3-card row — 내 점수 / 친구(닉네임) 점수 / 남은 시간
+    if (roomPlay) {
+      // 같이/따로 하기 HUD: big 3-card row — 내 점수 / 상대(닉네임) 점수 / 남은 시간
       statLabelScore.textContent = '내 점수';
       const p = partnerInfo();
-      statLabelSecond.textContent = p ? (p.gone ? `${p.nick} · 나감` : p.nick) : '친구';
+      statLabelSecond.textContent = p ? (p.gone ? `${p.nick} · 나감` : p.nick) : (mode === 'versus' ? '상대' : '친구');
       bestVal.textContent = p ? p.score.toLocaleString() : '0';
       statLabelThird.textContent = '남은 시간';
       comboCard.classList.add('timer-card');
@@ -2898,6 +2970,7 @@
     showPenaltyBadge(last.r, last.c, penaltyBadgeLabel(penalty, missStreak), false);
     if (soundOn) playPenaltySound(missStreak);
     updateStats();
+    if (mode === 'versus' && coop.active && coop.started) versusSyncMyScore(true);
   }
 
   /* ============================================================
@@ -3020,8 +3093,10 @@
     }
     const sum = selected.reduce((a, t) => a + t.val, 0);
     const isMultiple = sum >= 10 && sum % 10 === 0;
+    const isVersus = mode === 'versus' && coop.active && coop.started;
 
     if (isMultiple && selected.length >= 2) {
+      const clearVals = selected.map(t => t.val);
       clearHint();
       missStreak = 0;
       const now = Date.now();
@@ -3078,6 +3153,14 @@
       selected = [];
       renderSelection();
       updateStats();
+
+      // 따로 하기: 내 점수를 상대에게 알리고, 없앤 블럭 값 그대로 상대 보드에 공격으로 날려요!
+      if (isVersus) {
+        versusSyncMyScore(true);
+        sendCoop('attack', { fromPid: sessionPid, fromNick: myNick(), values: clearVals, count, earned: pts, myScore: score });
+        coop.nextSpawnAt = Math.max(Date.now() + 250, (coop.nextSpawnAt || Date.now() + dropIntervalMs()) - 650);
+        coop.spawnInterval = dropIntervalMs();
+      }
 
       // Drop upper blocks immediately!
       setTimeout(() => {
@@ -3363,7 +3446,7 @@
 
   // 같이 하기 HUD 타이머 (top 3번째 카드): normal → soft amber ≤ 30s → soft coral pulse ≤ 10s (+ tick 10→1).
   function updateCoopTimerHud() {
-    const show = mode === 'coop' && coop.active && coop.started && coop.durationSec > 0;
+    const show = (mode === 'coop' || mode === 'versus') && coop.active && coop.started && coop.durationSec > 0;
     if (!show) {
       coopTimerChip.classList.add('hidden');
       coopTimerChip.classList.remove('warn', 'danger');
@@ -3404,7 +3487,7 @@
     // 위의 큰 3칸 카드가 내 점수 / 친구 점수 / 남은 시간을 대신 보여 준다.
     coopBar.classList.add('hidden');
     updateRestartBtn();
-    if (mode !== 'coop' || !coop.active || !coop.started) {
+    if ((mode !== 'coop' && mode !== 'versus') || !coop.active || !coop.started) {
       coopTimerChip.classList.add('hidden');
       coopTimerChip.classList.remove('warn', 'danger');
       return;
@@ -3432,7 +3515,26 @@
   }
 
   function roomLink(code) {
-    return `${location.origin}${location.pathname}?room=${code}`;
+    return roomMode === 'versus'
+      ? `${location.origin}${location.pathname}?room=${code}&mode=versus`
+      : `${location.origin}${location.pathname}?room=${code}`;
+  }
+
+  function roomModeLabel() {
+    return roomMode === 'versus' ? '따로 하기' : '같이 하기';
+  }
+
+  function applyRoomModeTexts() {
+    const vs = roomMode === 'versus';
+    if (coopTitle) coopTitle.textContent = vs ? '따로 하기' : '같이 하기';
+    if (coopSub) {
+      coopSub.innerHTML = vs
+        ? '각자 보드에서 따로 대결해요!<br>내가 없앤 블럭이 상대 보드로 날아가요!'
+        : '친구와 같은 보드에서 함께 터뜨려요.<br>점수와 콤보는 각자 따로 쌓이고, 각자 랭킹에 올라가요!';
+    }
+    if (coopNetNote) {
+      coopNetNote.innerHTML = `${vs ? '따로 하기' : '같이 하기'}는 인터넷이 되는 웹 주소에서만 연결돼요.<br>https://ilsupyun-cpu.github.io/ten-pop/ 에서 열어 주세요.`;
+    }
   }
 
   /* ---------- Authoritative board snapshots ---------- */
@@ -3604,7 +3706,7 @@
     if (notify && wasActive && coop.channel) sendCoop('leave', { pid: sessionPid, nick: myNick() });
     await leaveCoopChannel();
     coop = createCoopState();
-    if (mode === 'coop' && (!running || gameOver)) mode = 'solo';
+    if ((mode === 'coop' || mode === 'versus') && (!running || gameOver)) mode = 'solo';
     updateCoopHud();
   }
 
@@ -3627,7 +3729,7 @@
     coop.active = true;
     coop.code = code;
     coop.isHost = isHost;
-    if (isHost) mode = 'coop';
+    if (isHost) mode = roomMode;
 
     let ch;
     try {
@@ -3641,7 +3743,7 @@
     }
     coop.channel = ch;
 
-    const events = ['hello', 'hello_ack', 'lobby_cfg', 'start', 'state_sync', 'clear_req', 'clear_ok', 'clear_reject', 'row_spawn', 'game_over', 'drop_req', 'restart_req', 'leave', 'selecting', 'penalty_req', 'penalty_ok'];
+    const events = ['hello', 'hello_ack', 'lobby_cfg', 'start', 'state_sync', 'clear_req', 'clear_ok', 'clear_reject', 'row_spawn', 'game_over', 'drop_req', 'restart_req', 'leave', 'selecting', 'penalty_req', 'penalty_ok', 'attack', 'vs_score', 'vs_end'];
     events.forEach(ev => {
       ch.on('broadcast', { event: ev }, msg => handleCoopMessage(ev, msg));
     });
@@ -3713,6 +3815,7 @@
 
   function buildCoopSnapshot() {
     return {
+      mode: roomMode,
       grid: serializeGrid(),
       level: coop.level,
       spawnInterval: coop.spawnInterval,
@@ -3728,12 +3831,13 @@
     if (coop.joinTimer) { clearTimeout(coop.joinTimer); coop.joinTimer = null; }
     if (!coop.scores[partner.pid]) ensureCoopScore(partner.pid, partner.nick);
     if (coop.isHost) {
-      sendCoop('lobby_cfg', { pid: sessionPid, durationSec: coopDurationSec });
+      sendCoop('lobby_cfg', { pid: sessionPid, durationSec: coopDurationSec, mode: roomMode });
     }
-    if (running && !gameOver && mode === 'coop') {
+    if (running && !gameOver && (mode === 'coop' || mode === 'versus')) {
       showToast(`${partner.nick} 님이 들어왔어요!`);
       if (coop.isHost) {
-        sendCoop('hello_ack', { pid: sessionPid, nick: myNick(), host: true, started: true, running: true, durationSec: coopDurationSec });
+        sendCoop('hello_ack', { pid: sessionPid, nick: myNick(), host: true, started: true, running: true, durationSec: coop.started ? coop.durationSec : coopDurationSec, mode: roomMode });
+        if (mode === 'versus') versusSyncMyScore(false);
         sendCoop('state_sync', buildCoopSnapshot());
       }
     } else if (!coop.started) {
@@ -3742,6 +3846,12 @@
   }
 
   function onCoopPartnerLeft(gone) {
+    if (running && !gameOver && mode === 'versus' && coop.active) {
+      // 따로 하기: 상대가 나가도 각자 보드에서 화면이 끝날 때까지 그대로 이어서 해요.
+      showToast(`${gone.nick} 님이 나갔어요. 혼자 이어서 할 수 있어요!`, 3200);
+      updateStats();
+      return;
+    }
     if (running && !gameOver && mode === 'coop') {
       if (!coop.isHost) {
         coop.isHost = true;
@@ -3764,15 +3874,19 @@
       case 'hello': {
         if (coop.isHost) {
           try { if (coop.channel) coop.channel.track({ pid: sessionPid, nick: myNick(), host: true, joinedAt: Date.now() }); } catch (e) {}
-          sendCoop('hello_ack', { pid: sessionPid, nick: myNick(), host: true, started: coop.started, running: running && !gameOver && mode === 'coop', durationSec: coopDurationSec });
-          if (running && !gameOver && mode === 'coop') {
+          sendCoop('hello_ack', { pid: sessionPid, nick: myNick(), host: true, started: coop.started, running: running && !gameOver && (mode === 'coop' || mode === 'versus'), durationSec: coop.started ? coop.durationSec : coopDurationSec, mode: roomMode });
+          if (running && !gameOver && (mode === 'coop' || mode === 'versus')) {
             if (msg.pid) ensureCoopScore(msg.pid, msg.nick);
+            if (mode === 'versus') versusSyncMyScore(false);
             sendCoop('state_sync', buildCoopSnapshot());
           }
         }
         break;
       }
       case 'hello_ack': {
+        if (msg.mode === 'versus' || msg.mode === 'coop') {
+          if (roomMode !== msg.mode) { roomMode = msg.mode; applyRoomModeTexts(); }
+        }
         if (!coop.isHost && !coop.partner && msg.pid) {
           coop.partner = { pid: msg.pid, nick: msg.nick || '친구', host: true };
           coop.ghost = null;
@@ -3787,6 +3901,9 @@
       }
       case 'lobby_cfg': {
         if (!coop.isHost) {
+          if (msg.mode === 'versus' || msg.mode === 'coop') {
+            if (roomMode !== msg.mode) { roomMode = msg.mode; applyRoomModeTexts(); }
+          }
           coop.lobbyDurationSec = normalizeCoopDuration(msg.durationSec);
           updateCoopDurationUI();
         }
@@ -3798,6 +3915,9 @@
       }
       case 'state_sync': {
         if (!coop.isHost) {
+          if (msg.mode === 'versus' || msg.mode === 'coop') {
+            if (roomMode !== msg.mode) { roomMode = msg.mode; applyRoomModeTexts(); }
+          }
           if (!running || gameOver) {
             applyCoopStart(msg, false);
           } else if (Number.isFinite(Number(msg.remainingMs)) && coop.durationSec > 0) {
@@ -3842,7 +3962,7 @@
         break;
       }
       case 'restart_req': {
-        if (coop.isHost && coop.active && mode === 'coop' && coop.partner) hostStartCoop();
+        if (coop.isHost && coop.active && (mode === 'coop' || mode === 'versus') && coop.partner) hostStartCoop();
         break;
       }
       case 'penalty_req': {
@@ -3898,7 +4018,207 @@
         }
         break;
       }
+      case 'attack': {
+        if (mode === 'versus' && coop.active && coop.started && running && !gameOver) applyAttack(msg);
+        break;
+      }
+      case 'vs_score': {
+        if (mode === 'versus' && coop.active && msg.pid && msg.pid !== sessionPid) {
+          const e = ensureCoopScore(msg.pid, msg.nick);
+          if (msg.nick) e.nick = msg.nick;
+          e.score = Math.max(0, Number(msg.score) || 0);
+          e.combo = Math.max(0, Number(msg.combo) || 0);
+          if (msg.bestCombo != null) e.bestCombo = Math.max(0, Number(msg.bestCombo) || 0);
+          if (msg.cleared != null) e.cleared = Math.max(0, Number(msg.cleared) || 0);
+          updateStats();
+        }
+        break;
+      }
+      case 'vs_end': {
+        if (mode === 'versus' && coop.active && !gameOver) applyVersusEnd(msg);
+        break;
+      }
     }
+  }
+
+  /* ---------- 따로 하기 (versus: separate boards + attack blocks) ---------- */
+  function versusSyncMyScore(broadcast) {
+    if (!(mode === 'versus' && coop.active)) return;
+    const e = ensureCoopScore(sessionPid, myNick());
+    e.nick = myNick();
+    e.score = Math.max(0, Math.round(score));
+    e.combo = combo;
+    e.bestCombo = Math.max(0, maxCombo);
+    e.cleared = clearedCount;
+    e.missStreak = missStreak;
+    if (broadcast && coop.started) {
+      sendCoop('vs_score', { pid: sessionPid, nick: myNick(), score: e.score, combo: combo, bestCombo: maxCombo, cleared: clearedCount, at: Date.now() });
+    }
+  }
+
+  function versusSpawnNow() {
+    if (mode !== 'versus' || !coop.active || !running || gameOver) return;
+    spawnBlock();
+    playDropSound();
+    if (gameOver) return;
+    coop.spawnInterval = dropIntervalMs();
+    coop.nextSpawnAt = Date.now() + coop.spawnInterval;
+    updateStats();
+  }
+
+  function versusEndMatch(reason, loserPid) {
+    if (!(mode === 'versus' && coop.active && coop.started) || gameOver) return;
+    versusSyncMyScore(false);
+    const msg = {
+      reason: reason === 'time_up' ? 'time_up' : 'overflow',
+      loserPid: loserPid || null,
+      byPid: sessionPid,
+      scores: coopPublicScores(),
+      durationSec: coop.durationSec,
+      remainingMs: coopRemainingMs(),
+      at: Date.now()
+    };
+    sendCoop('vs_end', msg);
+    applyVersusEnd(msg);
+  }
+
+  function applyVersusEnd(msg) {
+    if (gameOver) return;
+    gameOver = true;
+    running = false;
+    dragging = false;
+    selected = [];
+    renderSelection();
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    if (msg && msg.scores) applyCoopScores(msg.scores);
+    const me = ensureCoopScore(sessionPid, myNick());
+    me.score = Math.max(0, Math.round(score));
+    me.nick = myNick();
+    const p = partnerInfo();
+    const partnerScore = p ? p.score : 0;
+    const myScore = me.score;
+    const reason = msg && msg.reason === 'time_up' ? 'time_up' : 'overflow';
+    let outcome = 'draw';
+    if (reason === 'overflow') {
+      outcome = (msg && msg.loserPid === sessionPid) ? 'lose' : 'win';
+    } else {
+      outcome = myScore > partnerScore ? 'win' : myScore < partnerScore ? 'lose' : 'draw';
+    }
+    overMyLabel.classList.remove('hidden');
+    finalScore.textContent = myScore.toLocaleString();
+    coopResult.classList.remove('hidden');
+    coopResCell1Label.textContent = '상대 점수';
+    coopResCell2Label.textContent = '내 점수';
+    coopResPartnerScore.textContent = p ? partnerScore.toLocaleString() : '-';
+    coopResPartnerNick.textContent = p ? (p.gone ? `${p.nick} (나감)` : p.nick) : '';
+    coopResTotal.textContent = myScore.toLocaleString();
+    coopResLevel.textContent = `LV ${currentLevel()}`;
+    coopResMvp.textContent = '🏆 각자 점수는 전체 랭킹에 자동 저장돼요!';
+    if (reason === 'time_up') {
+      const diff = Math.abs(myScore - partnerScore);
+      if (outcome === 'win') {
+        overTitle.textContent = '승리!';
+        overSub.textContent = `상대보다 ${diff.toLocaleString()}점 앞섰어요! 제한 시간 종료`;
+      } else if (outcome === 'lose') {
+        overTitle.textContent = '아쉬워요!';
+        overSub.textContent = `상대보다 ${diff.toLocaleString()}점 뒤졌어요. 다음 판에 이겨요!`;
+      } else {
+        overTitle.textContent = '무승부!';
+        overSub.textContent = '두 사람이 같은 점수예요! 멋진 승부였어요';
+      }
+    } else if (outcome === 'lose') {
+      overTitle.textContent = '패배 (보드 가득 참)';
+      overSub.textContent = '보드가 가득 찼어요! 다시 도전해 볼까요?';
+    } else {
+      overTitle.textContent = '승리! (상대 보드 가득 참)';
+      overSub.textContent = '상대 보드가 가득 차서 승리했어요!';
+    }
+    coopTimerChip.classList.remove('warn', 'danger');
+    if (coop.durationSec > 0) coopTimer.textContent = reason === 'time_up' ? '00:00' : formatCoopTimer(coopRemainingMs());
+    updateStats();
+    overCoopBtn.classList.add('hidden');
+    overSoloBtn.classList.remove('hidden');
+    overScore = myScore;
+    overLevel = currentLevel();
+    overCombo = Math.max(1, maxCombo);
+    const token = ++overToken;
+    overPendingNick = false;
+    overNickWrap.classList.add('hidden');
+    overNickInput.value = '';
+    overNickError.textContent = '';
+    overSaveNote.textContent = myScore > 0 ? '기록 저장 중…' : '';
+    overOverlay.classList.remove('hidden');
+    if (reason === 'time_up') playTimeUpSound();
+    else playGameOverSound();
+    saveGameOverScore(token);
+  }
+
+  function showAttackBadge(n) {
+    if (!attackBadge) return;
+    attackBadge.textContent = `상대 ${n}칸 공격!`;
+    attackBadge.classList.remove('hidden', 'show');
+    void attackBadge.offsetWidth;
+    attackBadge.classList.add('show');
+    if (attackBadgeTimer) clearTimeout(attackBadgeTimer);
+    attackBadgeTimer = setTimeout(() => {
+      attackBadge.classList.remove('show');
+      attackBadgeTimer = setTimeout(() => attackBadge.classList.add('hidden'), 220);
+    }, 1500);
+  }
+
+  function spawnAttackSpark(tile) {
+    const cx = ((tile.c + 0.5) / COLS) * 100;
+    const cy = ((tile.r + 0.5) / ROWS) * 100;
+    for (let i = 0; i < 5; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = cx + '%';
+      p.style.top = cy + '%';
+      p.style.background = i % 2 ? '#ffb38a' : '#f08a5d';
+      const ang = (Math.PI * 2 * i) / 5 + Math.random() * 0.4;
+      const dist = 16 + Math.random() * 18;
+      p.style.setProperty('--dx', `${Math.cos(ang) * dist}px`);
+      p.style.setProperty('--dy', `${Math.sin(ang) * dist}px`);
+      fxLayer.appendChild(p);
+      setTimeout(() => p.remove(), 480);
+    }
+  }
+
+  // 상대가 없앤 블럭(values)이 내 보드에 그대로 떨어져요 — 가장 비어 있는 칸부터 자연스럽게 쌓임.
+  function applyAttack(msg) {
+    if (!(mode === 'versus' && coop.active && coop.started) || gameOver) return;
+    if (!msg || msg.fromPid === sessionPid) return;
+    let values = Array.isArray(msg.values)
+      ? msg.values.map(v => Number(v)).filter(v => Number.isInteger(v) && v >= 1 && v <= 9)
+      : [];
+    values = values.slice(0, 6); // 한 번에 최대 6칸까지만 — 너무 강한 즉사 공격 방지
+    if (!values.length) return;
+    showAttackBadge(values.length);
+    playAttackInSound();
+    const placed = [];
+    for (const v of values) {
+      const openCols = [];
+      for (let c = 0; c < COLS; c++) {
+        if (getLandingRow(c) >= 0) openCols.push(c);
+      }
+      if (!openCols.length) { triggerGameOver(); break; }
+      const maxEmpty = Math.max(...openCols.map(c => getLandingRow(c)));
+      const goodCols = openCols.filter(c => getLandingRow(c) >= maxEmpty - 2);
+      const col = goodCols[Math.floor(Math.random() * goodCols.length)];
+      const r = getLandingRow(col);
+      const tile = { id: nextId++, r, c: col, val: v, el: null };
+      grid[r][col] = tile;
+      createTileEl(tile);
+      if (tile.el) {
+        tile.el.classList.add('attack');
+        setTimeout(() => { if (tile.el) tile.el.classList.remove('attack'); }, 1050);
+      }
+      placed.push(tile);
+      spawnAttackSpark(tile);
+    }
+    updateDangerVisual();
+    checkTopOverflow();
+    updateStats();
   }
 
   function bumpLevelPill() {
@@ -4098,8 +4418,9 @@
   }
 
   function hostStartCoop() {
-    if (!coop.active || !coop.isHost || mode !== 'coop') return;
+    if (!coop.active || !coop.isHost || (mode !== 'coop' && mode !== 'versus')) return;
     if (!coop.partner && !coop.ghost) { showToast('친구가 아직 없어요. 방 코드를 다시 공유해 주세요.'); return; }
+    if (roomMode === 'versus') { hostStartVersus(); return; }
     const scores = {};
     scores[sessionPid] = { nick: myNick(), score: 0, combo: 0, bestCombo: 0, cleared: 0, lastClearAt: 0, missStreak: 0 };
     const other = coop.partner || coop.ghost;
@@ -4127,6 +4448,7 @@
     coop.endAt = Date.now() + durSec * 1000;
     coop.lastTickSec = 0;
     const msg = {
+      mode: roomMode,
       grid: serializeGrid(),
       level: coop.level,
       spawnInterval: coop.spawnInterval,
@@ -4143,8 +4465,45 @@
     applyCoopStart(msg, true);
   }
 
+  // 따로 하기 시작: 두 사람이 각자 자기 보드(9×6)에서 따로 플레이해요. 공유 보드 스냅샷은 보내지 않아요.
+  function hostStartVersus() {
+    if (!coop.active || !coop.isHost || roomMode !== 'versus') return;
+    if (!coop.partner && !coop.ghost) { showToast('친구가 아직 없어요. 방 코드를 다시 공유해 주세요.'); return; }
+    const scores = {};
+    scores[sessionPid] = { nick: myNick(), score: 0, combo: 0, bestCombo: 0, cleared: 0, lastClearAt: 0, missStreak: 0 };
+    const other = coop.partner || coop.ghost;
+    scores[other.pid] = { nick: other.nick || '친구', score: 0, combo: 0, bestCombo: 0, cleared: 0, lastClearAt: 0, missStreak: 0 };
+    const durSec = normalizeCoopDuration(coopDurationSec);
+    coop.scores = scores;
+    coop.durationSec = durSec;
+    coop.lobbyDurationSec = durSec;
+    coop.endAt = Date.now() + durSec * 1000;
+    coop.lastTickSec = 0;
+    coop.version = 1;
+    coop.level = 1;
+    coop.spawnInterval = Math.max(1050, 3400);
+    coop.nextSpawnAt = Date.now() + coop.spawnInterval + 300;
+    const msg = {
+      mode: 'versus',
+      durationSec: durSec,
+      remainingMs: durSec * 1000,
+      scores: coopPublicScores(),
+      hostPid: sessionPid,
+      hostNick: myNick(),
+      startedAt: Date.now(),
+      version: coop.version,
+      level: 1,
+      spawnInterval: coop.spawnInterval,
+      nextSpawnAt: coop.nextSpawnAt
+    };
+    sendCoop('start', msg);
+    applyCoopStart(msg, false);
+  }
+
   function applyCoopStart(msg, keepBoard) {
-    if (!msg || !Array.isArray(msg.grid)) return;
+    if (!msg) return;
+    const isVersus = msg.mode != null ? msg.mode === 'versus' : roomMode === 'versus';
+    if (!isVersus && !Array.isArray(msg.grid)) return;
     clearHint();
     dragging = false;
     activePointerId = null;
@@ -4155,7 +4514,9 @@
     }
     fxLayer.innerHTML = '';
     pathSvg.innerHTML = '';
-    mode = 'coop';
+    roomMode = isVersus ? 'versus' : 'coop';
+    applyRoomModeTexts();
+    mode = roomMode;
     coop.started = true;
     coop.version = Number(msg.version) || 1;
     coop.level = Number(msg.level) || 1;
@@ -4172,6 +4533,10 @@
     coop.scores = {};
     if (msg.scores) applyCoopScores(msg.scores);
     if (!coop.scores[sessionPid]) coop.scores[sessionPid] = { nick: myNick(), score: 0, combo: 0, bestCombo: 0, cleared: 0, lastClearAt: 0, missStreak: 0 };
+    if (isVersus) {
+      const other = coop.partner || coop.ghost;
+      if (other && !coop.scores[other.pid]) ensureCoopScore(other.pid, other.nick);
+    }
     const me = coop.scores[sessionPid];
     score = Math.max(0, Number(me.score) || 0);
     combo = 0;
@@ -4195,13 +4560,24 @@
     overNickWrap.classList.add('hidden');
     pauseBtn.textContent = '⏸';
     applyPartnerSelection([]);
-    syncGridFromValues(msg.grid);
+    if (isVersus) {
+      // 각자 자기 보드 아래 3줄을 새로 채워요 (서로 완전히 독립된 보드)
+      coop.spawnInterval = Math.max(1050, 3400);
+      coop.nextSpawnAt = Date.now() + coop.spawnInterval + 300;
+      for (let r = ROWS - 1; r >= ROWS - 3; r--) {
+        for (let c = 0; c < COLS; c++) spawnBlock(c, r);
+      }
+    } else {
+      syncGridFromValues(msg.grid);
+    }
     updateStats();
     updateCoopTimerHud();
     renderSelection();
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(tick);
-    showToast(durSec > 0 ? `같이 하기 시작! ${coopDurationLabel(durSec)} 안에 최대한 많이 터뜨려요` : '같이 하기 시작! 같은 보드에서 각자 점수를 쌓아요');
+    showToast(isVersus
+      ? `따로 하기 시작! ${coopDurationLabel(durSec)} 동안 상대보다 많이 터뜨려요`
+      : (durSec > 0 ? `같이 하기 시작! ${coopDurationLabel(durSec)} 안에 최대한 많이 터뜨려요` : '같이 하기 시작! 같은 보드에서 각자 점수를 쌓아요'));
   }
 
   function coopHostGameOver(reason) {
@@ -4242,6 +4618,8 @@
     overMyLabel.classList.remove('hidden');
     finalScore.textContent = score.toLocaleString();
     coopResult.classList.remove('hidden');
+    coopResCell1Label.textContent = '친구 점수';
+    coopResCell2Label.textContent = '함께 합계';
     coopResPartnerScore.textContent = p ? p.score.toLocaleString() : '-';
     coopResPartnerNick.textContent = p ? (p.gone ? `${p.nick} (나감)` : p.nick) : '';
     coopResTotal.textContent = total.toLocaleString();
@@ -4280,7 +4658,7 @@
   }
 
   function requestRestart() {
-    if (mode === 'coop' && coop.active) {
+    if ((mode === 'coop' || mode === 'versus') && coop.active) {
       if (coop.partner) {
         if (coop.isHost) hostStartCoop();
         else {
@@ -4404,7 +4782,9 @@
     }
   }
 
-  function openCoopModal(prefillCode) {
+  function openCoopModal(prefillCode, modeArg) {
+    roomMode = modeArg === 'versus' ? 'versus' : 'coop';
+    applyRoomModeTexts();
     coopError.textContent = '';
     coopNetNote.classList.add('hidden');
     if (prefillCode && /^\d{4}$/.test(String(prefillCode))) {
@@ -4447,7 +4827,7 @@
       await initBackend();
       if (!sb || !sbReady) {
         coopNetNote.classList.remove('hidden');
-        showCoopError('같이 하기는 인터넷이 되는 웹 주소에서만 연결돼요.');
+        showCoopError(`${roomModeLabel()}는 인터넷이 되는 웹 주소에서만 연결돼요.`);
         return;
       }
       let code = '';
@@ -4480,7 +4860,7 @@
       await initBackend();
       if (!sb || !sbReady) {
         coopNetNote.classList.remove('hidden');
-        showCoopError('같이 하기는 인터넷이 되는 웹 주소에서만 연결돼요.');
+        showCoopError(`${roomModeLabel()}는 인터넷이 되는 웹 주소에서만 연결돼요.`);
         return;
       }
       await joinCoopChannel(code, false);
@@ -4544,6 +4924,20 @@
         dropFill.style.width = `${pct}%`;
         dropFill.classList.toggle('warn', pct > 75);
         dropSec.textContent = `${Math.max(0, remain / 1000).toFixed(1)}s`;
+      } else if (mode === 'versus' && coop.active && coop.started) {
+        // 따로 하기: 내 보드·내 낙하 타이머·남은 시간을 각자 로컬에서 굴려요.
+        updateCoopTimerHud();
+        if (coop.durationSec > 0 && coop.endAt && Date.now() >= coop.endAt) {
+          versusEndMatch('time_up');
+          return;
+        }
+        const interval = dropIntervalMs() || 3400;
+        if (Date.now() >= coop.nextSpawnAt) versusSpawnNow();
+        const remain = Math.max(0, (coop.nextSpawnAt || 0) - Date.now());
+        const pct = Math.min(100, Math.max(0, 100 - (remain / interval) * 100));
+        dropFill.style.width = `${pct}%`;
+        dropFill.classList.toggle('warn', pct > 75);
+        dropSec.textContent = `${Math.max(0, remain / 1000).toFixed(1)}s`;
       } else {
         const interval = dropIntervalMs();
         dropElapsed += dt;
@@ -4602,6 +4996,8 @@
     overTitle.textContent = '게임 오버';
     overMyLabel.classList.add('hidden');
     coopResult.classList.add('hidden');
+    coopResCell1Label.textContent = '친구 점수';
+    coopResCell2Label.textContent = '함께 합계';
     overCoopBtn.classList.remove('hidden');
     overSoloBtn.classList.add('hidden');
     updateCoopHud();
@@ -4625,6 +5021,11 @@
       coopHostGameOver();
       return;
     }
+    if (mode === 'versus' && coop.active && coop.started) {
+      // 따로 하기: 내 보드가 가득 차면 내가 패배, 상대에게는 승리로 알려요.
+      versusEndMatch('overflow', sessionPid);
+      return;
+    }
     gameOver = true;
     running = false;
     dragging = false;
@@ -4634,6 +5035,8 @@
     overTitle.textContent = '게임 오버';
     overMyLabel.classList.add('hidden');
     coopResult.classList.add('hidden');
+    coopResCell1Label.textContent = '친구 점수';
+    coopResCell2Label.textContent = '함께 합계';
     overCoopBtn.classList.remove('hidden');
     overSoloBtn.classList.add('hidden');
     finalScore.textContent = score.toLocaleString();
@@ -4732,6 +5135,10 @@
     if (!running || gameOver) return;
     if (mode === 'coop' && coop.active) {
       showToast('같이 하기에서는 잠시 멈출 수 없어요. 친구와 같이 달려요!');
+      return;
+    }
+    if (mode === 'versus' && coop.active) {
+      showToast('따로 하기에서는 잠시 멈출 수 없어요. 상대와 대결 중이에요!');
       return;
     }
     paused = !paused;
@@ -4928,7 +5335,9 @@
     if (running && !gameOver) {
       homeConfirmSub.textContent = (mode === 'coop' && coop.active)
         ? '지금 나가면 같이 하던 친구는 혼자 이어서 해요. 메인 메뉴로 돌아갈까요?'
-        : '지금 판을 끝내고 메인 메뉴로 돌아갈까요?';
+        : (mode === 'versus' && coop.active)
+          ? '지금 나가면 따로 대결하던 상대는 혼자 이어서 해요. 메인 메뉴로 돌아갈까요?'
+          : '지금 판을 끝내고 메인 메뉴로 돌아갈까요?';
       homeConfirmModal.classList.remove('hidden');
       return;
     }
@@ -4936,8 +5345,8 @@
   }
 
   async function goHome() {
-    // 같이 하기 중이면 상대방에게 나감을 알리고 방 채널을 정리해요.
-    if (mode === 'coop' && coop.active) {
+    // 같이/따로 하기 중이면 상대방에게 나감을 알리고 방 채널을 정리해요.
+    if ((mode === 'coop' || mode === 'versus') && coop.active) {
       try { await leaveCoopRoom(true); } catch (e) {}
     }
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
@@ -5250,7 +5659,8 @@
     if (coop.active) leaveCoopRoom(true);
     startNewGame();
   });
-  document.getElementById('coopBtn').addEventListener('click', () => { unlockAudio(); openCoopModal(); });
+  document.getElementById('coopBtn').addEventListener('click', () => { unlockAudio(); openCoopModal('', 'coop'); });
+  if (versusBtn) versusBtn.addEventListener('click', () => { unlockAudio(); openCoopModal('', 'versus'); });
   document.getElementById('retryBtn').addEventListener('click', () => { unlockAudio(); requestRestart(); });
   document.getElementById('resumeBtn').addEventListener('click', togglePause);
   document.getElementById('restartBtn').addEventListener('click', () => { unlockAudio(); requestRestart(); });
@@ -5261,6 +5671,10 @@
     if (mode === 'coop' && coop.active) {
       if (coop.isHost) coopSpawnNow();
       else sendCoop('drop_req', { pid: sessionPid });
+      return;
+    }
+    if (mode === 'versus' && coop.active) {
+      versusSpawnNow();
       return;
     }
     dropElapsed = 0;
@@ -5277,7 +5691,7 @@
   document.addEventListener('touchstart', e => { if (e.touches && e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
   document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
 
-  overCoopBtn.addEventListener('click', () => { unlockAudio(); openCoopModal(); });
+  overCoopBtn.addEventListener('click', () => { unlockAudio(); openCoopModal('', 'coop'); });
   overSoloBtn.addEventListener('click', () => {
     unlockAudio();
     leaveCoopRoom(true).then(() => startNewGame());
@@ -5524,12 +5938,14 @@
   updateMenuUI();
   initMenuSparkles();
   initBackend();
-  // Auto-open the co-op room modal when opened via ?room=XXXX link (skips both intro and main menu)
+  // Auto-open the co-op / versus room modal when opened via ?room=XXXX link (skips both intro and main menu)
   try {
-    const roomParam = String(new URLSearchParams(location.search).get('room') || '').replace(/\D/g, '').slice(0, 4);
+    const qp = new URLSearchParams(location.search);
+    const roomParam = String(qp.get('room') || '').replace(/\D/g, '').slice(0, 4);
+    const modeParam = String(qp.get('mode') || '').toLowerCase();
     if (/^\d{4}$/.test(roomParam)) {
       enterGameView();
-      setTimeout(() => openCoopModal(roomParam), 80);
+      setTimeout(() => openCoopModal(roomParam, modeParam === 'versus' ? 'versus' : 'coop'), 80);
     }
   } catch (e) {}
   window.addEventListener('pagehide', () => {
