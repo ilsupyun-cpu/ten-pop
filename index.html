@@ -50,7 +50,7 @@
     touch-action: manipulation;
   }
 
-  /* iOS Safari: 연타(예: ⬇️ 블럭 내리기) 시 더블탭 확대 방지 */
+  /* iOS Safari: 연타(예: 블럭 내리기) 시 더블탭 확대 방지 */
   html, body, .app { touch-action: manipulation; }
   button, .act-btn, .overlay-btn, .icon-btn, .nick-btn, .modal-btn, .modal-close,
   .coop-tab, .coop-time-pill, .coop-link-btn, .over-nick button, .overlay-btn-row .overlay-btn {
@@ -181,10 +181,15 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
     cursor: pointer;
     box-shadow: 0 2px 6px rgba(90, 80, 65, 0.07);
     transition: transform 0.1s ease, background 0.15s ease;
   }
+  .nick-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .nick-btn:active { transform: scale(0.94); }
   .nick-btn.on {
     background: linear-gradient(180deg, #e9f6ee, #d6efdf);
@@ -300,7 +305,7 @@
     border-color: #a9d4ea;
     color: #2b617c;
   }
-  /* 💡 힌트 버튼을 눌렀을 때만 쓰는 힌트 결과 색 */
+  /* 힌트 버튼을 눌렀을 때만 쓰는 힌트 결과 색 */
   .sum-pill.exact {
     background: #e4f5e9;
     border-color: #8ecfa5;
@@ -764,7 +769,7 @@
     transition: opacity 0.18s ease, transform 0.18s ease;
   }
   .attack-badge.hidden { display: none; }
-  /* 따로 하기: 내가 공격을 보냈을 때 보내는 사람 화면에 뜨는 "↗ N칸 공격!" 배지 (소프트 피치, 실선) */
+  /* 따로 하기: 내가 공격을 보냈을 때 보내는 사람 화면에 뜨는 "N칸 공격!" 배지 (소프트 피치, 실선) */
   .attack-badge.attack-sent {
     background: linear-gradient(180deg, #fff0d9 0%, #ffdcbd 100%);
     border: 2px solid #f0a878;
@@ -1732,16 +1737,14 @@
     animation: introTwinkle 2.6s ease-in-out var(--sd, 0s) infinite;
   }
   .intro-sparkle.star {
-    width: auto;
-    height: auto;
+    width: var(--sz, 12px);
+    height: var(--sz, 12px);
     border-radius: 0;
     background: none;
     box-shadow: none;
-    font-family: var(--font-display);
-    font-size: var(--sz, 12px);
-    line-height: 1;
     color: var(--c, #ffd08a);
   }
+  .intro-sparkle.star .ico, .menu-sparkle.star .ico { width: 100%; height: 100%; }
   .intro-layer {
     position: absolute;
     top: 0;
@@ -1911,11 +1914,10 @@
     animation: menuTwinkle 6.5s ease-in-out var(--sd, 0s) infinite alternate;
   }
   .menu-sparkle.star {
+    width: var(--sz, 13px);
+    height: var(--sz, 13px);
     background: none;
     border-radius: 0;
-    font-family: var(--font-display);
-    font-size: var(--sz, 13px);
-    line-height: 1;
     color: var(--c, #ffd08a);
   }
   .menu-sparkle.soft-tile {
@@ -2082,6 +2084,27 @@
   .menu-mini.off .ico-on, .icon-btn.sound-off .ico-on { display: none !important; }
   .menu-mini.off .ico-off, .icon-btn.sound-off .ico-off { display: block !important; }
 
+  /* 텐 팡 전용 파스텔 SVG 아이콘 (기본 OS 이모지 대체) */
+  .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .ico-inline { display: inline-block; vertical-align: -0.18em; width: 1.18em; height: 1.18em; margin-right: 0.26em; flex: none; }
+  .with-ico { display: inline-flex; align-items: center; gap: 5px; }
+  .act-btn .ico { width: 16px; height: 16px; }
+  .nick-btn .ico, button.menu-pill .ico { width: 17px; height: 17px; }
+  .modal-btn .ico { display: inline-block; vertical-align: -0.2em; width: 1.25em; height: 1.25em; margin-right: 4px; }
+  .modal-close .ico { width: 15px; height: 15px; }
+  .modal-title.with-ico { display: flex; align-items: center; justify-content: center; gap: 7px; }
+  .modal-title .ico { width: 30px; height: 30px; }
+  .coop-chip .ico { width: 15px; height: 15px; }
+  .coop-time-head .ico { width: 17px; height: 17px; }
+  .coop-guest-time .ico { display: inline-block; vertical-align: -0.2em; width: 1.2em; height: 1.2em; margin-right: 3px; }
+  .overlay-save .ico, .coop-mvp .ico { width: 1.2em; height: 1.2em; vertical-align: -0.2em; }
+  .attack-badge .ico { width: 1.1em; height: 1.1em; vertical-align: -0.16em; margin-right: 2px; }
+  .coop-status .ico { width: 1.15em; height: 1.15em; vertical-align: -0.18em; }
+  .r-rank .ico { width: 25px; height: 25px; margin: 0 auto; }
+  .medal-1 { --medal-main: #ffe08a; --medal-inner: #fff4c6; --medal-emblem: #e8a52e; }
+  .medal-2 { --medal-main: #e4eaf1; --medal-inner: #f7f9fc; --medal-emblem: #8e9cb0; }
+  .medal-3 { --medal-main: #f3c9a2; --medal-inner: #fbe5cf; --medal-emblem: #b9763e; }
+
   /* Rules + home confirm (tiny modals) */
   .how-list {
     display: flex;
@@ -2130,6 +2153,132 @@
 </style>
 </head>
 <body class="menu-open">
+<!-- ============================================================
+     텐 팡 전용 파스텔 SVG 아이콘 모음 — 기본 OS 이모지를 대신하는 손그림 아이콘
+     (둥근 선 · #4b5563 슬레이트 외곽선 · 마카롱 파스텔 채움 — 랭킹/방법/소리 아이콘과 같은 결)
+     ============================================================ -->
+<svg class="icon-sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="ic-home" viewBox="0 0 48 48">
+      <rect x="31" y="6.5" width="6.2" height="10" rx="2.4" fill="#ffd6dc" stroke="#4b5563" stroke-width="2.4"/>
+      <path d="M8 25 L21.5 11 a3.6 3.6 0 0 1 5 0 L40 25 z" fill="#ffd6dc" stroke="#4b5563" stroke-width="2.6" stroke-linejoin="round"/>
+      <rect x="6.5" y="23.2" width="35" height="5.4" rx="2.7" fill="#d8f1dc" stroke="#4b5563" stroke-width="2.4"/>
+      <rect x="11" y="28" width="26" height="14.5" rx="4.5" fill="#fff3df" stroke="#4b5563" stroke-width="2.6"/>
+      <path d="M20.3 42.5 V36 a3.7 3.7 0 0 1 7.4 0 V42.5 z" fill="#ffd2ae" stroke="#4b5563" stroke-width="2.4" stroke-linejoin="round"/>
+      <circle cx="25.7" cy="38.2" r="1.1" fill="#4b5563"/>
+      <circle cx="31.8" cy="33.2" r="2.9" fill="#d2eef7" stroke="#4b5563" stroke-width="2"/>
+      <path d="M10 4.5 l1.2 2.6 2.6 1.2 -2.6 1.2 -1.2 2.6 -1.2 -2.6 -2.6 -1.2 2.6 -1.2 z" fill="#ffe58a" stroke="#4b5563" stroke-width="1.3" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-bulb" viewBox="0 0 48 48">
+      <path d="M9 15 l4 2.4 M39 15 l-4 2.4 M13.5 6.5 l3 3.4 M34.5 6.5 l-3 3.4" fill="none" stroke="#f2c14e" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="24" cy="19.5" r="10.5" fill="#fff2b8" stroke="#4b5563" stroke-width="2.6"/>
+      <path d="M18.8 18.4 a5.8 5.8 0 0 1 3.8 -4.9" fill="none" stroke="#fffbe8" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M20.9 21.2 l3.1 -3.2 l3.1 3.2" fill="none" stroke="#d99a2b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="19" y="28.4" width="10" height="5.4" rx="2.4" fill="#ffd9b8" stroke="#4b5563" stroke-width="2.4"/>
+      <rect x="20.6" y="34.4" width="6.8" height="5" rx="2.2" fill="#e8ddf8" stroke="#4b5563" stroke-width="2.4"/>
+    </symbol>
+    <symbol id="ic-calc" viewBox="0 0 48 48">
+      <rect x="9" y="5.5" width="30" height="37" rx="9" fill="#e6f7e9" stroke="#4b5563" stroke-width="2.6"/>
+      <rect x="14" y="10.5" width="20" height="12" rx="3.8" fill="#fffdf9" stroke="#4b5563" stroke-width="2.2"/>
+      <text x="24" y="19.8" text-anchor="middle" font-size="9.5" font-family="Jua, sans-serif" fill="#2e6e44">10</text>
+      <circle cx="16.2" cy="28.8" r="2.3" fill="#ffd6dc" stroke="#4b5563" stroke-width="1.6"/>
+      <circle cx="24" cy="28.8" r="2.3" fill="#ffe58a" stroke="#4b5563" stroke-width="1.6"/>
+      <circle cx="31.8" cy="28.8" r="2.3" fill="#cfe0fb" stroke="#4b5563" stroke-width="1.6"/>
+      <rect x="14" y="34.2" width="20" height="4.6" rx="2.3" fill="#cdbcf0" stroke="#4b5563" stroke-width="1.8"/>
+      <path d="M40.5 3.5 l1 2.2 2.2 1 -2.2 1 -1 2.2 -1 -2.2 -2.2 -1 2.2 -1 z" fill="#ffe58a" stroke="#4b5563" stroke-width="1.2" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-drop" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="18.5" fill="#d2eef7" stroke="#4b5563" stroke-width="2.6"/>
+      <path d="M24 12.5 V30.5" fill="none" stroke="#3b6f88" stroke-width="4" stroke-linecap="round"/>
+      <path d="M16.5 23.5 L24 31.5 L31.5 23.5" fill="none" stroke="#3b6f88" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M15 36.8 H33" fill="none" stroke="#4b5563" stroke-width="2.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-reset" viewBox="0 0 48 48">
+      <path d="M43.25 10 V20.5 H32.75" fill="none" stroke="#4b5563" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M4.75 38 V27.5 H15.25" fill="none" stroke="#4b5563" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M9.14 18.75 a15.75 15.75 0 0 1 25.99 -5.93 L43.25 20.5" fill="none" stroke="#4b5563" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M4.75 27.5 l8.12 7.63 A15.75 15.75 0 0 0 38.86 29.25" fill="none" stroke="#4b5563" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-user" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="19" fill="#e8ddf8" stroke="#4b5563" stroke-width="2.6"/>
+      <circle cx="24" cy="19" r="6.4" fill="#ffe6cf" stroke="#4b5563" stroke-width="2.4"/>
+      <path d="M14.2 37 c0 -5.8 4.4 -10 9.8 -10 s9.8 4.2 9.8 10 z" fill="#ffe6cf" stroke="#4b5563" stroke-width="2.4" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-trophy" viewBox="0 0 48 48">
+      <path d="M13 11 H9.5 a4.5 4.5 0 0 0 0 9 H13" fill="none" stroke="#4b5563" stroke-width="5" stroke-linecap="round"/>
+      <path d="M35 11 H38.5 a4.5 4.5 0 0 1 0 9 H35" fill="none" stroke="#4b5563" stroke-width="5" stroke-linecap="round"/>
+      <path d="M13 11 H9.5 a4.5 4.5 0 0 0 0 9 H13" fill="none" stroke="#ffe6cc" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M35 11 H38.5 a4.5 4.5 0 0 1 0 9 H35" fill="none" stroke="#ffe6cc" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M14.5 8.5 H33.5 V16 a9.5 9.5 0 0 1 -19 0 z" fill="#fff0c2" stroke="#4b5563" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M24 25.5 V30" stroke="#4b5563" stroke-width="2.8" stroke-linecap="round"/>
+      <rect x="17" y="29.5" width="14" height="4" rx="2" fill="#ffe6cc" stroke="#4b5563" stroke-width="2.2"/>
+      <rect x="4" y="34.5" width="12" height="9" rx="3.5" fill="#e8ddf8" stroke="#4b5563" stroke-width="2.4"/>
+      <rect x="18" y="33" width="12" height="10.5" rx="3.5" fill="#ffe6cc" stroke="#4b5563" stroke-width="2.4"/>
+      <rect x="32" y="36.5" width="12" height="7" rx="3.5" fill="#d8f1dc" stroke="#4b5563" stroke-width="2.4"/>
+      <path d="M40 3.5 l1.3 2.6 2.6 1.3 -2.6 1.3 -1.3 2.6 -1.3 -2.6 -2.6 -1.3 2.6 -1.3 z" fill="#ffe58a" stroke="#4b5563" stroke-width="1.4" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-book" viewBox="0 0 48 48">
+      <rect x="5" y="6.5" width="38" height="35" rx="10" fill="#fffdf9" stroke="#4b5563" stroke-width="2.6"/>
+      <g transform="rotate(-8 17 21)"><rect x="9" y="12.5" width="17" height="17" rx="5.5" fill="#ffd6dc" stroke="#4b5563" stroke-width="2.4"/><text x="17.5" y="25" text-anchor="middle" font-size="11.5" font-family="Jua, sans-serif" fill="#9f3548">3</text></g>
+      <g transform="rotate(7 30 27)"><rect x="22" y="18" width="17" height="17" rx="5.5" fill="#d8f1dc" stroke="#4b5563" stroke-width="2.4"/><text x="30.5" y="30.5" text-anchor="middle" font-size="11.5" font-family="Jua, sans-serif" fill="#2e6e44">7</text></g>
+      <path d="M30 8.5 l1.2 2.4 2.4 1.2 -2.4 1.2 -1.2 2.4 -1.2 -2.4 -2.4 -1.2 2.4 -1.2 z" fill="#ffe58a" stroke="#4b5563" stroke-width="1.3" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-timer" viewBox="0 0 48 48">
+      <rect x="20" y="5" width="8" height="9" rx="2.8" fill="#ffd6dc" stroke="#4b5563" stroke-width="2.2"/>
+      <rect x="33.2" y="13.2" width="5.4" height="5.4" rx="1.8" transform="rotate(45 35.9 15.9)" fill="#ffe2c6" stroke="#4b5563" stroke-width="2"/>
+      <circle cx="24" cy="28" r="14.5" fill="#d2eef7" stroke="#4b5563" stroke-width="2.8"/>
+      <path d="M24 19.5 V28 L30.5 31.5" fill="none" stroke="#4b5563" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="24" cy="28" r="1.8" fill="#4b5563"/>
+    </symbol>
+    <symbol id="ic-link" viewBox="0 0 48 48">
+      <g transform="rotate(-45 24 24)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 17.5 H15 a6.5 6.5 0 0 0 0 13 h5" stroke="#4b5563" stroke-width="4"/>
+        <path d="M28 17.5 H33 a6.5 6.5 0 0 1 0 13 h-5" stroke="#4b5563" stroke-width="4"/>
+        <path d="M16.5 24 H31.5" stroke="#4b5563" stroke-width="4"/>
+        <path d="M19 17.5 H15 a6.5 6.5 0 0 0 -5.5 3" stroke="#ffe2c6" stroke-width="1.7"/>
+        <path d="M29 30.5 H33 a6.5 6.5 0 0 0 5.5 -3" stroke="#d2eef7" stroke-width="1.7"/>
+      </g>
+    </symbol>
+    <symbol id="ic-medal" viewBox="0 0 48 48">
+      <path d="M13.5 4.5 H21.5 L25.5 16.5 L18.5 20 Z" fill="#ffd6dc" stroke="#4b5563" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M34.5 4.5 H26.5 L22.5 16.5 L29.5 20 Z" fill="#ffd6dc" stroke="#4b5563" stroke-width="2.4" stroke-linejoin="round"/>
+      <circle cx="24" cy="29.5" r="13" fill="var(--medal-main, #ffe08a)" stroke="#4b5563" stroke-width="2.8"/>
+      <circle cx="24" cy="29.5" r="8.7" fill="var(--medal-inner, #fff4c6)"/>
+      <path d="M24 23.3 L25.65 27.23 L29.9 27.58 L26.66 30.36 L27.64 34.52 L24 32.3 L20.36 34.52 L21.34 30.36 L18.1 27.58 L22.35 27.23 Z" fill="var(--medal-emblem, #e8a52e)" stroke="#4b5563" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M15.8 25.5 a8.8 8.8 0 0 1 4.4 -5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+    </symbol>
+    <symbol id="ic-check" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="19" fill="#cdeed8" stroke="#4b5563" stroke-width="2.6"/>
+      <path d="M14.5 24.5 L21.5 31.5 L34 17.5" fill="none" stroke="#2e6e44" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-warn" viewBox="0 0 48 48">
+      <path d="M21.8 8.5 a2.6 2.6 0 0 1 4.4 0 L43 37.5 a2.6 2.6 0 0 1 -2.2 4 H7.2 a2.6 2.6 0 0 1 -2.2 -4 z" fill="#ffe6a8" stroke="#4b5563" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M24 18.5 V28.5" fill="none" stroke="#4b5563" stroke-width="3.4" stroke-linecap="round"/>
+      <circle cx="24" cy="34.5" r="2.1" fill="#4b5563"/>
+    </symbol>
+    <symbol id="ic-send" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="18.5" fill="#ffd8bd" stroke="#4b5563" stroke-width="2.6"/>
+      <path d="M16.5 31.5 L31 17" fill="none" stroke="#7a3a14" stroke-width="4" stroke-linecap="round"/>
+      <path d="M20.5 16.5 H31 V27" fill="none" stroke="#7a3a14" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-pause" viewBox="0 0 48 48">
+      <rect x="6" y="6" width="36" height="36" rx="11" fill="#e8ddf8" stroke="#4b5563" stroke-width="2.6"/>
+      <rect x="17" y="15" width="5.4" height="18" rx="2.7" fill="#4b5563"/>
+      <rect x="25.6" y="15" width="5.4" height="18" rx="2.7" fill="#4b5563"/>
+    </symbol>
+    <symbol id="ic-play" viewBox="0 0 48 48">
+      <rect x="6" y="6" width="36" height="36" rx="11" fill="#d8f1dc" stroke="#4b5563" stroke-width="2.6"/>
+      <path d="M19.5 14.8 L34 24 L19.5 33.2 Z" fill="#2e6e44" stroke="#2e6e44" stroke-width="2.4" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-close" viewBox="0 0 48 48">
+      <path d="M15.5 15.5 L32.5 32.5 M32.5 15.5 L15.5 32.5" fill="none" stroke="#6b7280" stroke-width="4.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-sparkle" viewBox="0 0 48 48">
+      <path d="M24 4 C25.8 16.5 31.5 22.2 44 24 C31.5 25.8 25.8 31.5 24 44 C22.2 31.5 16.5 25.8 4 24 C16.5 22.2 22.2 16.5 24 4 Z" fill="currentColor"/>
+    </symbol>
+  </defs>
+</svg>
+
 <!-- 인트로 스플래시: 매번 다른 10/20 수식 4~5개가 로고 둘레에 흩어져 약 3.2초 보이고, 탭하면 즉시 사라져요 -->
 <div class="intro" id="introScreen" role="presentation" aria-hidden="true">
   <div class="intro-sparkles" id="introSparkles" aria-hidden="true"></div>
@@ -2200,11 +2349,11 @@
         <span class="level-pill" id="levelPill">LV 1</span>
       </div>
       <div class="icon-btns">
-        <button class="icon-btn home" id="homeBtn" type="button" aria-label="홈으로">🏠</button>
+        <button class="icon-btn home" id="homeBtn" type="button" aria-label="홈으로"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-home"/></svg></button>
         <button class="nick-btn" id="gameNickBtn" type="button" aria-label="닉네임 설정">닉네임 설정</button>
         <button class="icon-btn" id="gameRankBtn" type="button" aria-label="랭킹"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M13 11 H9.5 a4.5 4.5 0 0 0 0 9 H13" fill="none" stroke="#4b5563" stroke-width="5" stroke-linecap="round"/><path d="M35 11 H38.5 a4.5 4.5 0 0 1 0 9 H35" fill="none" stroke="#4b5563" stroke-width="5" stroke-linecap="round"/><path d="M13 11 H9.5 a4.5 4.5 0 0 0 0 9 H13" fill="none" stroke="#ffe6cc" stroke-width="2.6" stroke-linecap="round"/><path d="M35 11 H38.5 a4.5 4.5 0 0 1 0 9 H35" fill="none" stroke="#ffe6cc" stroke-width="2.6" stroke-linecap="round"/><path d="M14.5 8.5 H33.5 V16 a9.5 9.5 0 0 1 -19 0 z" fill="#fff0c2" stroke="#4b5563" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 25.5 V30" stroke="#4b5563" stroke-width="2.8" stroke-linecap="round"/><rect x="17" y="29.5" width="14" height="4" rx="2" fill="#ffe6cc" stroke="#4b5563" stroke-width="2.2"/><rect x="4" y="34.5" width="12" height="9" rx="3.5" fill="#e8ddf8" stroke="#4b5563" stroke-width="2.4"/><rect x="18" y="33" width="12" height="10.5" rx="3.5" fill="#ffe6cc" stroke="#4b5563" stroke-width="2.4"/><rect x="32" y="36.5" width="12" height="7" rx="3.5" fill="#d8f1dc" stroke="#4b5563" stroke-width="2.4"/><path d="M40 3.5 l1.3 2.6 2.6 1.3 -2.6 1.3 -1.3 2.6 -1.3 -2.6 -2.6 -1.3 2.6 -1.3 z" fill="#ffe58a" stroke="#4b5563" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
         <button class="icon-btn" id="soundBtn" type="button" aria-label="효과음 켜기/끄기"><svg class="ico ico-on" viewBox="0 0 48 48" aria-hidden="true"><path d="M5.5 18.5 h6.8 l8.2 -6.5 v24 l-8.2 -6.5 h-6.8 a3 3 0 0 1 -3 -3 v-5 a3 3 0 0 1 3 -3 z" fill="#d2eef7" stroke="#4b5563" stroke-width="2.6" stroke-linejoin="round"/><path d="M27 17.5 a9 9 0 0 1 0 13" fill="none" stroke="#6aa89a" stroke-width="3.2" stroke-linecap="round"/><path d="M32 12.5 a15.5 15.5 0 0 1 0 23" fill="none" stroke="#9683cf" stroke-width="3.2" stroke-linecap="round"/></svg><svg class="ico ico-off" viewBox="0 0 48 48" aria-hidden="true"><path d="M5.5 18.5 h6.8 l8.2 -6.5 v24 l-8.2 -6.5 h-6.8 a3 3 0 0 1 -3 -3 v-5 a3 3 0 0 1 3 -3 z" fill="#e7e2da" stroke="#9aa2ad" stroke-width="2.6" stroke-linejoin="round"/><path d="M28.5 18 l10 12 M38.5 18 l-10 12" fill="none" stroke="#ef8a8a" stroke-width="3.2" stroke-linecap="round"/></svg></button>
-        <button class="icon-btn" id="pauseBtn" type="button" aria-label="일시정지">⏸</button>
+        <button class="icon-btn" id="pauseBtn" type="button" aria-label="일시정지"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-pause"/></svg></button>
       </div>
     </div>
 
@@ -2225,7 +2374,7 @@
 
     <div class="coop-bar hidden" id="coopBar">
       <span class="coop-chip room" id="coopRoomTag">방 0000</span>
-      <span class="coop-chip timer hidden" id="coopTimerChip">⏱ <b id="coopTimer">02:00</b></span>
+      <span class="coop-chip timer hidden" id="coopTimerChip"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-timer"/></svg><b id="coopTimer">02:00</b></span>
       <span class="coop-chip me">나 <b id="coopMyScore">0</b></span>
       <span class="coop-chip partner"><span id="coopPartnerName">친구</span> <b id="coopPartnerScore">0</b></span>
       <span class="coop-chip total">합 <b id="coopTotalScore">0</b></span>
@@ -2272,7 +2421,7 @@
             <div class="overlay-sub">잠시 숨 고르는 중이에요.</div>
             <div class="start-btn-col">
               <button class="overlay-btn" id="resumeBtn" type="button">계속하기</button>
-              <button class="overlay-btn home" id="pauseHomeBtn" type="button">🏠 홈으로</button>
+              <button class="overlay-btn home" id="pauseHomeBtn" type="button"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-home"/></svg><span>홈으로</span></button>
             </div>
           </div>
 
@@ -2309,7 +2458,7 @@
               <button class="overlay-btn rank" id="overRankBtn" type="button"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M13 11 H9.5 a4.5 4.5 0 0 0 0 9 H13" fill="none" stroke="#4b5563" stroke-width="5" stroke-linecap="round"/><path d="M35 11 H38.5 a4.5 4.5 0 0 1 0 9 H35" fill="none" stroke="#4b5563" stroke-width="5" stroke-linecap="round"/><path d="M13 11 H9.5 a4.5 4.5 0 0 0 0 9 H13" fill="none" stroke="#ffe6cc" stroke-width="2.6" stroke-linecap="round"/><path d="M35 11 H38.5 a4.5 4.5 0 0 1 0 9 H35" fill="none" stroke="#ffe6cc" stroke-width="2.6" stroke-linecap="round"/><path d="M14.5 8.5 H33.5 V16 a9.5 9.5 0 0 1 -19 0 z" fill="#fff0c2" stroke="#4b5563" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 25.5 V30" stroke="#4b5563" stroke-width="2.8" stroke-linecap="round"/><rect x="17" y="29.5" width="14" height="4" rx="2" fill="#ffe6cc" stroke="#4b5563" stroke-width="2.2"/><rect x="4" y="34.5" width="12" height="9" rx="3.5" fill="#e8ddf8" stroke="#4b5563" stroke-width="2.4"/><rect x="18" y="33" width="12" height="10.5" rx="3.5" fill="#ffe6cc" stroke="#4b5563" stroke-width="2.4"/><rect x="32" y="36.5" width="12" height="7" rx="3.5" fill="#d8f1dc" stroke="#4b5563" stroke-width="2.4"/><path d="M40 3.5 l1.3 2.6 2.6 1.3 -2.6 1.3 -1.3 2.6 -1.3 -2.6 -2.6 -1.3 2.6 -1.3 z" fill="#ffe58a" stroke="#4b5563" stroke-width="1.4" stroke-linejoin="round"/></svg><span>랭킹 보기</span></button>
               <button class="overlay-btn coop" id="overCoopBtn" type="button">같이 하기</button>
               <button class="overlay-btn hidden" id="overSoloBtn" type="button">혼자 하기</button>
-              <button class="overlay-btn home" id="overHomeBtn" type="button">🏠 홈으로</button>
+              <button class="overlay-btn home" id="overHomeBtn" type="button"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-home"/></svg><span>홈으로</span></button>
             </div>
           </div>
         </div>
@@ -2317,10 +2466,10 @@
     </div>
 
     <div class="bottom-actions" id="bottomActions">
-      <button class="act-btn" id="hintBtn" type="button">💡 힌트</button>
-      <button class="act-btn calc" id="calcBtn" type="button" aria-pressed="false">자동계산 1</button>
-      <button class="act-btn primary" id="dropBtn" type="button">⬇️ 블럭 내리기</button>
-      <button class="act-btn" id="restartBtn" type="button">↻ 새 게임</button>
+      <button class="act-btn" id="hintBtn" type="button"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-bulb"/></svg><span>힌트</span></button>
+      <button class="act-btn calc" id="calcBtn" type="button" aria-pressed="false"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-calc"/></svg><span id="calcLabel">자동계산 1</span></button>
+      <button class="act-btn primary" id="dropBtn" type="button"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-drop"/></svg><span>블럭 내리기</span></button>
+      <button class="act-btn" id="restartBtn" type="button"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-reset"/></svg><span>새 게임</span></button>
     </div>
   </div>
 </div>
@@ -2328,7 +2477,7 @@
 <!-- 닉네임 설정 모달 -->
 <div class="modal-backdrop hidden" id="nickModal" role="dialog" aria-modal="true" aria-labelledby="nickTitle">
   <div class="modal-card">
-    <button class="modal-close" id="nickClose" type="button" aria-label="닫기">✕</button>
+    <button class="modal-close" id="nickClose" type="button" aria-label="닫기"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-close"/></svg></button>
     <div class="modal-title" id="nickTitle">닉네임 설정</div>
     <div class="modal-sub" id="nickSub">랭킹에 보여질 이름이에요 (최대 12자)</div>
     <label class="field">닉네임
@@ -2342,13 +2491,13 @@
 <!-- 전체 랭킹 모달 -->
 <div class="modal-backdrop hidden" id="rankModal" role="dialog" aria-modal="true" aria-labelledby="rankTitle">
   <div class="modal-card">
-    <button class="modal-close" id="rankClose" type="button" aria-label="닫기">✕</button>
-    <div class="modal-title" id="rankTitle">🏆 전체 랭킹</div>
+    <button class="modal-close" id="rankClose" type="button" aria-label="닫기"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-close"/></svg></button>
+    <div class="modal-title with-ico" id="rankTitle"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-trophy"/></svg><span>전체 랭킹</span></div>
     <div class="rank-note local" id="rankNote">서버 연결 전 — 이 기기 랭킹 표시 중</div>
     <div class="rank-list" id="rankList"></div>
     <div class="rank-me" id="rankMe"></div>
     <div class="rank-actions">
-      <button class="modal-btn" id="rankRefresh" type="button">↻ 새로고침</button>
+      <button class="modal-btn" id="rankRefresh" type="button"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-reset"/></svg><span>새로고침</span></button>
       <button class="modal-btn ghost" id="rankCloseBtn" type="button">닫기</button>
     </div>
   </div>
@@ -2357,7 +2506,7 @@
 <!-- 같이 하기 방 모달 -->
 <div class="modal-backdrop hidden" id="coopModal" role="dialog" aria-modal="true" aria-labelledby="coopTitle">
   <div class="modal-card">
-    <button class="modal-close" id="coopClose" type="button" aria-label="닫기">✕</button>
+    <button class="modal-close" id="coopClose" type="button" aria-label="닫기"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-close"/></svg></button>
     <div class="modal-title" id="coopTitle">같이 하기</div>
     <div class="modal-sub" id="coopSub">친구와 같은 보드에서 함께 터뜨려요.<br>점수와 콤보는 각자 따로 쌓이고, 각자 랭킹에 올라가요!</div>
 
@@ -2393,12 +2542,12 @@
         <div class="coop-code" id="coopCodeBig">0000</div>
         <div class="coop-link-row">
           <div class="coop-link-text" id="coopLinkText"></div>
-          <button class="modal-btn primary coop-link-btn" id="coopCopyBtn" type="button">🔗 링크 복사</button>
+          <button class="modal-btn primary coop-link-btn" id="coopCopyBtn" type="button"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-link"/></svg><span>링크 복사</span></button>
         </div>
         <div class="coop-status waiting" id="coopStatus">친구가 들어오면 바로 시작할 수 있어요...</div>
         <div class="coop-time-row" id="coopTimeRow" role="radiogroup" aria-label="제한 시간">
           <div class="coop-time-head">
-            <span>⏱ 제한 시간</span>
+            <span class="with-ico"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-timer"/></svg>제한 시간</span>
             <b id="coopTimeVal">2분</b>
           </div>
           <div class="coop-time-pills">
@@ -2414,7 +2563,7 @@
         <div class="coop-code-label">참가한 방</div>
         <div class="coop-code" id="coopGuestCode">0000</div>
         <div class="coop-status waiting" id="coopGuestStatus">방에 연결하는 중…</div>
-        <div class="coop-guest-time">⏱ 제한 시간: <b id="coopGuestTime">2분</b></div>
+        <div class="coop-guest-time"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-timer"/></svg>제한 시간: <b id="coopGuestTime">2분</b></div>
         <div class="modal-sub">방장이 시작 버튼을 누르면 바로 시작돼요!</div>
       </div>
       <button class="modal-btn ghost" id="coopLeaveBtn" type="button">나가기</button>
@@ -2425,8 +2574,8 @@
 <!-- 방법 모달 -->
 <div class="modal-backdrop hidden" id="howModal" role="dialog" aria-modal="true" aria-labelledby="howTitle">
   <div class="modal-card">
-    <button class="modal-close" id="howClose" type="button" aria-label="닫기">✕</button>
-    <div class="modal-title" id="howTitle">📖 방법</div>
+    <button class="modal-close" id="howClose" type="button" aria-label="닫기"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-close"/></svg></button>
+    <div class="modal-title with-ico" id="howTitle"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-book"/></svg><span>방법</span></div>
     <div class="how-list">
       <div class="how-item"><span class="how-num" style="--hb:#e2f5fb;--hf:#25607a">1</span><span>10의 배수 터뜨리기</span></div>
       <div class="how-item"><span class="how-num" style="--hb:#fce6f2;--hf:#8c3c6b">2</span><span>3칸 이상 연속 오선택 배수 감점</span></div>
@@ -2445,7 +2594,7 @@
     <div class="modal-sub" id="homeConfirmSub">지금 판을 끝내고 메인 메뉴로 돌아가요.</div>
     <div class="home-confirm-actions">
       <button class="modal-btn ghost" id="homeConfirmCancel" type="button">계속하기</button>
-      <button class="modal-btn primary" id="homeConfirmOk" type="button">🏠 홈으로</button>
+      <button class="modal-btn primary" id="homeConfirmOk" type="button"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-home"/></svg><span>홈으로</span></button>
     </div>
   </div>
 </div>
@@ -2679,6 +2828,7 @@
   const dropBtnEl = document.getElementById('dropBtn');
   const restartBtnEl = document.getElementById('restartBtn');
   const calcBtn = document.getElementById('calcBtn');
+  const calcLabel = document.getElementById('calcLabel');
   const bottomActionsEl = document.getElementById('bottomActions');
   const overTitle = document.getElementById('overTitle');
   const overMyLabel = document.getElementById('overMyLabel');
@@ -2702,6 +2852,25 @@
   const coopSub = document.getElementById('coopSub');
   const coopResCell1Label = document.getElementById('coopResCell1Label');
   const coopResCell2Label = document.getElementById('coopResCell2Label');
+
+  /* ---------- 파스텔 SVG 아이콘 헬퍼 (기본 OS 이모지 대체) ---------- */
+  const SPARKLE_SVG = '<svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-sparkle"/></svg>';
+  function iconSvg(name, cls) {
+    return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-' + name + '"/></svg>';
+  }
+  function escHtml(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+  function setPauseBtnIcon(showPlay) {
+    pauseBtn.innerHTML = iconSvg(showPlay ? 'play' : 'pause');
+  }
+  function renderSaveNote(res) {
+    if (res && res.saved === 'online') {
+      overSaveNote.innerHTML = iconSvg('trophy', 'ico-inline') + '<span>' + escHtml(res.text) + '</span>';
+    } else {
+      overSaveNote.textContent = (res && res.text) || '';
+    }
+  }
 
   /* ============================================================
      Audio (Web Audio API — iOS Safari friendly)
@@ -3306,7 +3475,7 @@
     else label = '계산 0';
     if (calcBtn.dataset.label !== label) {
       calcBtn.dataset.label = label;
-      calcBtn.textContent = label;
+      calcLabel.textContent = label;
     }
   }
 
@@ -3855,7 +4024,7 @@
     }
   }
 
-  // ↻ 새 게임 버튼은 혼자 하기에서만 보여 준다 (같이 하기 방에 있는 동안 숨김).
+  // 새 게임 버튼은 혼자 하기에서만 보여 준다 (같이 하기 방에 있는 동안 숨김).
   function updateRestartBtn() {
     if (restartBtnEl) restartBtnEl.classList.toggle('hidden', !!coop.active);
     if (bottomActionsEl) bottomActionsEl.classList.toggle('has-3', !!coop.active);
@@ -4602,7 +4771,7 @@
     coopResPartnerNick.textContent = p ? (p.gone ? `${p.nick} (나감)` : p.nick) : '';
     coopResTotal.textContent = myScore.toLocaleString();
     coopResLevel.textContent = `LV ${currentLevel()}`;
-    coopResMvp.textContent = '🏆 각자 점수는 전체 랭킹에 자동 저장돼요!';
+    coopResMvp.innerHTML = iconSvg('trophy', 'ico-inline') + '<span>각자 점수는 전체 랭킹에 자동 저장돼요!</span>';
     if (reason === 'time_up') {
       const diff = Math.abs(myScore - partnerScore);
       if (outcome === 'win') {
@@ -4658,7 +4827,7 @@
   // 보내는 사람 화면: 2칸 클리어라도 공격이 확실히 발사됐다는 걸 바로 보여 준다.
   function showAttackSentBadge(n) {
     if (!attackSentBadge) return;
-    attackSentBadge.textContent = `↗ ${n}칸 공격!`;
+    attackSentBadge.innerHTML = iconSvg('send', 'ico-inline') + '<span>' + n + '칸 공격!</span>';
     attackSentBadge.classList.remove('hidden', 'show');
     void attackSentBadge.offsetWidth;
     attackSentBadge.classList.add('show');
@@ -5063,7 +5232,7 @@
     coopModal.classList.add('hidden');
     overPendingNick = false;
     overNickWrap.classList.add('hidden');
-    pauseBtn.textContent = '⏸';
+    setPauseBtnIcon(false);
     applyPartnerSelection([]);
     if (isVersus) {
       // 각자 자기 보드 아래 3줄을 새로 채워요 (서로 완전히 독립된 보드)
@@ -5125,7 +5294,7 @@
     const total = totalCoopScore();
     const p = partnerInfo();
     const timeUp = !!(msg && msg.reason === 'time_up');
-    overTitle.textContent = timeUp ? '⏱ 시간 종료!' : '같이 하기 결과';
+    overTitle.innerHTML = timeUp ? iconSvg('timer', 'ico-inline') + '<span>시간 종료!</span>' : '같이 하기 결과';
     overMyLabel.classList.remove('hidden');
     finalScore.textContent = score.toLocaleString();
     coopResult.classList.remove('hidden');
@@ -5136,8 +5305,8 @@
     coopResTotal.textContent = total.toLocaleString();
     coopResLevel.textContent = `LV ${coop.level}`;
     if (p) {
-      if (p.score > score) coopResMvp.textContent = `🏆 이번 판 MVP: ${p.nick}`;
-      else if (score > p.score) coopResMvp.textContent = `🏆 이번 판 MVP: ${myNick()}`;
+      if (p.score > score) coopResMvp.innerHTML = iconSvg('trophy', 'ico-inline') + '<span>이번 판 MVP: ' + escHtml(p.nick) + '</span>';
+      else if (score > p.score) coopResMvp.innerHTML = iconSvg('trophy', 'ico-inline') + '<span>이번 판 MVP: ' + escHtml(myNick()) + '</span>';
       else coopResMvp.textContent = '동점! 함께 멋졌어요';
       overSub.textContent = timeUp
         ? `제한 시간이 끝났어요! 함께 합계 ${total.toLocaleString()}점 · 각자 기록은 각자 랭킹에 올라가요`
@@ -5272,7 +5441,7 @@
       coopCodeBig.textContent = coop.code;
       coopLinkText.textContent = roomLink(coop.code);
       if (coop.partner) {
-        coopStatus.textContent = `✅ ${coop.partner.nick} 님이 들어왔어요!`;
+        coopStatus.innerHTML = iconSvg('check', 'ico-inline') + '<span>' + escHtml(coop.partner.nick) + ' 님이 들어왔어요!</span>';
         coopStatus.className = 'coop-status ready';
         coopStartBtn.disabled = false;
       } else {
@@ -5406,8 +5575,10 @@
         ta.remove();
       } catch (e) { ok = false; }
     }
-    coopCopyBtn.textContent = ok ? '✅ 복사됨! 친구에게 보내 주세요' : '아래 주소를 길게 눌러 복사해 주세요';
-    setTimeout(() => { coopCopyBtn.textContent = '🔗 링크 복사'; }, 2000);
+    coopCopyBtn.innerHTML = ok
+      ? iconSvg('check', 'ico-inline') + '<span>복사됨! 친구에게 보내 주세요</span>'
+      : '<span>아래 주소를 길게 눌러 복사해 주세요</span>';
+    setTimeout(() => { coopCopyBtn.innerHTML = iconSvg('link', 'ico-inline') + '<span>링크 복사</span>'; }, 2000);
   }
 
   /* ============================================================
@@ -5510,7 +5681,7 @@
     overOverlay.classList.add('hidden');
     overPendingNick = false;
     overNickWrap.classList.add('hidden');
-    pauseBtn.textContent = '⏸';
+    setPauseBtnIcon(false);
     overTitle.textContent = '게임 오버';
     overMyLabel.classList.add('hidden');
     coopResult.classList.add('hidden');
@@ -5616,7 +5787,7 @@
     overSaveNote.textContent = '전체 랭킹에 저장 중…';
     const res = await submitOnlineScore(savedNickname, pts, overLevel, overCombo);
     if (token !== overToken) return;
-    overSaveNote.textContent = res.text;
+    renderSaveNote(res);
     if (rankOpen) refreshRanking();
   }
 
@@ -5634,7 +5805,7 @@
       overCombo
     );
     if (token !== overToken) return;
-    overSaveNote.textContent = res.text;
+    renderSaveNote(res);
     if (rankOpen) refreshRanking();
   }
 
@@ -5662,7 +5833,7 @@
     }
     paused = !paused;
     pauseOverlay.classList.toggle('hidden', !paused);
-    pauseBtn.textContent = paused ? '▶' : '⏸';
+    setPauseBtnIcon(paused);
     if (!paused) lastFrame = 0;
     updateCalcItemBtn();
   }
@@ -5826,19 +5997,20 @@
 
   function updateNickUI() {
     const label = savedNickname ? truncateText(savedNickname, 7) : '닉네임 설정';
+    const menuNickHtml = iconSvg('user') + '<span>' + escHtml(label) + '</span>';
     if (savedNickname) {
-      nickBtn.textContent = `👤 ${label}`;
+      nickBtn.innerHTML = menuNickHtml;
       nickBtn.classList.add('on');
       nickBtn.title = '닉네임 변경';
       nickBtn.setAttribute('aria-label', '닉네임 ' + savedNickname + ' · 변경');
     } else {
-      nickBtn.textContent = label;
+      nickBtn.innerHTML = menuNickHtml;
       nickBtn.classList.remove('on');
       nickBtn.title = '닉네임 설정';
       nickBtn.setAttribute('aria-label', '닉네임 설정');
     }
     if (gameNickBtn) {
-      gameNickBtn.textContent = label;
+      gameNickBtn.innerHTML = (savedNickname ? iconSvg('user') : '') + '<span>' + escHtml(label) + '</span>';
       gameNickBtn.classList.toggle('on', !!savedNickname);
       gameNickBtn.title = savedNickname ? '닉네임 변경' : '닉네임 설정';
       gameNickBtn.setAttribute('aria-label', savedNickname ? ('닉네임 ' + savedNickname + ' · 변경') : '닉네임 설정');
@@ -5891,7 +6063,7 @@
     pauseOverlay.classList.add('hidden');
     overOverlay.classList.add('hidden');
     homeConfirmModal.classList.add('hidden');
-    pauseBtn.textContent = '⏸';
+    setPauseBtnIcon(false);
     document.body.classList.add('menu-open');
     resetCalcItem();
     updateMenuUI();
@@ -5943,7 +6115,7 @@
       s.style.setProperty('--sz', size.toFixed(1) + 'px');
       if (!star) { s.style.width = size.toFixed(1) + 'px'; s.style.height = size.toFixed(1) + 'px'; }
       s.style.setProperty('--sd', (Math.random() * 3).toFixed(2) + 's');
-      if (star) s.textContent = '✦';
+      if (star) s.innerHTML = SPARKLE_SVG;
       menuSparklesEl.appendChild(s);
     }
   }
@@ -6018,10 +6190,13 @@
       const isMe = isLocal ? !!row.me : isSameNick(row.nickname, savedNickname);
       const el = document.createElement('div');
       el.className = 'rank-row' + (isMe ? ' me' : '') + (rank <= 3 ? ' top' : '');
-      const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : String(rank);
       const iconSpan = document.createElement('span');
       iconSpan.className = 'r-rank';
-      iconSpan.textContent = medal;
+      if (rank <= 3) {
+        iconSpan.innerHTML = `<svg class="ico medal medal-${rank}" viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-medal"/></svg>`;
+      } else {
+        iconSpan.textContent = String(rank);
+      }
       const nameSpan = document.createElement('span');
       nameSpan.className = 'r-name';
       nameSpan.textContent = row.nickname || '플레이어';
@@ -6153,7 +6328,7 @@
       });
       if (!error) {
         if (rankOpen) refreshRanking();
-        return { saved: 'online', text: '전체 랭킹에 저장됐어요! 🏆' };
+        return { saved: 'online', text: '전체 랭킹에 저장됐어요!' };
       }
       console.warn('score insert failed:', error.message);
       if (isNicknameRejectedError(error)) {
@@ -6204,7 +6379,7 @@
     playDropSound();
   });
 
-  // iOS Safari double-tap / pinch zoom safety guards for rapid tapping (⬇️ 블럭 내리기 등).
+  // iOS Safari double-tap / pinch zoom safety guards for rapid tapping (블럭 내리기 등).
   // The primary fix is CSS `touch-action: manipulation`; these never cancel a single tap,
   // so every tap still fires its click immediately.
   dropBtnEl.addEventListener('dblclick', e => e.preventDefault());
@@ -6427,7 +6602,7 @@
           s.style.setProperty('--sz', size.toFixed(1) + 'px');
           s.style.setProperty('--sd', (Math.random() * 1.5).toFixed(2) + 's');
           s.style.setProperty('--drift', (Math.random() * 16 - 8).toFixed(1) + 'px');
-          if (star) s.textContent = '✦';
+          if (star) s.innerHTML = SPARKLE_SVG;
           sparkEl.appendChild(s);
         }
       }
