@@ -131,10 +131,10 @@
   }
   .icon-btn:active { transform: scale(0.92); background: #fff; }
 
-  .btn-auth {
+  .nick-btn {
     height: 36px;
     padding: 0 10px;
-    max-width: 88px;
+    max-width: 100px;
     flex-shrink: 1;
     min-width: 0;
     border: 1px solid rgba(30, 36, 48, 0.1);
@@ -151,8 +151,8 @@
     box-shadow: 0 2px 6px rgba(30, 36, 48, 0.06);
     transition: transform 0.1s ease, background 0.15s ease;
   }
-  .btn-auth:active { transform: scale(0.94); }
-  .btn-auth.on {
+  .nick-btn:active { transform: scale(0.94); }
+  .nick-btn.on {
     background: linear-gradient(180deg, #ecfdf5, #d1fae5);
     border-color: #10b981;
     color: #047857;
@@ -615,6 +615,65 @@
   }
   .overlay-btn.rank:active { box-shadow: 0 2px 0 #1e40af; }
 
+  /* Game-over inline nickname capture */
+  .over-nick {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    max-width: 270px;
+  }
+  .over-nick.hidden { display: none; }
+  .over-nick-row {
+    display: flex;
+    gap: 6px;
+  }
+  .over-nick input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.96);
+    color: #1e2430;
+    padding: 0 12px;
+    font-family: var(--font-ui);
+    font-size: 16px;
+    font-weight: 700;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .over-nick input:focus {
+    border-color: #fde047;
+    box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.3);
+  }
+  .over-nick button {
+    height: 44px;
+    padding: 0 13px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #fde047, #f59e0b);
+    color: #111827;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #b45309;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .over-nick button:active { transform: translateY(2px); box-shadow: 0 1px 0 #b45309; }
+  .over-nick button:disabled { opacity: 0.6; }
+  .over-nick-err {
+    min-height: 15px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fecaca;
+    text-align: left;
+    line-height: 1.3;
+  }
+
   /* Modals (fixed over the whole app) */
   .modal-backdrop {
     position: fixed;
@@ -675,17 +734,13 @@
   }
   .modal-close:active { background: #e2e8f0; }
 
-  .modal-note {
+  .modal-sub {
     font-size: 13px;
-    line-height: 1.55;
+    line-height: 1.45;
     color: #64748b;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 10px 12px;
     text-align: center;
+    margin-top: -4px;
   }
-  .modal-note.hidden { display: none; }
 
   .modal-error {
     min-height: 18px;
@@ -694,35 +749,6 @@
     color: #dc2626;
     text-align: center;
     line-height: 1.4;
-  }
-  .modal-error.ok { color: #047857; }
-
-  .auth-wrap { display: flex; flex-direction: column; gap: 10px; }
-  .auth-wrap.hidden { display: none; }
-
-  .seg {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    background: #f1f5f9;
-    border-radius: 12px;
-    padding: 3px;
-    gap: 3px;
-  }
-  .seg-btn {
-    height: 38px;
-    border: none;
-    border-radius: 9px;
-    background: transparent;
-    font-family: var(--font-ui);
-    font-weight: 800;
-    font-size: 14px;
-    color: #64748b;
-    cursor: pointer;
-  }
-  .seg-btn.active {
-    background: #fff;
-    color: #111827;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
   }
 
   .field {
@@ -780,20 +806,6 @@
     border: 1.5px solid #e2e8f0;
   }
   .modal-btn.hidden { display: none; }
-
-  .profile-box {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    background: #ecfdf5;
-    border: 1px solid #a7f3d0;
-    border-radius: 14px;
-    padding: 14px 12px;
-    text-align: center;
-  }
-  .profile-name { font-family: var(--font-display); font-size: 20px; color: #065f46; }
-  .profile-email { font-size: 12.5px; color: #64748b; word-break: break-all; }
 
   .rank-note {
     font-size: 12.5px;
@@ -877,7 +889,7 @@
         <span class="level-pill" id="levelPill">LV 1</span>
       </div>
       <div class="icon-btns">
-        <button class="btn-auth" id="authBtn" type="button" aria-label="로그인 및 계정">로그인</button>
+        <button class="nick-btn" id="nickBtn" type="button" aria-label="닉네임 설정">닉네임 설정</button>
         <button class="icon-btn" id="rankBtn" type="button" aria-label="랭킹">🏆</button>
         <button class="icon-btn" id="soundBtn" type="button" aria-label="효과음 켜기/끄기">🔊</button>
         <button class="icon-btn" id="pauseBtn" type="button" aria-label="일시정지">⏸</button>
@@ -937,6 +949,13 @@
             <div class="overlay-score" id="finalScore">0</div>
             <div class="overlay-sub" id="overSub">맨 위까지 블럭이 가득 찼어요!</div>
             <div class="overlay-save" id="overSaveNote"></div>
+            <div class="over-nick hidden" id="overNickWrap">
+              <div class="over-nick-row">
+                <input id="overNickInput" type="text" maxlength="12" placeholder="닉네임 (예: 장기왕)" autocomplete="nickname" inputmode="text" aria-label="랭킹에 올릴 닉네임">
+                <button id="overNickSubmit" type="button">기록 올리기</button>
+              </div>
+              <div class="over-nick-err" id="overNickError"></div>
+            </div>
             <div class="overlay-btn-row">
               <button class="overlay-btn" id="retryBtn" type="button">다시 도전</button>
               <button class="overlay-btn rank" id="overRankBtn" type="button">🏆 랭킹 보기</button>
@@ -954,40 +973,17 @@
   </div>
 </div>
 
-<!-- 로그인 / 회원가입 모달 -->
-<div class="modal-backdrop hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+<!-- 닉네임 설정 모달 -->
+<div class="modal-backdrop hidden" id="nickModal" role="dialog" aria-modal="true" aria-labelledby="nickTitle">
   <div class="modal-card">
-    <button class="modal-close" id="authClose" type="button" aria-label="닫기">✕</button>
-    <div class="modal-title" id="authTitle">로그인</div>
-    <div class="modal-note hidden" id="authNote"></div>
-
-    <div class="auth-wrap hidden" id="authFormWrap">
-      <div class="seg">
-        <button class="seg-btn active" id="tabLogin" type="button">로그인</button>
-        <button class="seg-btn" id="tabSignup" type="button">회원가입</button>
-      </div>
-      <label class="field hidden" id="fieldNick">닉네임
-        <input id="authNick" type="text" maxlength="12" placeholder="랭킹에 보일 이름" autocomplete="nickname" inputmode="text">
-      </label>
-      <label class="field">이메일
-        <input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" inputmode="email" autocapitalize="none">
-      </label>
-      <label class="field">비밀번호
-        <input id="authPw" type="password" placeholder="6자 이상" autocomplete="current-password">
-      </label>
-      <div class="modal-error" id="authError"></div>
-      <button class="modal-btn primary" id="authSubmit" type="button">로그인</button>
-    </div>
-
-    <div class="auth-wrap hidden" id="authProfileWrap">
-      <div class="profile-box">
-        <div class="profile-name" id="profileName"></div>
-        <div class="profile-email" id="profileEmail"></div>
-      </div>
-      <button class="modal-btn" id="logoutBtn" type="button">로그아웃</button>
-    </div>
-
-    <button class="modal-btn ghost" id="authLater" type="button">로그인 없이 바로 하기</button>
+    <button class="modal-close" id="nickClose" type="button" aria-label="닫기">✕</button>
+    <div class="modal-title" id="nickTitle">닉네임 설정</div>
+    <div class="modal-sub" id="nickSub">랭킹에 보여질 이름이에요 (최대 12자)</div>
+    <label class="field">닉네임
+      <input id="nickInput" type="text" maxlength="12" placeholder="예: 장기왕" autocomplete="nickname" inputmode="text">
+    </label>
+    <div class="modal-error" id="nickError"></div>
+    <button class="modal-btn primary" id="nickSave" type="button">저장</button>
   </div>
 </div>
 
@@ -1012,7 +1008,7 @@
 
   /* ============================================================
      Supabase 설정 — 여기에 프로젝트 주소와 anon 공개 키를 넣으면
-     온라인 로그인 + 전체 실시간 랭킹이 자동으로 켜집니다.
+     닉네임만으로 전체 실시간 랭킹에 기록됩니다.
      비어 있으면 이 기기(localStorage) 랭킹으로 동작합니다.
      ============================================================ */
   const SUPABASE_URL = "https://wyumrabbxtuhhcsaknqn.supabase.co";
@@ -1025,7 +1021,24 @@
   const SOUND_KEY = 'tenpop_sound_v1';
   const LOCAL_SCORES_KEY = 'tenpop_local_scores_v1';
   const NICK_KEY = 'tenpop_nick_v1';
+  const PLAYER_ID_KEY = 'tenpop_player_id_v1';
   const MAX_SCORE = 10000000;
+
+  // 닉네임 금칙어 — 화면에 보여 주지 않고 검사에만 사용
+  const BAD_NICK_FLAT = [
+    '시발','씨발','씨팔','시팔','씨바','시바','씨빨','시빨','씨부랄','시부랄','부랄','좃','좆','엠창',
+    '병신','빙신','지랄','존나','졸라','자지','보지','섹스','쎅스','색스','야동','야설','야한','야사',
+    '성인','음란','음부','음경','성기','자위','포르노','오나홀','딜도','가슴','젖','꼭지','젖꼭지',
+    '빠구리','떡치','걸레','창녀','창남','창놈','호빠','매춘','강간','성폭행','성추행','강제추행',
+    '몰카','따먹','개새끼','개색','개세','새끼','색끼','썅','썅년','쌍년','쌍놈','미친년','미친놈',
+    '미친새','느금','니애미','니애비','애미','애비','꺼져','죽어','뒈져','뒤져','엿먹','후장','항문',
+    '똥꼬','정액','정자','발정','발기','변태','노출','알몸','나체','오르가즘','조건만남','원조교제',
+    '오피','유흥','텐프로','룸싸롱','ㅅㅂ','ㅆㅂ','ㅂㅅ','ㅈㄹ','ㄲㅈ','ㅁㅊ','ㄴㄱㅁ','ㅅㄲ','ㅂㅈ','ㅈㅈ','ㅅㅅ',
+    'fuck','fucking','fucker','shit','bitch','porn','pussy','dick','cock','boob','boobs','nude','nudes',
+    'sexy','hentai','dildo','penis','vagina','orgasm','masturbat','rape','rapist','slut','whore','cunt',
+    'nigger','nigga','faggot','asshole','blowjob','handjob','bdsm','titties','cumshot'
+  ];
+  const BAD_NICK_RAW = ['ㅅㅂ','ㅆㅂ','ㅂㅅ','ㅈㄹ','ㄲㅈ','ㅁㅊ','ㄴㄱㅁ','ㅅㄲ'];
 
   const TILE_COLORS = {
     1: '#fb7185', 2: '#fb923c', 3: '#facc15',
@@ -1040,6 +1053,18 @@
   let best = Number(localStorage.getItem(BEST_KEY) || 0) || 0;
   let bestAtStart = best;
   let soundOn = localStorage.getItem(SOUND_KEY) !== '0';
+  let savedNickname = '';
+  try { savedNickname = cleanNickname(localStorage.getItem(NICK_KEY) || ''); } catch (e) { savedNickname = ''; }
+  const playerId = loadPlayerId();
+
+  // Game-over score submission state
+  let overScore = 0;
+  let overToken = 0;
+  let overLevel = 1;
+  let overCombo = 1;
+  let overLocalTs = 0;
+  let overPendingNick = false;
+
   let clearedCount = 0;
   let combo = 0;
   let maxCombo = 0;
@@ -1085,28 +1110,20 @@
 
   const soundBtn = document.getElementById('soundBtn');
   const pauseBtn = document.getElementById('pauseBtn');
-  const authBtn = document.getElementById('authBtn');
+  const nickBtn = document.getElementById('nickBtn');
   const rankBtn = document.getElementById('rankBtn');
   const overRankBtn = document.getElementById('overRankBtn');
 
-  const authModal = document.getElementById('authModal');
-  const authClose = document.getElementById('authClose');
-  const authTitle = document.getElementById('authTitle');
-  const authNote = document.getElementById('authNote');
-  const authFormWrap = document.getElementById('authFormWrap');
-  const authProfileWrap = document.getElementById('authProfileWrap');
-  const tabLogin = document.getElementById('tabLogin');
-  const tabSignup = document.getElementById('tabSignup');
-  const fieldNick = document.getElementById('fieldNick');
-  const authNick = document.getElementById('authNick');
-  const authEmail = document.getElementById('authEmail');
-  const authPw = document.getElementById('authPw');
-  const authError = document.getElementById('authError');
-  const authSubmit = document.getElementById('authSubmit');
-  const authLater = document.getElementById('authLater');
-  const logoutBtn = document.getElementById('logoutBtn');
-  const profileName = document.getElementById('profileName');
-  const profileEmail = document.getElementById('profileEmail');
+  const nickModal = document.getElementById('nickModal');
+  const nickClose = document.getElementById('nickClose');
+  const nickSub = document.getElementById('nickSub');
+  const nickInput = document.getElementById('nickInput');
+  const nickError = document.getElementById('nickError');
+  const nickSave = document.getElementById('nickSave');
+  const overNickWrap = document.getElementById('overNickWrap');
+  const overNickInput = document.getElementById('overNickInput');
+  const overNickSubmit = document.getElementById('overNickSubmit');
+  const overNickError = document.getElementById('overNickError');
 
   const rankModal = document.getElementById('rankModal');
   const rankClose = document.getElementById('rankClose');
@@ -1893,6 +1910,8 @@
     startOverlay.classList.add('hidden');
     pauseOverlay.classList.add('hidden');
     overOverlay.classList.add('hidden');
+    overPendingNick = false;
+    overNickWrap.classList.add('hidden');
     pauseBtn.textContent = '⏸';
 
     // Seed bottom 3 rows nicely (18 starting blocks) so action begins right away!
@@ -1921,13 +1940,91 @@
     overSub.textContent = newRecord
       ? `새 최고 기록! 총 ${clearedCount}개의 블럭을 지웠어요.`
       : `총 ${clearedCount}개의 블럭을 지웠어요. 다시 도전해 볼까요?`;
-    overSaveNote.textContent = '기록 저장 중…';
+    overScore = score;
+    overLevel = currentLevel();
+    overCombo = Math.max(1, maxCombo);
+    const token = ++overToken;
+    overPendingNick = false;
+    overNickWrap.classList.add('hidden');
+    overNickInput.value = '';
+    overNickError.textContent = '';
+    overSaveNote.textContent = score > 0 ? '기록 저장 중…' : '';
     overOverlay.classList.remove('hidden');
     playGameOverSound();
-    const finalPts = score;
-    submitScore(finalPts).then(res => {
-      if (gameOver && score === finalPts) overSaveNote.textContent = res.text;
-    });
+    saveGameOverScore(token);
+  }
+
+  function renameLocalEntry(ts, nick) {
+    try {
+      const list = getLocalScores();
+      const e = list.find(x => x.ts === ts);
+      if (e) {
+        e.nickname = nick;
+        localStorage.setItem(LOCAL_SCORES_KEY, JSON.stringify(list));
+      }
+    } catch (e) {}
+  }
+
+  async function saveGameOverScore(token) {
+    const pts = Math.min(MAX_SCORE, Math.max(0, Math.round(overScore)));
+    const entry = {
+      nickname: savedNickname || '게스트',
+      score: pts,
+      level: overLevel,
+      best_combo: overCombo,
+      date: new Date().toISOString(),
+      ts: Date.now(),
+      me: true,
+      pid: playerId
+    };
+    overLocalTs = entry.ts;
+    saveLocalScore(entry);
+
+    if (pts <= 0) {
+      overSaveNote.textContent = '0점은 랭킹에 올라가지 않아요. 다음 판에서 멋진 점수를!';
+      return;
+    }
+    if (!savedNickname) {
+      overPendingNick = true;
+      overSaveNote.textContent = '닉네임을 정하면 전체 랭킹에 올릴 수 있어요';
+      overNickWrap.classList.remove('hidden');
+      return;
+    }
+    overSaveNote.textContent = '전체 랭킹에 저장 중…';
+    const res = await submitOnlineScore(savedNickname, pts, overLevel, overCombo);
+    if (token !== overToken) return;
+    overSaveNote.textContent = res.text;
+    if (rankOpen) refreshRanking();
+  }
+
+  async function submitPendingScoreWithNick(nick) {
+    if (!overPendingNick) return;
+    const token = overToken;
+    overPendingNick = false;
+    overNickWrap.classList.add('hidden');
+    renameLocalEntry(overLocalTs, nick);
+    overSaveNote.textContent = '전체 랭킹에 저장 중…';
+    const res = await submitOnlineScore(
+      nick,
+      Math.min(MAX_SCORE, Math.max(0, Math.round(overScore))),
+      overLevel,
+      overCombo
+    );
+    if (token !== overToken) return;
+    overSaveNote.textContent = res.text;
+    if (rankOpen) refreshRanking();
+  }
+
+  function submitOverNickname() {
+    if (!overPendingNick) return;
+    const check = validateNicknameInput(overNickInput.value);
+    if (!check.ok) {
+      overNickError.textContent = check.error;
+      return;
+    }
+    overNickError.textContent = '';
+    setSavedNickname(check.nickname);
+    submitPendingScoreWithNick(check.nickname);
   }
 
   function togglePause() {
@@ -1939,15 +2036,12 @@
   }
 
   /* ============================================================
-     Supabase: auth + leaderboard (graceful local fallback)
+     Supabase: 닉네임 전체 랭킹 (graceful local fallback)
      ============================================================ */
   let sb = null;
   let sbReady = false;
   let sbLoadFailed = false;
   let sbLoadPromise = null;
-  let currentUser = null;
-  let currentNickname = '';
-  let authMode = 'login';
   let rankOpen = false;
   let rankToken = 0;
   let rankChannel = null;
@@ -1981,54 +2075,90 @@
   }
 
   async function initBackend() {
-    if (!hasServerConfig()) { updateAuthUI(); return; }
+    if (!hasServerConfig()) return;
     let lib = null;
     try { lib = await loadSupabaseLib(); } catch (e) { lib = null; }
-    if (!lib || !lib.createClient) { sbLoadFailed = true; updateAuthUI(); return; }
+    if (!lib || !lib.createClient) { sbLoadFailed = true; return; }
     try {
       sb = lib.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim());
       sbReady = true;
-      try {
-        const { data } = await sb.auth.getSession();
-        currentUser = data && data.session ? data.session.user : null;
-        if (currentUser) await applyUser(currentUser);
-      } catch (e) {}
-      sb.auth.onAuthStateChange((_evt, session) => {
-        const u = session ? session.user : null;
-        currentUser = u;
-        if (u) setTimeout(() => { applyUser(u); }, 0);
-        else { currentNickname = ''; updateAuthUI(); }
-      });
       subscribeRealtime();
     } catch (e) {
       sb = null;
       sbReady = false;
       sbLoadFailed = true;
     }
-    updateAuthUI();
   }
 
-  async function applyUser(user) {
-    currentUser = user;
-    let nick = (user.user_metadata && user.user_metadata.nickname) ? String(user.user_metadata.nickname) : '';
-    if (!nick && sb) {
-      try {
-        const { data } = await sb.from('profiles').select('nickname').eq('id', user.id).maybeSingle();
-        if (data && data.nickname) nick = data.nickname;
-      } catch (e) {}
-    }
-    currentNickname = nick || (user.email ? user.email.split('@')[0] : '플레이어');
-    try { localStorage.setItem(NICK_KEY, currentNickname); } catch (e) {}
-    updateAuthUI();
-    if (rankOpen && sb) refreshRanking();
+  /* ---------- 닉네임 & 플레이어 ID ---------- */
+  function cleanNickname(s) {
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, 12);
   }
 
-  async function upsertProfile(userId, nick) {
-    if (!sb) return;
+  function makePlayerId() {
     try {
-      const { error } = await sb.from('profiles').upsert({ id: userId, nickname: nick }, { onConflict: 'id' });
-      if (error) console.warn('profile upsert failed:', error.message);
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
     } catch (e) {}
+    return 'p-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+
+  function loadPlayerId() {
+    try {
+      let id = localStorage.getItem(PLAYER_ID_KEY);
+      if (!id || id.length < 8) {
+        id = makePlayerId();
+        localStorage.setItem(PLAYER_ID_KEY, id);
+      }
+      return id;
+    } catch (e) { return makePlayerId(); }
+  }
+
+  function setSavedNickname(nick) {
+    const clean = cleanNickname(nick);
+    savedNickname = clean;
+    try {
+      if (clean) localStorage.setItem(NICK_KEY, clean);
+      else localStorage.removeItem(NICK_KEY);
+    } catch (e) {}
+    updateNickUI();
+  }
+
+  function isSameNick(a, b) {
+    return !!a && !!b && String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+  }
+
+  /* ---------- 닉네임 금칙어 필터 (한국어 + 영어) ---------- */
+  function normalizeNickForFilter(s) {
+    return String(s == null ? '' : s).toLowerCase()
+      .replace(/[\s\u200B-\u200D\uFEFF._\-~!@#$%^&*()+=\[\]{}|;:'",<>/?\\0-9]/g, '');
+  }
+
+  function hasBadNickname(raw) {
+    const lower = String(raw == null ? '' : raw).toLowerCase();
+    const flat = normalizeNickForFilter(lower);
+    if (!flat) return false;
+    for (let i = 0; i < BAD_NICK_FLAT.length; i++) {
+      if (flat.indexOf(BAD_NICK_FLAT[i]) !== -1) return true;
+    }
+    for (let i = 0; i < BAD_NICK_RAW.length; i++) {
+      if (lower.indexOf(BAD_NICK_RAW[i]) !== -1) return true;
+    }
+    // 짧은 영어 단어는 낱말 경계에서만 검사 (일반 단어 오탐 방지)
+    if (/(^|[^a-z])(sex|ass|av|xxx|milf)([^a-z]|$)/.test(lower)) return true;
+    return false;
+  }
+
+  function validateNicknameInput(value) {
+    const trimmed = String(value == null ? '' : value).trim();
+    if (!trimmed) return { ok: false, error: '닉네임을 1글자 이상 입력해 주세요.' };
+    if (trimmed.length > 12) return { ok: false, error: '닉네임은 12자 이하로 입력해 주세요.' };
+    if (!/[0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ]/.test(trimmed)) {
+      return { ok: false, error: '닉네임에는 글자를 하나 이상 넣어 주세요.' };
+    }
+    if (hasBadNickname(trimmed)) {
+      return { ok: false, error: '사용할 수 없는 단어가 포함된 닉네임이에요. 다른 닉네임으로 입력해 주세요.' };
+    }
+    return { ok: true, nickname: cleanNickname(trimmed) };
   }
 
   function isMissingTableError(err) {
@@ -2037,20 +2167,20 @@
     return code === '42P01' || code === 'PGRST205' || m.includes('does not exist') || m.includes('could not find the table') || m.includes('schema cache') || m.includes('relation');
   }
 
-  function schemaMissingText() {
-    return '서버 표가 아직 없어요 — 이 기기 랭킹 표시 중 · Supabase SQL(supabase-schema.sql)을 실행하면 전체 랭킹이 켜져요';
+  function isPermissionError(err) {
+    const m = String((err && (err.message || err.details)) || '').toLowerCase();
+    const code = String((err && (err.code || err.status)) || '');
+    return code === '42501' || m.includes('row-level security') || m.includes('permission denied');
   }
 
-  function authErrorText(err) {
-    const m = String((err && (err.message || err.error_description || err.msg)) || '').toLowerCase();
-    if (m.includes('invalid login credentials')) return '이메일이나 비밀번호가 올바르지 않아요.';
-    if (m.includes('already registered') || m.includes('already been registered') || m.includes('user already exists')) return '이미 가입된 이메일이에요. 로그인해 주세요.';
-    if (m.includes('email not confirmed')) return '메일함에서 가입 확인 버튼을 먼저 눌러 주세요.';
-    if (m.includes('rate limit') || m.includes('too many')) return '잠시 후에 다시 시도해 주세요.';
-    if (m.includes('password should be')) return '비밀번호는 6자 이상으로 정해 주세요.';
-    if (m.includes('unable to validate email') || m.includes('invalid email')) return '이메일 형식을 확인해 주세요.';
-    if (m.includes('failed to fetch') || m.includes('network')) return '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.';
-    return '문제가 생겼어요. 잠시 후 다시 시도해 주세요.';
+  function isNicknameRejectedError(err) {
+    const m = String((err && (err.message || err.details)) || '');
+    const code = String((err && err.code) || '');
+    return (code === '22023' && m.includes('닉네임')) || m.includes('사용할 수 없는 닉네임');
+  }
+
+  function schemaMissingText() {
+    return '서버 표가 아직 없어요 — 이 기기 랭킹 표시 중 · Supabase SQL(supabase-schema.sql)을 실행하면 전체 랭킹이 켜져요';
   }
 
   function truncateText(s, n) {
@@ -2058,144 +2188,49 @@
     return s.length > n ? s.slice(0, n) + '…' : s;
   }
 
-  function updateAuthUI() {
-    const loggedIn = !!(sb && currentUser);
-    if (loggedIn) {
-      authBtn.textContent = truncateText(currentNickname || '내 계정', 7);
-      authBtn.classList.add('on');
-      authBtn.title = '내 계정';
+  function updateNickUI() {
+    if (savedNickname) {
+      nickBtn.textContent = truncateText(savedNickname, 7);
+      nickBtn.classList.add('on');
+      nickBtn.title = '닉네임 변경';
+      nickBtn.setAttribute('aria-label', '닉네임 ' + savedNickname + ' · 변경');
     } else {
-      authBtn.textContent = '로그인';
-      authBtn.classList.remove('on');
-      authBtn.title = '로그인 / 회원가입';
+      nickBtn.textContent = '닉네임 설정';
+      nickBtn.classList.remove('on');
+      nickBtn.title = '닉네임 설정';
+      nickBtn.setAttribute('aria-label', '닉네임 설정');
     }
-    if (!authModal.classList.contains('hidden')) syncAuthModal();
+    if (!nickModal.classList.contains('hidden')) syncNickSub();
   }
 
-  function setAuthMode(mode) {
-    authMode = mode === 'signup' ? 'signup' : 'login';
-    const isSignup = authMode === 'signup';
-    tabLogin.classList.toggle('active', !isSignup);
-    tabSignup.classList.toggle('active', isSignup);
-    fieldNick.classList.toggle('hidden', !isSignup);
-    authSubmit.textContent = isSignup ? '회원가입' : '로그인';
-    authPw.setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
-    if (!isSignup) { authPw.placeholder = '6자 이상'; }
-    authError.textContent = '';
-    authError.classList.remove('ok');
+  function syncNickSub() {
+    nickSub.textContent = (sb && sbReady)
+      ? '랭킹에 보여질 이름이에요 (최대 12자)'
+      : '이 이름은 이 기기에 저장돼요 · 온라인이면 전체 랭킹에도 올라가요';
   }
 
-  function syncAuthModal() {
-    const configured = hasServerConfig();
-    const loggedIn = !!(sb && currentUser);
-    authError.classList.remove('ok');
-    if (loggedIn) {
-      authTitle.textContent = '내 계정';
-      authFormWrap.classList.add('hidden');
-      authProfileWrap.classList.remove('hidden');
-      authNote.classList.add('hidden');
-      authLater.classList.add('hidden');
-      profileName.textContent = currentNickname || '플레이어';
-      profileEmail.textContent = currentUser.email || '';
+  function openNickModal() {
+    nickError.textContent = '';
+    nickInput.value = savedNickname;
+    syncNickSub();
+    nickModal.classList.remove('hidden');
+    setTimeout(() => { try { nickInput.focus(); } catch (e) {} }, 40);
+  }
+
+  function closeNickModal() {
+    nickModal.classList.add('hidden');
+    nickError.textContent = '';
+  }
+
+  function saveNicknameFromModal() {
+    const check = validateNicknameInput(nickInput.value);
+    if (!check.ok) {
+      nickError.textContent = check.error;
       return;
     }
-    authProfileWrap.classList.add('hidden');
-    authLater.classList.remove('hidden');
-    if (configured && sbReady) {
-      authFormWrap.classList.remove('hidden');
-      authNote.classList.add('hidden');
-      authTitle.textContent = authMode === 'signup' ? '회원가입' : '로그인';
-      authSubmit.textContent = authMode === 'signup' ? '회원가입' : '로그인';
-      fieldNick.classList.toggle('hidden', authMode !== 'signup');
-    } else {
-      authFormWrap.classList.add('hidden');
-      authNote.classList.remove('hidden');
-      authNote.textContent = configured
-        ? (sbLoadFailed
-            ? '지금은 서버에 연결할 수 없어요(오프라인 환경). 로그인 없이 이 기기 랭킹으로 플레이할 수 있어요.'
-            : '서버에 연결하는 중이에요. 잠시만 기다려 주세요…')
-        : '서버 연결 전이에요. 지금은 로그인 없이 이 기기 랭킹에 기록돼요. 서버 주소와 공개 키를 넣으면 자동으로 온라인 로그인과 전체 랭킹이 켜져요.';
-      authTitle.textContent = '로그인';
-    }
-  }
-
-  function openAuthModal() {
-    authError.textContent = '';
-    authError.classList.remove('ok');
-    syncAuthModal();
-    authModal.classList.remove('hidden');
-  }
-
-  function closeAuthModal() {
-    authModal.classList.add('hidden');
-    authPw.value = '';
-    authError.textContent = '';
-    authError.classList.remove('ok');
-  }
-
-  async function doAuthSubmit() {
-    authError.classList.remove('ok');
-    if (!sb || !sbReady) {
-      authError.textContent = '지금은 서버에 연결할 수 없어요. 게스트로 플레이할 수 있어요.';
-      return;
-    }
-    const email = (authEmail.value || '').trim();
-    const pw = authPw.value || '';
-    const nick = (authNick.value || '').trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      authError.textContent = '이메일 형식을 확인해 주세요.';
-      return;
-    }
-    if (authMode === 'signup') {
-      if (nick.length < 1) { authError.textContent = '닉네임을 입력해 주세요.'; return; }
-      if (nick.length > 12) { authError.textContent = '닉네임은 12자 이하로 정해 주세요.'; return; }
-      if (pw.length < 6) { authError.textContent = '비밀번호는 6자 이상으로 정해 주세요.'; return; }
-    } else if (!pw) {
-      authError.textContent = '비밀번호를 입력해 주세요.';
-      return;
-    }
-
-    authSubmit.disabled = true;
-    const oldLabel = authSubmit.textContent;
-    authSubmit.textContent = authMode === 'signup' ? '가입 중…' : '로그인 중…';
-    try {
-      if (authMode === 'signup') {
-        const { data, error } = await sb.auth.signUp({
-          email, password: pw,
-          options: { data: { nickname: nick } }
-        });
-        if (error) throw error;
-        if (data && data.session && data.user) {
-          await upsertProfile(data.user.id, nick);
-          await applyUser(data.user);
-          closeAuthModal();
-        } else {
-          authError.classList.add('ok');
-          authError.textContent = '가입 확인 메일을 보냈어요! 메일함에서 확인 버튼을 누른 뒤 로그인해 주세요.';
-        }
-      } else {
-        const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
-        if (error) throw error;
-        if (data && data.user) {
-          await applyUser(data.user);
-          closeAuthModal();
-        }
-      }
-    } catch (err) {
-      authError.classList.remove('ok');
-      authError.textContent = authErrorText(err);
-    } finally {
-      authSubmit.disabled = false;
-      authSubmit.textContent = oldLabel;
-    }
-  }
-
-  async function doLogout() {
-    try { if (sb) await sb.auth.signOut(); } catch (e) {}
-    currentUser = null;
-    currentNickname = '';
-    setAuthMode('login');
-    updateAuthUI();
+    setSavedNickname(check.nickname);
+    closeNickModal();
+    if (gameOver && overPendingNick) submitPendingScoreWithNick(check.nickname);
     if (rankOpen) refreshRanking();
   }
 
@@ -2235,7 +2270,7 @@
     }
     rows.slice(0, 20).forEach((row, i) => {
       const rank = i + 1;
-      const isMe = isLocal ? !!row.me : !!(currentUser && row.user_id === currentUser.id);
+      const isMe = isLocal ? !!row.me : isSameNick(row.nickname, savedNickname);
       const el = document.createElement('div');
       el.className = 'rank-row' + (isMe ? ' me' : '') + (rank <= 3 ? ' top' : '');
       const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : String(rank);
@@ -2268,7 +2303,9 @@
     rankNote.className = 'rank-note local';
     const rows = getLocalScores().slice(0, 20);
     renderRankList(rows, true);
-    rankMe.textContent = `이 기기 최고 점수: ${best.toLocaleString()}`;
+    rankMe.textContent = savedNickname
+      ? `${savedNickname} 님 · 이 기기 최고 점수: ${best.toLocaleString()}`
+      : `이 기기 최고 점수: ${best.toLocaleString()}`;
   }
 
   async function fetchOnlineRanking() {
@@ -2282,10 +2319,10 @@
   }
 
   async function fetchMyBestOnline() {
-    if (!sb || !currentUser) return null;
+    if (!sb || !savedNickname) return null;
     const { data, error } = await sb.from('scores')
       .select('score,level,created_at')
-      .eq('user_id', currentUser.id)
+      .eq('nickname', savedNickname)
       .order('score', { ascending: false })
       .order('created_at', { ascending: true })
       .limit(1);
@@ -2312,12 +2349,12 @@
       const rows = results[0];
       const mine = results[1];
       renderRankList(rows, false);
-      if (currentUser) {
+      if (savedNickname) {
         rankMe.textContent = mine
-          ? `${currentNickname} 님 최고: ${Number(mine.score).toLocaleString()}점`
-          : `${currentNickname} 님은 아직 기록이 없어요`;
+          ? `${savedNickname} 님 최고: ${Number(mine.score).toLocaleString()}점`
+          : `${savedNickname} 님은 아직 전체 랭킹 기록이 없어요 · 이 기기 최고 ${best.toLocaleString()}`;
       } else {
-        rankMe.textContent = `로그인하면 내 기록이 랭킹에 올라가요 · 이 기기 최고 ${best.toLocaleString()}`;
+        rankMe.textContent = `닉네임을 설정하면 내 기록이 표시돼요 · 이 기기 최고 ${best.toLocaleString()}`;
       }
     } catch (err) {
       if (token !== rankToken) return;
@@ -2351,54 +2388,42 @@
     rankModal.classList.add('hidden');
   }
 
-  async function submitScore(finalPts) {
-    const lv = currentLevel();
-    const loggedIn = !!(sb && currentUser);
-    const nick = loggedIn ? (currentNickname || '플레이어') : '게스트';
-    const nowIso = new Date().toISOString();
-    saveLocalScore({
-      nickname: nick,
-      score: Math.max(0, Math.round(finalPts)),
-      level: lv,
-      best_combo: Math.max(1, maxCombo),
-      date: nowIso,
-      ts: Date.now(),
-      me: true
-    });
-
-    if (finalPts <= 0) {
-      return { saved: 'local', text: '0점은 랭킹에 올라가지 않아요. 다음 판에서 멋진 점수를!' };
+  async function submitOnlineScore(nick, pts, lv, combo) {
+    if (!sb || !sbReady) {
+      return {
+        saved: 'local',
+        text: sbLoadFailed
+          ? '오프라인이라 이 기기 랭킹에 저장했어요'
+          : (hasServerConfig()
+              ? '이 기기 랭킹에 저장했어요 · 전체 랭킹에 연결하는 중이에요'
+              : '이 기기 랭킹에 저장했어요')
+      };
     }
-
-    if (loggedIn) {
-      try {
-        const payload = {
-          user_id: currentUser.id,
-          nickname: currentNickname || '플레이어',
-          score: Math.min(MAX_SCORE, Math.max(0, Math.round(finalPts))),
-          level: lv,
-          best_combo: Math.max(1, maxCombo)
-        };
-        const { error } = await sb.from('scores').insert(payload);
-        if (!error) {
-          if (rankOpen) refreshRanking();
-          return { saved: 'online', text: '전체 랭킹에 기록했어요! 🏆' };
-        }
-        console.warn('score insert failed:', error.message);
-        if (isMissingTableError(error)) {
-          return { saved: 'local', text: '이 기기 랭킹에 저장했어요 (서버 점수 표 설정이 아직 필요해요)' };
-        }
-        return { saved: 'local', text: '이 기기 랭킹에 저장했어요 (서버에는 못 올렸어요)' };
-      } catch (e) {
-        return { saved: 'local', text: '이 기기 랭킹에 저장했어요 (서버에는 못 올렸어요)' };
+    try {
+      const { error } = await sb.from('scores').insert({
+        nickname: nick,
+        score: Math.min(MAX_SCORE, Math.max(0, Math.round(pts))),
+        level: lv,
+        best_combo: Math.max(1, combo)
+      });
+      if (!error) {
+        if (rankOpen) refreshRanking();
+        return { saved: 'online', text: '전체 랭킹에 저장됐어요! 🏆' };
       }
+      console.warn('score insert failed:', error.message);
+      if (isNicknameRejectedError(error)) {
+        return { saved: 'local', text: '사용할 수 없는 단어가 포함된 닉네임이에요.' };
+      }
+      if (isMissingTableError(error)) {
+        return { saved: 'local', text: '이 기기 랭킹에 저장했어요 (서버 점수 표 설정이 필요해요)' };
+      }
+      if (isPermissionError(error)) {
+        return { saved: 'local', text: '이 기기 랭킹에 저장했어요 · 전체 랭킹 올리기 설정이 한 번 더 필요해요' };
+      }
+      return { saved: 'local', text: '이 기기 랭킹에 저장했어요 (전체 랭킹에는 못 올렸어요)' };
+    } catch (e) {
+      return { saved: 'local', text: '이 기기 랭킹에 저장했어요 (전체 랭킹에는 못 올렸어요)' };
     }
-    return {
-      saved: 'local',
-      text: (sb && sbReady)
-        ? '이 기기 랭킹에 저장했어요 · 로그인하면 전체 랭킹에 올라가요'
-        : '이 기기 랭킹에 저장했어요'
-    };
   }
 
   /* ============================================================
@@ -2424,16 +2449,13 @@
     if (soundOn) { unlockAudio(); playSelectSound(3); }
   });
 
-  authBtn.addEventListener('click', openAuthModal);
-  authClose.addEventListener('click', closeAuthModal);
-  authLater.addEventListener('click', closeAuthModal);
-  authModal.addEventListener('click', e => { if (e.target === authModal) closeAuthModal(); });
-  tabLogin.addEventListener('click', () => { setAuthMode('login'); syncAuthModal(); });
-  tabSignup.addEventListener('click', () => { setAuthMode('signup'); syncAuthModal(); });
-  authSubmit.addEventListener('click', doAuthSubmit);
-  authPw.addEventListener('keydown', e => { if (e.key === 'Enter') doAuthSubmit(); });
-  authEmail.addEventListener('keydown', e => { if (e.key === 'Enter') doAuthSubmit(); });
-  logoutBtn.addEventListener('click', doLogout);
+  nickBtn.addEventListener('click', openNickModal);
+  nickClose.addEventListener('click', closeNickModal);
+  nickModal.addEventListener('click', e => { if (e.target === nickModal) closeNickModal(); });
+  nickSave.addEventListener('click', saveNicknameFromModal);
+  nickInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveNicknameFromModal(); });
+  overNickSubmit.addEventListener('click', submitOverNickname);
+  overNickInput.addEventListener('keydown', e => { if (e.key === 'Enter') submitOverNickname(); });
 
   rankBtn.addEventListener('click', openRankModal);
   overRankBtn.addEventListener('click', openRankModal);
@@ -2448,7 +2470,7 @@
   updateSoundBtn();
   updateStats();
   renderSelection();
-  updateAuthUI();
+  updateNickUI();
   initBackend();
 })();
 </script>
