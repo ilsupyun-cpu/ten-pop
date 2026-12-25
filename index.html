@@ -1943,6 +1943,7 @@
      ============================================================ */
   let sb = null;
   let sbReady = false;
+  let sbLoadFailed = false;
   let sbLoadPromise = null;
   let currentUser = null;
   let currentNickname = '';
@@ -1983,7 +1984,7 @@
     if (!hasServerConfig()) { updateAuthUI(); return; }
     let lib = null;
     try { lib = await loadSupabaseLib(); } catch (e) { lib = null; }
-    if (!lib || !lib.createClient) { updateAuthUI(); return; }
+    if (!lib || !lib.createClient) { sbLoadFailed = true; updateAuthUI(); return; }
     try {
       sb = lib.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim());
       sbReady = true;
@@ -2002,6 +2003,7 @@
     } catch (e) {
       sb = null;
       sbReady = false;
+      sbLoadFailed = true;
     }
     updateAuthUI();
   }
@@ -2109,7 +2111,9 @@
       authFormWrap.classList.add('hidden');
       authNote.classList.remove('hidden');
       authNote.textContent = configured
-        ? '서버에 연결하는 중이에요. 잠시만 기다려 주세요…'
+        ? (sbLoadFailed
+            ? '지금은 서버에 연결할 수 없어요(오프라인 환경). 로그인 없이 이 기기 랭킹으로 플레이할 수 있어요.'
+            : '서버에 연결하는 중이에요. 잠시만 기다려 주세요…')
         : '서버 연결 전이에요. 지금은 로그인 없이 이 기기 랭킹에 기록돼요. 서버 주소와 공개 키를 넣으면 자동으로 온라인 로그인과 전체 랭킹이 켜져요.';
       authTitle.textContent = '로그인';
     }
@@ -2292,7 +2296,9 @@
   async function refreshRanking() {
     const token = ++rankToken;
     if (!sb || !sbReady) {
-      renderLocalRanking('서버 연결 전 — 이 기기 랭킹 표시 중');
+      renderLocalRanking(sbLoadFailed
+        ? '서버에 연결할 수 없어 이 기기 랭킹을 보여 드려요'
+        : '서버 연결 전 — 이 기기 랭킹 표시 중');
       return;
     }
     rankNote.textContent = '전체 실시간 랭킹 · TOP 20';
@@ -2444,34 +2450,6 @@
   renderSelection();
   updateAuthUI();
   initBackend();
-
-  // 진단용(테스트 빌드에서만): ?test=1 이면 내부 상태를 읽고 시험할 수 있는 핸들을 엽니다.
-  if (location.search.indexOf('test=1') !== -1) {
-    window.__tenpopTest = {
-      errors: [],
-      tiles() { return grid.map((row, r) => row.map((t, c) => t ? `${r},${c}:${t.val}` : null).filter(Boolean)); },
-      state() { return { score: score, best: best, running: running, gameOver: gameOver, combo: combo, maxCombo: maxCombo, level: currentLevel(), sbReady: sbReady, loggedIn: !!currentUser, nickname: currentNickname }; },
-      selectCells(cells) {
-        selected = cells.map(function (rc) { return grid[rc[0]] ? grid[rc[0]][rc[1]] : null; }).filter(Boolean);
-        renderSelection();
-        return {
-          pill: sumPill.textContent,
-          cls: sumPill.className,
-          sum: selected.reduce(function (a, t) { return a + t.val; }, 0),
-          strokes: Array.prototype.map.call(pathSvg.querySelectorAll('polyline'), function (p) { return p.getAttribute('stroke'); }),
-          selectedCls: Array.prototype.map.call(tilesLayer.querySelectorAll('.tile.selected'), function (e) { return e.className; })
-        };
-      },
-      finish() { finishSelection(); return { score: score, combo: combo, maxCombo: maxCombo, level: currentLevel(), pill: sumPill.textContent, pillCls: sumPill.className }; },
-      hint() { showHint(); return sumPill.textContent + ' [' + sumPill.className + ']'; },
-      gameOver() { triggerGameOver(); return { score: score, text: overSaveNote.textContent }; },
-      localScores() { return getLocalScores(); },
-      authMode(m) { setAuthMode(m); syncAuthModal(); return authMode; },
-      modalState() { return { authHidden: authModal.classList.contains('hidden'), formHidden: authFormWrap.classList.contains('hidden'), note: authNote.textContent, noteHidden: authNote.classList.contains('hidden'), title: authTitle.textContent, error: authError.textContent }; }
-    };
-    window.addEventListener('error', function (ev) { window.__tenpopTest.errors.push(String(ev.message)); });
-    window.addEventListener('unhandledrejection', function (ev) { window.__tenpopTest.errors.push('rejection: ' + String(ev.reason)); });
-  }
 })();
 </script>
 </body>

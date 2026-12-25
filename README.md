@@ -30,7 +30,7 @@
 1. https://supabase.com 에서 무료 프로젝트를 만듭니다.
 2. **SQL Editor**를 열고 이 저장소의 [`supabase-schema.sql`](./supabase-schema.sql) 전체를 붙여넣고 **Run** 합니다.
    - `profiles`, `scores` 테이블, RLS 정책(누구나 읽기 / 본인만 쓰기), TOP 20 인덱스, 가입 시 프로필 자동 생성 트리거, Realtime 등록이 만들어집니다.
-3. **Project Settings → API**에서 `Project URL`과 `anon public` 키를 복사해 `index.html`의 아래 값에 넣습니다. (현재 `SUPABASE_URL`은 프로젝트 주소 `https://wyumrabbxtuhhcsaknqn.supabase.co`가 들어가 있고, `SUPABASE_ANON_KEY`만 채우면 됩니다. 키가 빈 동안에는 이 기기 랭킹 모드로 동작합니다.)
+3. **Project Settings → API**에서 `Project URL`과 `public` 키를 복사해 `index.html`의 아래 값에 넣습니다. (이 저장소는 이미 `SUPABASE_URL` = `https://wyumrabbxtuhhcsaknqn.supabase.co`, `SUPABASE_ANON_KEY` = publishable 키로 채워져 있으니, SQL만 실행하면 바로 켜집니다.)
 
    ```js
    const SUPABASE_URL = "https://xxxxx.supabase.co";
