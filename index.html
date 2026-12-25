@@ -1883,7 +1883,7 @@
     </div>
     <div class="menu-btns">
       <button class="menu-btn solo" id="startBtn" type="button">혼자 하기</button>
-      <button class="menu-btn coop" id="coopBtn" type="button">🤝 같이 하기</button>
+      <button class="menu-btn coop" id="coopBtn" type="button">같이 하기</button>
     </div>
     <div class="menu-secondary">
       <button class="menu-mini" id="rankBtn" type="button">🏆 랭킹</button>
@@ -1928,7 +1928,7 @@
       <span class="coop-chip room" id="coopRoomTag">방 0000</span>
       <span class="coop-chip timer hidden" id="coopTimerChip">⏱ <b id="coopTimer">02:00</b></span>
       <span class="coop-chip me">나 <b id="coopMyScore">0</b></span>
-      <span class="coop-chip partner">🤝 <span id="coopPartnerName">친구</span> <b id="coopPartnerScore">0</b></span>
+      <span class="coop-chip partner"><span id="coopPartnerName">친구</span> <b id="coopPartnerScore">0</b></span>
       <span class="coop-chip total">합 <b id="coopTotalScore">0</b></span>
     </div>
 
@@ -1972,7 +1972,7 @@
             <div class="coop-result hidden" id="coopResult">
               <div class="coop-result-row">
                 <div class="coop-result-cell">
-                  <span>🤝 친구 점수</span>
+                  <span>친구 점수</span>
                   <b id="coopResPartnerScore">0</b>
                   <small id="coopResPartnerNick"></small>
                 </div>
@@ -1995,7 +1995,7 @@
             <div class="overlay-btn-row">
               <button class="overlay-btn" id="retryBtn" type="button">다시 도전</button>
               <button class="overlay-btn rank" id="overRankBtn" type="button">🏆 랭킹 보기</button>
-              <button class="overlay-btn coop" id="overCoopBtn" type="button">🤝 같이 하기</button>
+              <button class="overlay-btn coop" id="overCoopBtn" type="button">같이 하기</button>
               <button class="overlay-btn hidden" id="overSoloBtn" type="button">혼자 하기</button>
               <button class="overlay-btn home" id="overHomeBtn" type="button">🏠 홈으로</button>
             </div>
@@ -2045,7 +2045,7 @@
 <div class="modal-backdrop hidden" id="coopModal" role="dialog" aria-modal="true" aria-labelledby="coopTitle">
   <div class="modal-card">
     <button class="modal-close" id="coopClose" type="button" aria-label="닫기">✕</button>
-    <div class="modal-title" id="coopTitle">🤝 같이 하기</div>
+    <div class="modal-title" id="coopTitle">같이 하기</div>
     <div class="modal-sub">친구와 같은 보드에서 함께 터뜨려요.<br>점수와 콤보는 각자 따로 쌓이고, 각자 랭킹에 올라가요!</div>
 
     <div class="coop-nick-block hidden" id="coopNickBlock">
@@ -3717,7 +3717,7 @@
       sendCoop('lobby_cfg', { pid: sessionPid, durationSec: coopDurationSec });
     }
     if (running && !gameOver && mode === 'coop') {
-      showToast(`🤝 ${partner.nick} 님이 들어왔어요!`);
+      showToast(`${partner.nick} 님이 들어왔어요!`);
       if (coop.isHost) {
         sendCoop('hello_ack', { pid: sessionPid, nick: myNick(), host: true, started: true, running: true, durationSec: coopDurationSec });
         sendCoop('state_sync', buildCoopSnapshot());
@@ -4187,7 +4187,7 @@
     renderSelection();
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(tick);
-    showToast(durSec > 0 ? `🤝 같이 하기 시작! ${coopDurationLabel(durSec)} 안에 최대한 많이 터뜨려요` : '🤝 같이 하기 시작! 같은 보드에서 각자 점수를 쌓아요');
+    showToast(durSec > 0 ? `같이 하기 시작! ${coopDurationLabel(durSec)} 안에 최대한 많이 터뜨려요` : '같이 하기 시작! 같은 보드에서 각자 점수를 쌓아요');
   }
 
   function coopHostGameOver(reason) {
@@ -4224,7 +4224,7 @@
     const total = totalCoopScore();
     const p = partnerInfo();
     const timeUp = !!(msg && msg.reason === 'time_up');
-    overTitle.textContent = timeUp ? '⏱ 시간 종료!' : '🤝 같이 하기 결과';
+    overTitle.textContent = timeUp ? '⏱ 시간 종료!' : '같이 하기 결과';
     overMyLabel.classList.remove('hidden');
     finalScore.textContent = score.toLocaleString();
     coopResult.classList.remove('hidden');
@@ -4235,7 +4235,7 @@
     if (p) {
       if (p.score > score) coopResMvp.textContent = `🏆 이번 판 MVP: ${p.nick}`;
       else if (score > p.score) coopResMvp.textContent = `🏆 이번 판 MVP: ${myNick()}`;
-      else coopResMvp.textContent = '🤝 동점! 함께 멋졌어요';
+      else coopResMvp.textContent = '동점! 함께 멋졌어요';
       overSub.textContent = timeUp
         ? `제한 시간이 끝났어요! 함께 합계 ${total.toLocaleString()}점 · 각자 기록은 각자 랭킹에 올라가요`
         : `함께 합계 ${total.toLocaleString()}점! 각자 기록은 각자 랭킹에 올라가요`;
@@ -4418,6 +4418,8 @@
       leaveCoopRoom(true).then(() => {
         if (!running) document.body.classList.add('menu-open');
       });
+    } else if (!coop.active && !running) {
+      document.body.classList.add('menu-open');
     }
   }
 
