@@ -74,6 +74,14 @@
       14px
       calc(env(safe-area-inset-bottom, 0px) + 12px);
     gap: 8px;
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+  }
+  /* 전용 메인 메뉴가 떠 있는 동안에는 게임 화면을 숨겨요 */
+  body.menu-open .app {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: scale(1.012);
   }
 
   .shell {
@@ -151,6 +159,11 @@
     padding: 0;
   }
   .icon-btn:active { transform: scale(0.92); background: #fbf8f3; }
+  .icon-btn.home {
+    background: linear-gradient(180deg, #fffdf9, #f5efe4);
+    border-color: #e0d8ca;
+    font-size: 15px;
+  }
 
   .nick-btn {
     height: 36px;
@@ -690,6 +703,12 @@
     box-shadow: 0 4px 0 #8aa4d4;
   }
   .overlay-btn.rank:active { box-shadow: 0 2px 0 #8aa4d4; }
+  .overlay-btn.home {
+    background: linear-gradient(180deg, #f8f1e7, #efe4d3);
+    color: #5b4a33;
+    box-shadow: 0 4px 0 #cdbfa8;
+  }
+  .overlay-btn.home:active { box-shadow: 0 2px 0 #cdbfa8; }
 
   /* Game-over inline nickname capture */
   .over-nick {
@@ -1564,6 +1583,246 @@
     .intro-eq.three-term .intro-op { font-size: 15px; }
   }
 
+  /* ============================================================
+     Main menu (dedicated full-screen home after the intro)
+     ============================================================ */
+  .main-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding:
+      calc(env(safe-area-inset-top, 0px) + 24px)
+      22px
+      calc(env(safe-area-inset-bottom, 0px) + 24px);
+    background: linear-gradient(180deg, #f6f2eb 0%, #eef2f5 100%);
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: scale(0.985);
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+  }
+  body.menu-open .main-menu {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+  }
+  .menu-sparkles {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .menu-sparkle {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--c, #ffb3c1);
+    opacity: 0;
+    animation: menuTwinkle 6.5s ease-in-out var(--sd, 0s) infinite alternate;
+  }
+  .menu-sparkle.star {
+    background: none;
+    border-radius: 0;
+    font-family: var(--font-display);
+    font-size: var(--sz, 13px);
+    line-height: 1;
+    color: var(--c, #ffd08a);
+  }
+  .menu-sparkle.soft-tile {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 15px;
+    background: var(--bg);
+    color: var(--fg);
+    box-shadow: 0 2.5px 0 var(--sh), inset 0 1.5px 0 rgba(255, 255, 255, 0.65);
+    animation: menuTileFloat 7.5s ease-in-out var(--sd, 0s) infinite alternate;
+  }
+  @keyframes menuTwinkle {
+    0% { opacity: 0.12; transform: translateY(4px) scale(0.9); }
+    45% { opacity: 0.62; }
+    100% { opacity: 0.34; transform: translateY(-7px) scale(1.06); }
+  }
+  @keyframes menuTileFloat {
+    0% { opacity: 0.42; transform: translateY(0) rotate(var(--rot, -6deg)); }
+    100% { opacity: 0.62; transform: translateY(-9px) rotate(calc(var(--rot, -6deg) + 5deg)); }
+  }
+  .menu-inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 336px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+  }
+  .menu-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .menu-title {
+    font-family: var(--font-display);
+    font-size: 64px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: #3a4450;
+    text-shadow: 0 2px 0 rgba(255, 255, 255, 0.65);
+  }
+  .menu-sub {
+    font-family: var(--font-display);
+    font-size: 16px;
+    line-height: 1.35;
+    color: #5f6b78;
+    word-break: keep-all;
+  }
+  .menu-pills {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .menu-pill {
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid #e3ddd3;
+    background: rgba(255, 255, 255, 0.82);
+    color: #4b5563;
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    font-weight: 400;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 2px 6px rgba(90, 80, 65, 0.06);
+  }
+  .menu-pill b {
+    font-family: var(--font-display);
+    font-size: 15px;
+    color: #4a63ad;
+    font-variant-numeric: tabular-nums;
+  }
+  button.menu-pill { cursor: pointer; transition: transform 0.1s ease; }
+  button.menu-pill:active { transform: scale(0.95); }
+  button.menu-pill.on {
+    background: linear-gradient(180deg, #e9f6ee, #d6efdf);
+    border-color: #9ccfb2;
+    color: #2e6e4a;
+  }
+  .menu-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+  .menu-btn {
+    width: 100%;
+    min-height: 58px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 20px;
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 0.09s ease, box-shadow 0.09s ease, filter 0.15s ease;
+  }
+  .menu-btn.solo {
+    background: linear-gradient(180deg, #cfe9e1 0%, #aed8cb 100%);
+    color: #234a42;
+    box-shadow: 0 5px 0 #7fb3a4;
+  }
+  .menu-btn.solo:active { transform: translateY(3px); box-shadow: 0 2px 0 #7fb3a4; }
+  .menu-btn.coop {
+    background: linear-gradient(180deg, #e0d7f7 0%, #c5b5ea 100%);
+    color: #3a2a66;
+    box-shadow: 0 5px 0 #9a86cc;
+  }
+  .menu-btn.coop:active { transform: translateY(3px); box-shadow: 0 2px 0 #9a86cc; }
+  .menu-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 2px;
+  }
+  .menu-mini {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 44px;
+    border-radius: 14px;
+    border: 1px solid #e3ddd3;
+    background: rgba(255, 255, 255, 0.78);
+    color: #4b5563;
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(90, 80, 65, 0.06);
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .menu-mini:active { transform: scale(0.97); background: #fff; }
+  .menu-mini.off { color: #9aa2ad; }
+
+  /* Rules + home confirm (tiny modals) */
+  .how-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 4px 0;
+  }
+  .how-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 12px;
+    border-radius: 14px;
+    background: #f8f5f0;
+    font-family: var(--font-display);
+    font-size: 16px;
+    color: #374151;
+    text-align: left;
+  }
+  .how-num {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    background: var(--hb, #e2f5fb);
+    color: var(--hf, #25607a);
+  }
+  .home-confirm-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .home-confirm-actions .modal-btn { height: 46px; }
+
   /* Responsive polish on wide screens */
   @media (min-width: 700px) {
     .app { padding: 18px 24px; }
@@ -1572,7 +1831,7 @@
   }
 </style>
 </head>
-<body>
+<body class="menu-open">
 <!-- 인트로 스플래시: 매번 다른 10/20 수식 4~5개가 로고 둘레에 흩어져 약 3.2초 보이고, 탭하면 즉시 사라져요 -->
 <div class="intro" id="introScreen" role="presentation" aria-hidden="true">
   <div class="intro-sparkles" id="introSparkles" aria-hidden="true"></div>
@@ -1609,6 +1868,31 @@
   <div class="intro-title">텐 팝</div>
   <div class="intro-sub" id="introSub">손가락으로 이어서 10을 만들자!</div>
 </div>
+
+<!-- 메인 메뉴: 인트로가 사라진 뒤 보이는 전용 홈 화면 -->
+<div class="main-menu" id="mainMenu" aria-label="메인 메뉴">
+  <div class="menu-sparkles" id="menuSparkles" aria-hidden="true"></div>
+  <div class="menu-inner">
+    <div class="menu-hero">
+      <div class="menu-title">텐 팝</div>
+      <div class="menu-sub">드래그해서 10의 배수를 터뜨리자!</div>
+    </div>
+    <div class="menu-pills">
+      <span class="menu-pill best" id="menuBestPill">최고 <b id="menuBestVal">0</b>점</span>
+      <button class="menu-pill nick" id="nickBtn" type="button" aria-label="닉네임 설정">닉네임 설정</button>
+    </div>
+    <div class="menu-btns">
+      <button class="menu-btn solo" id="startBtn" type="button">혼자 하기</button>
+      <button class="menu-btn coop" id="coopBtn" type="button">🤝 같이 하기</button>
+    </div>
+    <div class="menu-secondary">
+      <button class="menu-mini" id="rankBtn" type="button">🏆 랭킹</button>
+      <button class="menu-mini" id="menuHowBtn" type="button">📖 방법</button>
+      <button class="menu-mini" id="menuSoundBtn" type="button">🔊 소리</button>
+    </div>
+  </div>
+</div>
+
 <div class="app">
   <div class="shell">
     <div class="topbar">
@@ -1617,8 +1901,9 @@
         <span class="level-pill" id="levelPill">LV 1</span>
       </div>
       <div class="icon-btns">
-        <button class="nick-btn" id="nickBtn" type="button" aria-label="닉네임 설정">닉네임 설정</button>
-        <button class="icon-btn" id="rankBtn" type="button" aria-label="랭킹">🏆</button>
+        <button class="icon-btn home" id="homeBtn" type="button" aria-label="홈으로">🏠</button>
+        <button class="nick-btn" id="gameNickBtn" type="button" aria-label="닉네임 설정">닉네임 설정</button>
+        <button class="icon-btn" id="gameRankBtn" type="button" aria-label="랭킹">🏆</button>
         <button class="icon-btn" id="soundBtn" type="button" aria-label="효과음 켜기/끄기">🔊</button>
         <button class="icon-btn" id="pauseBtn" type="button" aria-label="일시정지">⏸</button>
       </div>
@@ -1668,20 +1953,15 @@
           <div class="tiles-layer" id="tilesLayer"></div>
           <div class="fx-layer" id="fxLayer"></div>
 
-          <div class="overlay" id="startOverlay">
-            <div class="overlay-title">텐 팝</div>
-            <div class="overlay-sub">위에서 내려오는 숫자 블럭을<br>손가락으로 이어서 합을 <b>10의 배수</b>로 만들면 터져요!<br>10 · 20 · 30… 클수록 점수도 쑥쑥!</div>
-            <div class="start-btn-col">
-              <button class="overlay-btn" id="startBtn" type="button">혼자 하기</button>
-              <button class="overlay-btn coop" id="coopBtn" type="button">🤝 같이 하기</button>
-            </div>
-            <div class="start-coop-note">친구와 같은 보드로 함께! 점수는 각자 쌓여요</div>
-          </div>
+          <div class="overlay hidden" id="startOverlay"></div>
 
           <div class="overlay hidden" id="pauseOverlay">
             <div class="overlay-title">일시정지</div>
             <div class="overlay-sub">잠시 숨 고르는 중이에요.</div>
-            <button class="overlay-btn" id="resumeBtn" type="button">계속하기</button>
+            <div class="start-btn-col">
+              <button class="overlay-btn" id="resumeBtn" type="button">계속하기</button>
+              <button class="overlay-btn home" id="pauseHomeBtn" type="button">🏠 홈으로</button>
+            </div>
           </div>
 
           <div class="overlay hidden" id="overOverlay">
@@ -1717,6 +1997,7 @@
               <button class="overlay-btn rank" id="overRankBtn" type="button">🏆 랭킹 보기</button>
               <button class="overlay-btn coop" id="overCoopBtn" type="button">🤝 같이 하기</button>
               <button class="overlay-btn hidden" id="overSoloBtn" type="button">혼자 하기</button>
+              <button class="overlay-btn home" id="overHomeBtn" type="button">🏠 홈으로</button>
             </div>
           </div>
         </div>
@@ -1824,6 +2105,32 @@
         <div class="modal-sub">방장이 시작 버튼을 누르면 바로 시작돼요!</div>
       </div>
       <button class="modal-btn ghost" id="coopLeaveBtn" type="button">나가기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 방법 모달 -->
+<div class="modal-backdrop hidden" id="howModal" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+  <div class="modal-card">
+    <button class="modal-close" id="howClose" type="button" aria-label="닫기">✕</button>
+    <div class="modal-title" id="howTitle">📖 방법</div>
+    <div class="how-list">
+      <div class="how-item"><span class="how-num" style="--hb:#e2f5fb;--hf:#25607a">1</span><span>10의 배수 터뜨리기</span></div>
+      <div class="how-item"><span class="how-num" style="--hb:#fce6f2;--hf:#8c3c6b">2</span><span>3칸 이상 연속 오선택 배수 감점</span></div>
+      <div class="how-item"><span class="how-num" style="--hb:#e6f7e9;--hf:#2e6e44">3</span><span>같이 하기 각자 점수</span></div>
+    </div>
+    <button class="modal-btn ghost" id="howCloseBtn" type="button">닫기</button>
+  </div>
+</div>
+
+<!-- 홈으로 나가기 확인 모달 -->
+<div class="modal-backdrop hidden" id="homeConfirmModal" role="dialog" aria-modal="true" aria-labelledby="homeConfirmTitle">
+  <div class="modal-card">
+    <div class="modal-title" id="homeConfirmTitle">홈으로 갈까요?</div>
+    <div class="modal-sub" id="homeConfirmSub">지금 판을 끝내고 메인 메뉴로 돌아가요.</div>
+    <div class="home-confirm-actions">
+      <button class="modal-btn ghost" id="homeConfirmCancel" type="button">계속하기</button>
+      <button class="modal-btn primary" id="homeConfirmOk" type="button">🏠 홈으로</button>
     </div>
   </div>
 </div>
@@ -1988,6 +2295,24 @@
   const rankNote = document.getElementById('rankNote');
   const rankList = document.getElementById('rankList');
   const rankMe = document.getElementById('rankMe');
+
+  // Main menu / home
+  const gameNickBtn = document.getElementById('gameNickBtn');
+  const gameRankBtn = document.getElementById('gameRankBtn');
+  const menuBestVal = document.getElementById('menuBestVal');
+  const menuHowBtn = document.getElementById('menuHowBtn');
+  const menuSoundBtn = document.getElementById('menuSoundBtn');
+  const menuSparklesEl = document.getElementById('menuSparkles');
+  const howModal = document.getElementById('howModal');
+  const howClose = document.getElementById('howClose');
+  const howCloseBtn = document.getElementById('howCloseBtn');
+  const homeBtn = document.getElementById('homeBtn');
+  const pauseHomeBtn = document.getElementById('pauseHomeBtn');
+  const overHomeBtn = document.getElementById('overHomeBtn');
+  const homeConfirmModal = document.getElementById('homeConfirmModal');
+  const homeConfirmSub = document.getElementById('homeConfirmSub');
+  const homeConfirmCancel = document.getElementById('homeConfirmCancel');
+  const homeConfirmOk = document.getElementById('homeConfirmOk');
 
   // Co-op DOM
   const coopBar = document.getElementById('coopBar');
@@ -2248,6 +2573,14 @@
 
   function updateSoundBtn() {
     soundBtn.textContent = soundOn ? '🔊' : '🔇';
+    if (menuSoundBtn) {
+      menuSoundBtn.textContent = soundOn ? '🔊 소리' : '🔇 소리';
+      menuSoundBtn.classList.toggle('off', !soundOn);
+    }
+  }
+
+  function updateMenuUI() {
+    if (menuBestVal) menuBestVal.textContent = best.toLocaleString();
   }
 
   // First gesture anywhere unlocks AudioContext (iOS Safari)
@@ -2456,6 +2789,7 @@
       }
     }
     updateCoopHud();
+    updateMenuUI();
   }
 
   function spawnFxAtTile(tile, color, mult) {
@@ -3838,6 +4172,7 @@
     paused = false;
     running = true;
     bestAtStart = best;
+    enterGameView();
     startOverlay.classList.add('hidden');
     pauseOverlay.classList.add('hidden');
     overOverlay.classList.add('hidden');
@@ -4079,7 +4414,11 @@
   function closeCoopModal() {
     coopModal.classList.add('hidden');
     coopError.textContent = '';
-    if (coop.active && !coop.started) leaveCoopRoom(true);
+    if (coop.active && !coop.started) {
+      leaveCoopRoom(true).then(() => {
+        if (!running) document.body.classList.add('menu-open');
+      });
+    }
   }
 
   async function onCoopCreateClick() {
@@ -4543,18 +4882,124 @@
   }
 
   function updateNickUI() {
+    const label = savedNickname ? truncateText(savedNickname, 7) : '닉네임 설정';
     if (savedNickname) {
-      nickBtn.textContent = truncateText(savedNickname, 7);
+      nickBtn.textContent = `👤 ${label}`;
       nickBtn.classList.add('on');
       nickBtn.title = '닉네임 변경';
       nickBtn.setAttribute('aria-label', '닉네임 ' + savedNickname + ' · 변경');
     } else {
-      nickBtn.textContent = '닉네임 설정';
+      nickBtn.textContent = label;
       nickBtn.classList.remove('on');
       nickBtn.title = '닉네임 설정';
       nickBtn.setAttribute('aria-label', '닉네임 설정');
     }
+    if (gameNickBtn) {
+      gameNickBtn.textContent = label;
+      gameNickBtn.classList.toggle('on', !!savedNickname);
+      gameNickBtn.title = savedNickname ? '닉네임 변경' : '닉네임 설정';
+      gameNickBtn.setAttribute('aria-label', savedNickname ? ('닉네임 ' + savedNickname + ' · 변경') : '닉네임 설정');
+    }
     if (!nickModal.classList.contains('hidden')) syncNickSub();
+  }
+
+  /* ---------- 메인 메뉴 · 홈 이동 · 방법 ---------- */
+  function enterGameView() {
+    document.body.classList.remove('menu-open');
+  }
+
+  function requestGoHome() {
+    if (running && !gameOver) {
+      homeConfirmSub.textContent = (mode === 'coop' && coop.active)
+        ? '지금 나가면 같이 하던 친구는 혼자 이어서 해요. 메인 메뉴로 돌아갈까요?'
+        : '지금 판을 끝내고 메인 메뉴로 돌아갈까요?';
+      homeConfirmModal.classList.remove('hidden');
+      return;
+    }
+    goHome();
+  }
+
+  async function goHome() {
+    // 같이 하기 중이면 상대방에게 나감을 알리고 방 채널을 정리해요.
+    if (mode === 'coop' && coop.active) {
+      try { await leaveCoopRoom(true); } catch (e) {}
+    }
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    running = false;
+    paused = false;
+    gameOver = false;
+    dragging = false;
+    activePointerId = null;
+    selected = [];
+    clearHint();
+    score = 0;
+    clearedCount = 0;
+    combo = 0;
+    maxCombo = 0;
+    missStreak = 0;
+    grid = emptyGrid();
+    tilesLayer.innerHTML = '';
+    fxLayer.innerHTML = '';
+    pathSvg.innerHTML = '';
+    mode = 'solo';
+    startOverlay.classList.add('hidden');
+    pauseOverlay.classList.add('hidden');
+    overOverlay.classList.add('hidden');
+    homeConfirmModal.classList.add('hidden');
+    pauseBtn.textContent = '⏸';
+    document.body.classList.add('menu-open');
+    updateMenuUI();
+    updateNickUI();
+    updateSoundBtn();
+    updateStats();
+  }
+
+  function openHowModal() {
+    howModal.classList.remove('hidden');
+  }
+
+  function closeHowModal() {
+    howModal.classList.add('hidden');
+  }
+
+  function initMenuSparkles() {
+    if (!menuSparklesEl) return;
+    const colors = ['#ffb3c1', '#ffd08a', '#ffe58a', '#a8e0b5', '#9ed8ea', '#aebdf0', '#c9b3ee', '#f0a8cf', '#9fd8d0'];
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    menuSparklesEl.innerHTML = '';
+    const softTiles = [
+      { v: '10', left: '7%', top: '14%', rot: -9, bg: 'linear-gradient(180deg,#e2f5fb,#d2eef7)', fg: '#25607a', sh: '#9fcfdd' },
+      { v: '7', left: '83%', top: '19%', rot: 8, bg: 'linear-gradient(180deg,#f0e9fb,#e8ddf8)', fg: '#5d3e8c', sh: '#bca7e0' },
+      { v: '3', left: '81%', top: '78%', rot: -7, bg: 'linear-gradient(180deg,#fff6d8,#fff0c2)', fg: '#8a6516', sh: '#e3cd86' },
+      { v: '5', left: '9%', top: '81%', rot: 9, bg: 'linear-gradient(180deg,#e6f7e9,#d8f1dc)', fg: '#2e6e44', sh: '#a8d4b3' }
+    ];
+    softTiles.forEach(t => {
+      const el = document.createElement('span');
+      el.className = 'menu-sparkle soft-tile';
+      el.textContent = t.v;
+      el.style.left = t.left;
+      el.style.top = t.top;
+      el.style.setProperty('--rot', t.rot + 'deg');
+      el.style.setProperty('--bg', t.bg);
+      el.style.setProperty('--fg', t.fg);
+      el.style.setProperty('--sh', t.sh);
+      el.style.setProperty('--sd', (Math.random() * 2).toFixed(2) + 's');
+      menuSparklesEl.appendChild(el);
+    });
+    for (let i = 0; i < 10; i++) {
+      const s = document.createElement('span');
+      const star = i % 3 === 0;
+      s.className = 'menu-sparkle' + (star ? ' star' : '');
+      const size = star ? 12 + Math.random() * 7 : 4 + Math.random() * 4;
+      s.style.left = (8 + Math.random() * 84).toFixed(1) + '%';
+      s.style.top = (16 + Math.random() * 68).toFixed(1) + '%';
+      s.style.setProperty('--c', pick(colors));
+      s.style.setProperty('--sz', size.toFixed(1) + 'px');
+      if (!star) { s.style.width = size.toFixed(1) + 'px'; s.style.height = size.toFixed(1) + 'px'; }
+      s.style.setProperty('--sd', (Math.random() * 3).toFixed(2) + 's');
+      if (star) s.textContent = '✦';
+      menuSparklesEl.appendChild(s);
+    }
   }
 
   function syncNickSub() {
@@ -4785,6 +5230,7 @@
      ============================================================ */
   document.getElementById('startBtn').addEventListener('click', () => {
     unlockAudio();
+    enterGameView();
     if (coop.active) leaveCoopRoom(true);
     startNewGame();
   });
@@ -4843,15 +5289,33 @@
   coopStartBtn.addEventListener('click', () => { unlockAudio(); hostStartCoop(); });
   coopLeaveBtn.addEventListener('click', () => {
     coopModal.classList.add('hidden');
-    leaveCoopRoom(true);
+    leaveCoopRoom(true).then(() => {
+      if (!running) document.body.classList.add('menu-open');
+    });
   });
   pauseBtn.addEventListener('click', togglePause);
-  soundBtn.addEventListener('click', () => {
+  function toggleSound() {
     soundOn = !soundOn;
-    localStorage.setItem(SOUND_KEY, soundOn ? '1' : '0');
+    try { localStorage.setItem(SOUND_KEY, soundOn ? '1' : '0'); } catch (e) {}
     updateSoundBtn();
     if (soundOn) { unlockAudio(); playSelectSound(3); }
-  });
+  }
+  soundBtn.addEventListener('click', toggleSound);
+  menuSoundBtn.addEventListener('click', toggleSound);
+
+  // 홈(메인 메뉴) 이동 · 방법 모달
+  homeBtn.addEventListener('click', () => { unlockAudio(); requestGoHome(); });
+  pauseHomeBtn.addEventListener('click', () => { unlockAudio(); goHome(); });
+  overHomeBtn.addEventListener('click', () => { unlockAudio(); goHome(); });
+  homeConfirmCancel.addEventListener('click', () => homeConfirmModal.classList.add('hidden'));
+  homeConfirmOk.addEventListener('click', () => { unlockAudio(); goHome(); });
+  homeConfirmModal.addEventListener('click', e => { if (e.target === homeConfirmModal) homeConfirmModal.classList.add('hidden'); });
+  menuHowBtn.addEventListener('click', openHowModal);
+  howClose.addEventListener('click', closeHowModal);
+  howCloseBtn.addEventListener('click', closeHowModal);
+  howModal.addEventListener('click', e => { if (e.target === howModal) closeHowModal(); });
+  gameNickBtn.addEventListener('click', openNickModal);
+  gameRankBtn.addEventListener('click', openRankModal);
 
   nickBtn.addEventListener('click', openNickModal);
   nickClose.addEventListener('click', closeNickModal);
@@ -5041,11 +5505,16 @@
   updateCoopDurationUI();
   renderSelection();
   updateNickUI();
+  updateMenuUI();
+  initMenuSparkles();
   initBackend();
-  // Auto-open the co-op room modal when opened via ?room=XXXX link
+  // Auto-open the co-op room modal when opened via ?room=XXXX link (skips both intro and main menu)
   try {
     const roomParam = String(new URLSearchParams(location.search).get('room') || '').replace(/\D/g, '').slice(0, 4);
-    if (/^\d{4}$/.test(roomParam)) setTimeout(() => openCoopModal(roomParam), 80);
+    if (/^\d{4}$/.test(roomParam)) {
+      enterGameView();
+      setTimeout(() => openCoopModal(roomParam), 80);
+    }
   } catch (e) {}
   window.addEventListener('pagehide', () => {
     try { if (coop.active && coop.channel) sendCoop('leave', { pid: sessionPid, nick: myNick() }); } catch (e) {}
