@@ -1387,6 +1387,7 @@
 
   /* ============================================================
      Intro splash (first load only · tap to skip · auto fade ~3.2s)
+     Random 10/20 equation · pastel macaron tiles · gentle diagonal
      ============================================================ */
   .intro {
     position: fixed;
@@ -1397,6 +1398,9 @@
     align-items: center;
     justify-content: center;
     gap: 16px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    overflow: hidden;
     background: linear-gradient(180deg, #f6f2eb 0%, #eef2f5 100%);
     transition: opacity 0.35s ease, visibility 0.35s ease;
     cursor: pointer;
@@ -1404,12 +1408,52 @@
   }
   .intro.hidden { opacity: 0; visibility: hidden; }
   .intro.instant { transition: none; }
-  .intro-tiles {
+  .intro-sparkles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .intro-sparkle {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--sz, 6px);
+    height: var(--sz, 6px);
+    border-radius: 50%;
+    background: var(--c, #ffb3c1);
+    box-shadow: 0 0 6px var(--c, #ffb3c1);
+    opacity: 0;
+    animation: introTwinkle 2.6s ease-in-out var(--sd, 0s) infinite;
+  }
+  .intro-sparkle.star {
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    font-family: var(--font-display);
+    font-size: var(--sz, 12px);
+    line-height: 1;
+    color: var(--c, #ffd08a);
+  }
+  .intro-equation {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
-    gap: 9px;
+    justify-content: center;
+    gap: 5px;
+    max-width: 100%;
+    padding: 10px 4px 12px;
+    flex-wrap: nowrap;
   }
+  .intro-equation.three-term { gap: 4px; padding: 8px 4px 10px; }
   .intro-tile {
+    --dy: 0px;
+    --tilt: 0deg;
+    flex: none;
     width: 64px;
     height: 64px;
     border-radius: 18px;
@@ -1419,62 +1463,87 @@
     font-family: var(--font-display);
     font-size: 32px;
     line-height: 1;
-    box-shadow: 0 4px 0 rgba(120, 100, 75, 0.18), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+    background: var(--bg);
+    color: var(--fg);
+    box-shadow: 0 4px 0 var(--sh), inset 0 2px 0 rgba(255, 255, 255, 0.7);
     opacity: 0;
-    transform: scale(0.4) translateY(12px);
-    animation: introPop 0.42s cubic-bezier(0.2, 1.3, 0.4, 1) forwards;
+    transform: translateY(var(--dy)) rotate(var(--tilt));
+    animation: introTilePop 3.4s ease-in-out var(--d, 0s) both;
   }
-  .intro-tile.t3 {
-    background: linear-gradient(180deg, #ffe8ec 0%, #ffd6dc 100%);
-    color: #9f3548;
-    box-shadow: 0 4px 0 #e8a9b6, inset 0 2px 0 rgba(255, 255, 255, 0.7);
-    animation-delay: 0.1s;
+  .intro-tile.intro-res {
+    width: 74px;
+    font-size: 34px;
   }
-  .intro-tile.t7 {
-    background: linear-gradient(180deg, #e6f7e9 0%, #d8f1dc 100%);
-    color: #2e6e44;
-    box-shadow: 0 4px 0 #a8d4b3, inset 0 2px 0 rgba(255, 255, 255, 0.7);
-    animation-delay: 0.24s;
+  .intro-equation.three-term .intro-tile {
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+    font-size: 26px;
   }
-  .intro-tile.t10 {
-    width: 72px;
-    background: linear-gradient(180deg, #e2f5fb 0%, #d2eef7 100%);
-    color: #25607a;
-    box-shadow: 0 4px 0 #9fcfdd, inset 0 2px 0 rgba(255, 255, 255, 0.7);
-    animation-delay: 0.46s;
+  .intro-equation.three-term .intro-tile.intro-res {
+    width: 62px;
+    font-size: 28px;
   }
   .intro-op {
+    --dy: 0px;
+    --tilt: 0deg;
+    flex: none;
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: 24px;
+    line-height: 1;
     color: #8a93a0;
     opacity: 0;
-    animation: introFade 0.3s ease forwards;
+    transform: translateY(var(--dy)) rotate(var(--tilt));
+    animation: introOpPop 0.4s ease var(--d, 0s) both;
   }
-  .op-plus { animation-delay: 0.18s; }
-  .op-arrow { animation-delay: 0.38s; }
+  .intro-equation.three-term .intro-op { font-size: 19px; }
   .intro-title {
+    position: relative;
+    z-index: 1;
     font-family: var(--font-display);
     font-size: 46px;
     letter-spacing: -0.02em;
     line-height: 1;
     color: #3a4450;
     opacity: 0;
-    animation: introRise 0.4s ease 0.5s forwards;
+    animation: introRise 0.4s ease 0.62s forwards;
   }
   .intro-sub {
+    position: relative;
+    z-index: 1;
     font-family: var(--font-display);
     font-size: 16px;
     color: #5f6b78;
+    text-align: center;
     opacity: 0;
-    animation: introRise 0.4s ease 0.66s forwards;
+    animation: introRise 0.4s ease 0.82s forwards;
   }
-  @keyframes introPop {
-    to { opacity: 1; transform: scale(1) translateY(0); }
+  @keyframes introTilePop {
+    0% { opacity: 0; transform: translateY(calc(var(--dy) + 14px)) rotate(var(--tilt)) scale(0.3); }
+    18% { opacity: 1; transform: translateY(calc(var(--dy) - 6px)) rotate(calc(var(--tilt) + 2deg)) scale(1.12); }
+    27% { transform: translateY(calc(var(--dy) + 2px)) rotate(var(--tilt)) scale(0.96); }
+    35% { transform: translateY(var(--dy)) rotate(var(--tilt)) scale(1); }
+    56% { transform: translateY(calc(var(--dy) - 3px)) rotate(calc(var(--tilt) + 1.5deg)) scale(1.02); }
+    76% { transform: translateY(calc(var(--dy) + 1px)) rotate(var(--tilt)) scale(0.99); }
+    100% { opacity: 1; transform: translateY(var(--dy)) rotate(var(--tilt)) scale(1); }
   }
-  @keyframes introFade { to { opacity: 1; } }
+  @keyframes introOpPop {
+    from { opacity: 0; transform: translateY(calc(var(--dy) + 10px)) rotate(var(--tilt)) scale(0.7); }
+    to { opacity: 1; transform: translateY(var(--dy)) rotate(var(--tilt)) scale(1); }
+  }
+  @keyframes introTwinkle {
+    0% { opacity: 0; transform: translate(0, 10px) scale(0.5) rotate(0deg); }
+    28% { opacity: 0.95; }
+    62% { opacity: 0.8; transform: translate(var(--drift, 0px), -6px) scale(1.08) rotate(18deg); }
+    100% { opacity: 0; transform: translate(calc(var(--drift, 0px) * 1.4), -18px) scale(0.65) rotate(38deg); }
+  }
   @keyframes introRise {
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: none; }
+  }
+  @media (max-width: 359px) {
+    .intro-equation.three-term .intro-tile { width: 44px; height: 44px; font-size: 23px; }
+    .intro-equation.three-term .intro-tile.intro-res { width: 54px; font-size: 24px; }
   }
 
   /* Responsive polish on wide screens */
@@ -1486,17 +1555,18 @@
 </style>
 </head>
 <body>
-<!-- 인트로 스플래시: 첫 화면에만 잠깐 보이고, 탭하면 즉시 사라져요 -->
+<!-- 인트로 스플래시: 매번 다른 10/20 수식이 약 3.2초 보이고, 탭하면 즉시 사라져요 -->
 <div class="intro" id="introScreen" role="presentation" aria-hidden="true">
-  <div class="intro-tiles">
-    <span class="intro-tile t3">3</span>
-    <span class="intro-op op-plus">+</span>
-    <span class="intro-tile t7">7</span>
-    <span class="intro-op op-arrow">→</span>
-    <span class="intro-tile t10">10</span>
+  <div class="intro-sparkles" id="introSparkles" aria-hidden="true"></div>
+  <div class="intro-equation" id="introEquation">
+    <span class="intro-tile" style="--bg:linear-gradient(180deg,#fff6d8 0%,#fff0c2 100%);--fg:#8a6516;--sh:#e3cd86;--tilt:-6deg">3</span>
+    <span class="intro-op" style="--tilt:2deg">+</span>
+    <span class="intro-tile" style="--bg:linear-gradient(180deg,#f0e9fb 0%,#e8ddf8 100%);--fg:#5d3e8c;--sh:#bca7e0;--tilt:4deg">7</span>
+    <span class="intro-op" style="--tilt:-3deg">→</span>
+    <span class="intro-tile intro-res" style="--bg:linear-gradient(180deg,#e2f5fb 0%,#d2eef7 100%);--fg:#25607a;--sh:#9fcfdd;--tilt:4deg">10</span>
   </div>
   <div class="intro-title">텐 팝</div>
-  <div class="intro-sub">손가락으로 이어서 10을 만들자!</div>
+  <div class="intro-sub" id="introSub">손가락으로 이어서 10을 만들자!</div>
 </div>
 <div class="app">
   <div class="shell">
@@ -4762,11 +4832,110 @@
   /* ============================================================
      Init
      ============================================================ */
-  // 인트로 스플래시: 첫 화면에만 잠깐(약 3.2초) 보이고, 아무 곳이나 탭하면 즉시 사라져요.
+  // 인트로 스플래시: 매번 다른 10/20 수식을 약 3.2초 보여 주고, 아무 곳이나 탭하면 즉시 사라져요.
   // ?room=XXXX 초대 링크로 들어오면 인트로를 건너뛰고 바로 방으로 들어갑니다.
   (function initIntro() {
     const el = document.getElementById('introScreen');
     if (!el) return;
+    // [피연산자들..., 결과] — 합이 10 또는 20이 되는 귀여운 수식들
+    const INTRO_EQUATIONS = [
+      [1, 9, 10], [2, 8, 10], [3, 7, 10], [4, 6, 10], [5, 5, 10],
+      [2, 3, 5, 10], [1, 4, 5, 10], [3, 3, 4, 10], [1, 2, 7, 10], [1, 3, 6, 10], [4, 2, 4, 10],
+      [8, 9, 3, 20], [6, 7, 7, 20], [5, 8, 7, 20], [6, 9, 5, 20], [9, 9, 2, 20], [8, 8, 4, 20]
+    ];
+    const INTRO_SUBS = [
+      '손가락으로 이어서 10을 만들자!',
+      '팡팡! 10의 배수면 다 터져요!',
+      '오늘은 최고 기록 깨는 날!',
+      '친구랑 같이 하면 두 배로 재밌어요!'
+    ];
+    // 게임 타일과 같은 마카롱 파스텔 팔레트 (1~9)
+    const INTRO_TILE_STYLES = {
+      1: ['linear-gradient(180deg, #ffe8ec 0%, #ffd6dc 100%)', '#9f3548', '#e8a9b6'],
+      2: ['linear-gradient(180deg, #ffeeda 0%, #ffe2c6 100%)', '#9a5223', '#eabf94'],
+      3: ['linear-gradient(180deg, #fff6d8 0%, #fff0c2 100%)', '#8a6516', '#e3cd86'],
+      4: ['linear-gradient(180deg, #e6f7e9 0%, #d8f1dc 100%)', '#2e6e44', '#a8d4b3'],
+      5: ['linear-gradient(180deg, #e2f5fb 0%, #d2eef7 100%)', '#25607a', '#9fcfdd'],
+      6: ['linear-gradient(180deg, #e8edfd 0%, #dbe3fc 100%)', '#394f94', '#a9b8e6'],
+      7: ['linear-gradient(180deg, #f0e9fb 0%, #e8ddf8 100%)', '#5d3e8c', '#bca7e0'],
+      8: ['linear-gradient(180deg, #fce6f2 0%, #f8d9eb 100%)', '#8c3c6b', '#dca8c8'],
+      9: ['linear-gradient(180deg, #e4f4f1 0%, #d7edea 100%)', '#2b635e', '#a1cdc7']
+    };
+    // 결과 타일(10 / 20): 부드러운 하늘·라벤더·민트
+    const INTRO_RESULT_STYLES = [
+      ['linear-gradient(180deg, #e2f5fb 0%, #d2eef7 100%)', '#25607a', '#9fcfdd'],
+      ['linear-gradient(180deg, #f0e9fb 0%, #e8ddf8 100%)', '#5d3e8c', '#bca7e0'],
+      ['linear-gradient(180deg, #e6f7e9 0%, #d8f1dc 100%)', '#2e6e44', '#a8d4b3']
+    ];
+    const INTRO_SPARK_COLORS = ['#ffb3c1', '#ffd08a', '#ffe58a', '#a8e0b5', '#9ed8ea', '#aebdf0', '#c9b3ee', '#f0a8cf', '#9fd8d0'];
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    const buildIntro = () => {
+      const eqEl = document.getElementById('introEquation');
+      const subEl = document.getElementById('introSub');
+      const sparkEl = document.getElementById('introSparkles');
+      if (subEl) subEl.textContent = pick(INTRO_SUBS);
+      if (eqEl) {
+        const eq = pick(INTRO_EQUATIONS);
+        const operands = eq.slice(0, -1);
+        const result = eq[eq.length - 1];
+        const threeTerm = operands.length > 2;
+        const tokens = [];
+        operands.forEach((v, i) => {
+          tokens.push({ kind: 'tile', v });
+          if (i < operands.length - 1) tokens.push({ kind: 'op', ch: '+' });
+        });
+        tokens.push({ kind: 'op', ch: '→' });
+        tokens.push({ kind: 'tile', v: result, res: true });
+        // 매번 위로 올라가는 대각선 아니면 아래로 내려가는 대각선
+        const up = Math.random() < 0.5;
+        const span = threeTerm ? 26 : 22;
+        const tilts = [-6, 4, -3];
+        const resStyle = pick(INTRO_RESULT_STYLES);
+        const slopeTilt = up ? -5 : 5;
+        eqEl.classList.toggle('three-term', threeTerm);
+        eqEl.textContent = '';
+        let tileNo = 0;
+        tokens.forEach((tk, i) => {
+          const t = tokens.length > 1 ? i / (tokens.length - 1) : 0.5;
+          const offset = (up ? (0.5 - t) : (t - 0.5)) * span;
+          const item = document.createElement('span');
+          item.style.setProperty('--dy', offset.toFixed(1) + 'px');
+          item.style.setProperty('--d', (0.06 + i * 0.085).toFixed(2) + 's');
+          if (tk.kind === 'tile') {
+            item.className = 'intro-tile' + (tk.res ? ' intro-res' : '');
+            const st = tk.res ? resStyle : (INTRO_TILE_STYLES[tk.v] || resStyle);
+            item.style.setProperty('--bg', st[0]);
+            item.style.setProperty('--fg', st[1]);
+            item.style.setProperty('--sh', st[2]);
+            item.style.setProperty('--tilt', (tk.res ? 4 : tilts[tileNo % tilts.length]) + 'deg');
+            tileNo++;
+            item.textContent = String(tk.v);
+          } else {
+            item.className = 'intro-op';
+            item.style.setProperty('--tilt', (tk.ch === '→' ? slopeTilt : slopeTilt * 0.5).toFixed(1) + 'deg');
+            item.textContent = tk.ch;
+          }
+          eqEl.appendChild(item);
+        });
+      }
+      if (sparkEl) {
+        sparkEl.textContent = '';
+        for (let i = 0; i < 12; i++) {
+          const s = document.createElement('span');
+          const star = i % 3 === 0;
+          s.className = 'intro-sparkle' + (star ? ' star' : '');
+          const size = star ? 11 + Math.random() * 8 : 4 + Math.random() * 5;
+          s.style.left = (7 + Math.random() * 86).toFixed(1) + '%';
+          s.style.top = (18 + Math.random() * 58).toFixed(1) + '%';
+          s.style.setProperty('--c', pick(INTRO_SPARK_COLORS));
+          s.style.setProperty('--sz', size.toFixed(1) + 'px');
+          s.style.setProperty('--sd', (Math.random() * 1.5).toFixed(2) + 's');
+          s.style.setProperty('--drift', (Math.random() * 16 - 8).toFixed(1) + 'px');
+          if (star) s.textContent = '✦';
+          sparkEl.appendChild(s);
+        }
+      }
+    };
     let done = false;
     const dismiss = () => {
       if (done) return;
@@ -4782,6 +4951,7 @@
       setTimeout(() => { try { el.remove(); } catch (e) {} }, 60);
       return;
     }
+    buildIntro();
     el.addEventListener('pointerdown', dismiss);
     el.addEventListener('click', dismiss);
     setTimeout(dismiss, 3200);
