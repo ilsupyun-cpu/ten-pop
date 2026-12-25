@@ -70,13 +70,14 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
   }
 
   .title-wrap {
     display: flex;
     align-items: baseline;
     gap: 7px;
+    flex-shrink: 0;
   }
 
   .title {
@@ -95,30 +96,67 @@
     padding: 3px 8px;
     border-radius: 999px;
     line-height: 1.2;
+    display: inline-block;
+  }
+  .level-pill.bump { animation: lvBump 0.55s ease; }
+  @keyframes lvBump {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.35); background: linear-gradient(180deg, #fbbf24, #f59e0b); }
+    100% { transform: scale(1); }
   }
 
   .icon-btns {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
+    min-width: 0;
   }
 
   .icon-btn {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
     border: 1px solid rgba(30, 36, 48, 0.1);
     border-radius: 12px;
     background: rgba(255, 255, 255, 0.9);
     color: var(--ink);
-    font-size: 17px;
+    font-size: 16px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     box-shadow: 0 2px 6px rgba(30, 36, 48, 0.06);
     transition: transform 0.1s ease, background 0.15s ease;
+    padding: 0;
   }
   .icon-btn:active { transform: scale(0.92); background: #fff; }
+
+  .btn-auth {
+    height: 36px;
+    padding: 0 10px;
+    max-width: 88px;
+    flex-shrink: 1;
+    min-width: 0;
+    border: 1px solid rgba(30, 36, 48, 0.1);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 12.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(30, 36, 48, 0.06);
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .btn-auth:active { transform: scale(0.94); }
+  .btn-auth.on {
+    background: linear-gradient(180deg, #ecfdf5, #d1fae5);
+    border-color: #10b981;
+    color: #047857;
+  }
 
   /* Score row */
   .stats-row {
@@ -179,6 +217,7 @@
 
   .sum-pill {
     flex: 1;
+    min-width: 0;
     height: 36px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.92);
@@ -190,27 +229,30 @@
     font-weight: 800;
     color: #4b5563;
     box-shadow: 0 2px 6px rgba(30, 36, 48, 0.05);
-    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.12s ease;
+    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     padding: 0 12px;
   }
   .sum-pill.under {
-    background: #eff6ff;
-    border-color: #3b82f6;
-    color: #1d4ed8;
+    background: #e0f2fe;
+    border-color: #38bdf8;
+    color: #075985;
   }
   .sum-pill.exact {
     background: #ecfdf5;
     border-color: #10b981;
     color: #047857;
     transform: scale(1.02);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
   }
-  .sum-pill.over {
-    background: #fef2f2;
-    border-color: #ef4444;
-    color: #b91c1c;
+  .sum-pill.super {
+    background: linear-gradient(90deg, #fef3c7, #fde68a);
+    border-color: #f59e0b;
+    color: #92400e;
+    transform: scale(1.03);
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.65);
   }
 
   .drop-meter {
@@ -350,7 +392,7 @@
     box-shadow:
       0 3px 0 rgba(0, 0, 0, 0.28),
       inset 0 2px 0 rgba(255, 255, 255, 0.45);
-    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease, outline-color 0.1s ease;
   }
 
   .tile-num {
@@ -382,9 +424,15 @@
     box-shadow: 0 0 0 2px #6ee7b7, 0 0 14px rgba(16, 185, 129, 0.75);
     filter: brightness(1.12);
   }
-  .tile.selected.sum-over .tile-face {
-    outline-color: #ef4444;
-    filter: brightness(0.96);
+  .tile.selected.sum-super .tile-face {
+    outline-color: #f59e0b;
+    box-shadow: 0 0 0 2px #fde68a, 0 0 20px rgba(245, 158, 11, 0.9);
+    filter: brightness(1.16);
+    animation: superPulse 0.5s ease-in-out infinite alternate;
+  }
+  @keyframes superPulse {
+    from { transform: scale(0.92); }
+    to { transform: scale(0.96); }
   }
 
   .tile.hint .tile-face {
@@ -416,12 +464,17 @@
     text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
     transform: translate(-50%, -50%);
     pointer-events: none;
-    animation: floatPop 0.75s ease-out forwards;
+    animation: floatPop 0.85s ease-out forwards;
     white-space: nowrap;
   }
   .pop-text.combo {
     color: #fde047;
-    font-size: 25px;
+    font-size: 24px;
+  }
+  .pop-text.super {
+    color: #fbbf24;
+    font-size: 26px;
+    text-shadow: 0 0 10px rgba(245, 158, 11, 0.9), 0 2px 6px rgba(0, 0, 0, 0.6);
   }
   @keyframes floatPop {
     0% { opacity: 1; transform: translate(-50%, -50%) scale(0.75); }
@@ -509,13 +562,19 @@
     font-size: 14px;
     line-height: 1.5;
     color: rgba(255, 255, 255, 0.88);
-    max-width: 240px;
+    max-width: 260px;
   }
   .overlay-score {
     font-family: var(--font-display);
     font-size: 40px;
     color: #fde047;
     line-height: 1;
+  }
+  .overlay-save {
+    font-size: 12px;
+    font-weight: 700;
+    color: #a7f3d0;
+    min-height: 16px;
   }
   .overlay-btn {
     margin-top: 6px;
@@ -535,6 +594,271 @@
     transform: translateY(2px);
     box-shadow: 0 2px 0 #b45309;
   }
+  .overlay-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .overlay-btn-row .overlay-btn {
+    margin-top: 0;
+    min-width: 132px;
+    height: 44px;
+    padding: 0 16px;
+    font-size: 17px;
+  }
+  .overlay-btn.rank {
+    background: linear-gradient(180deg, #93c5fd, #3b82f6);
+    color: #fff;
+    box-shadow: 0 4px 0 #1e40af;
+  }
+  .overlay-btn.rank:active { box-shadow: 0 2px 0 #1e40af; }
+
+  /* Modals (fixed over the whole app) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(17, 24, 39, 0.62);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding:
+      calc(env(safe-area-inset-top, 0px) + 14px)
+      14px
+      calc(env(safe-area-inset-bottom, 0px) + 14px);
+  }
+  .modal-backdrop.hidden { display: none; }
+
+  .modal-card {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    max-height: 100%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 22px;
+    padding: 22px 16px 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 24px;
+    line-height: 1.15;
+    text-align: center;
+    padding: 0 34px;
+  }
+  .modal-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-close:active { background: #e2e8f0; }
+
+  .modal-note {
+    font-size: 13px;
+    line-height: 1.55;
+    color: #64748b;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .modal-note.hidden { display: none; }
+
+  .modal-error {
+    min-height: 18px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #dc2626;
+    text-align: center;
+    line-height: 1.4;
+  }
+  .modal-error.ok { color: #047857; }
+
+  .auth-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .auth-wrap.hidden { display: none; }
+
+  .seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #f1f5f9;
+    border-radius: 12px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .seg-btn {
+    height: 38px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    font-family: var(--font-ui);
+    font-weight: 800;
+    font-size: 14px;
+    color: #64748b;
+    cursor: pointer;
+  }
+  .seg-btn.active {
+    background: #fff;
+    color: #111827;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+  }
+  .field.hidden { display: none; }
+  .field input {
+    height: 44px;
+    border-radius: 12px;
+    border: 1.5px solid #e2e8f0;
+    padding: 0 12px;
+    font-family: var(--font-ui);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+    background: #fff;
+    user-select: text;
+    -webkit-user-select: text;
+    outline: none;
+    width: 100%;
+  }
+  .field input:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  }
+
+  .modal-btn {
+    height: 48px;
+    border: none;
+    border-radius: 14px;
+    font-family: var(--font-ui);
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    background: #f1f5f9;
+    color: #1e293b;
+    padding: 0 12px;
+    width: 100%;
+  }
+  .modal-btn:active { transform: scale(0.98); }
+  .modal-btn.primary {
+    background: linear-gradient(180deg, #3b82f6, #2563eb);
+    color: #fff;
+    box-shadow: 0 3px 0 #1e40af;
+  }
+  .modal-btn.primary:disabled { opacity: 0.55; }
+  .modal-btn.ghost {
+    background: transparent;
+    color: #64748b;
+    border: 1.5px solid #e2e8f0;
+  }
+  .modal-btn.hidden { display: none; }
+
+  .profile-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 14px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .profile-name { font-family: var(--font-display); font-size: 20px; color: #065f46; }
+  .profile-email { font-size: 12.5px; color: #64748b; word-break: break-all; }
+
+  .rank-note {
+    font-size: 12.5px;
+    font-weight: 800;
+    text-align: center;
+    padding: 7px 10px;
+    border-radius: 999px;
+    line-height: 1.35;
+  }
+  .rank-note.local { background: #fff7ed; color: #b45309; border: 1px solid #fed7aa; }
+  .rank-note.live { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+
+  .rank-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 120px;
+    max-height: 46dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .rank-row {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto 40px 38px;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 7px;
+    border-radius: 11px;
+    background: #f8fafc;
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    flex-shrink: 0;
+  }
+  .rank-row.top { background: #fffbeb; }
+  .rank-row.me { background: #eff6ff; box-shadow: inset 0 0 0 1.5px #3b82f6; }
+  .rank-row.me.top { background: #fef9c3; }
+  .r-rank { text-align: center; font-weight: 800; font-size: 14px; }
+  .r-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; color: #111827; }
+  .r-score { font-family: var(--font-display); font-size: 15px; color: #1d4ed8; font-variant-numeric: tabular-nums; }
+  .r-lv { font-size: 11px; color: #64748b; text-align: right; }
+  .r-date { font-size: 11px; color: #94a3b8; text-align: right; }
+  .rank-empty {
+    text-align: center;
+    padding: 26px 10px;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .rank-me {
+    font-size: 13px;
+    font-weight: 800;
+    text-align: center;
+    color: #1e293b;
+    background: #f1f5f9;
+    border-radius: 12px;
+    padding: 9px 10px;
+    line-height: 1.4;
+  }
+  .rank-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .rank-actions .modal-btn { height: 44px; font-size: 14px; }
 
   /* Responsive polish on wide screens */
   @media (min-width: 700px) {
@@ -553,6 +877,8 @@
         <span class="level-pill" id="levelPill">LV 1</span>
       </div>
       <div class="icon-btns">
+        <button class="btn-auth" id="authBtn" type="button" aria-label="로그인 및 계정">로그인</button>
+        <button class="icon-btn" id="rankBtn" type="button" aria-label="랭킹">🏆</button>
         <button class="icon-btn" id="soundBtn" type="button" aria-label="효과음 켜기/끄기">🔊</button>
         <button class="icon-btn" id="pauseBtn" type="button" aria-label="일시정지">⏸</button>
       </div>
@@ -574,7 +900,7 @@
     </div>
 
     <div class="status-strip">
-      <div class="sum-pill" id="sumPill">손가락으로 이어서 10 만들기</div>
+      <div class="sum-pill" id="sumPill">이어서 합이 10의 배수가 되게!</div>
       <div class="drop-meter">
         <div class="drop-meter-head">
           <span>다음 블럭</span>
@@ -596,7 +922,7 @@
 
           <div class="overlay" id="startOverlay">
             <div class="overlay-title">텐 팝</div>
-            <div class="overlay-sub">위에서 내려오는 숫자 블럭을<br>손가락으로 이어서 <b>10</b>을 만들면 터져요!<br>가로 · 세로 · 대각선 모두 연결됩니다.</div>
+            <div class="overlay-sub">위에서 내려오는 숫자 블럭을<br>손가락으로 이어서 합을 <b>10의 배수</b>로 만들면 터져요!<br>10 · 20 · 30… 클수록 점수도 쑥쑥!</div>
             <button class="overlay-btn" id="startBtn" type="button">시작하기</button>
           </div>
 
@@ -610,7 +936,11 @@
             <div class="overlay-title">게임 오버</div>
             <div class="overlay-score" id="finalScore">0</div>
             <div class="overlay-sub" id="overSub">맨 위까지 블럭이 가득 찼어요!</div>
-            <button class="overlay-btn" id="retryBtn" type="button">다시 도전</button>
+            <div class="overlay-save" id="overSaveNote"></div>
+            <div class="overlay-btn-row">
+              <button class="overlay-btn" id="retryBtn" type="button">다시 도전</button>
+              <button class="overlay-btn rank" id="overRankBtn" type="button">🏆 랭킹 보기</button>
+            </div>
           </div>
         </div>
       </div>
@@ -624,14 +954,78 @@
   </div>
 </div>
 
+<!-- 로그인 / 회원가입 모달 -->
+<div class="modal-backdrop hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="modal-card">
+    <button class="modal-close" id="authClose" type="button" aria-label="닫기">✕</button>
+    <div class="modal-title" id="authTitle">로그인</div>
+    <div class="modal-note hidden" id="authNote"></div>
+
+    <div class="auth-wrap hidden" id="authFormWrap">
+      <div class="seg">
+        <button class="seg-btn active" id="tabLogin" type="button">로그인</button>
+        <button class="seg-btn" id="tabSignup" type="button">회원가입</button>
+      </div>
+      <label class="field hidden" id="fieldNick">닉네임
+        <input id="authNick" type="text" maxlength="12" placeholder="랭킹에 보일 이름" autocomplete="nickname" inputmode="text">
+      </label>
+      <label class="field">이메일
+        <input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" inputmode="email" autocapitalize="none">
+      </label>
+      <label class="field">비밀번호
+        <input id="authPw" type="password" placeholder="6자 이상" autocomplete="current-password">
+      </label>
+      <div class="modal-error" id="authError"></div>
+      <button class="modal-btn primary" id="authSubmit" type="button">로그인</button>
+    </div>
+
+    <div class="auth-wrap hidden" id="authProfileWrap">
+      <div class="profile-box">
+        <div class="profile-name" id="profileName"></div>
+        <div class="profile-email" id="profileEmail"></div>
+      </div>
+      <button class="modal-btn" id="logoutBtn" type="button">로그아웃</button>
+    </div>
+
+    <button class="modal-btn ghost" id="authLater" type="button">로그인 없이 바로 하기</button>
+  </div>
+</div>
+
+<!-- 전체 랭킹 모달 -->
+<div class="modal-backdrop hidden" id="rankModal" role="dialog" aria-modal="true" aria-labelledby="rankTitle">
+  <div class="modal-card">
+    <button class="modal-close" id="rankClose" type="button" aria-label="닫기">✕</button>
+    <div class="modal-title" id="rankTitle">🏆 전체 랭킹</div>
+    <div class="rank-note local" id="rankNote">서버 연결 전 — 이 기기 랭킹 표시 중</div>
+    <div class="rank-list" id="rankList"></div>
+    <div class="rank-me" id="rankMe"></div>
+    <div class="rank-actions">
+      <button class="modal-btn" id="rankRefresh" type="button">↻ 새로고침</button>
+      <button class="modal-btn ghost" id="rankCloseBtn" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (() => {
   'use strict';
+
+  /* ============================================================
+     Supabase 설정 — 여기에 프로젝트 주소와 anon 공개 키를 넣으면
+     온라인 로그인 + 전체 실시간 랭킹이 자동으로 켜집니다.
+     비어 있으면 이 기기(localStorage) 랭킹으로 동작합니다.
+     ============================================================ */
+  const SUPABASE_URL = "";
+  const SUPABASE_ANON_KEY = "";
+  const SUPABASE_CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
 
   const COLS = 6;
   const ROWS = 9;
   const BEST_KEY = 'tenpop_best_v1';
   const SOUND_KEY = 'tenpop_sound_v1';
+  const LOCAL_SCORES_KEY = 'tenpop_local_scores_v1';
+  const NICK_KEY = 'tenpop_nick_v1';
+  const MAX_SCORE = 10000000;
 
   const TILE_COLORS = {
     1: '#fb7185', 2: '#fb923c', 3: '#facc15',
@@ -644,9 +1038,11 @@
   let nextId = 1;
   let score = 0;
   let best = Number(localStorage.getItem(BEST_KEY) || 0) || 0;
+  let bestAtStart = best;
   let soundOn = localStorage.getItem(SOUND_KEY) !== '0';
   let clearedCount = 0;
   let combo = 0;
+  let maxCombo = 0;
   let lastClearAt = 0;
 
   let running = false;
@@ -685,64 +1081,228 @@
   const overOverlay = document.getElementById('overOverlay');
   const finalScore = document.getElementById('finalScore');
   const overSub = document.getElementById('overSub');
+  const overSaveNote = document.getElementById('overSaveNote');
 
   const soundBtn = document.getElementById('soundBtn');
   const pauseBtn = document.getElementById('pauseBtn');
+  const authBtn = document.getElementById('authBtn');
+  const rankBtn = document.getElementById('rankBtn');
+  const overRankBtn = document.getElementById('overRankBtn');
 
-  // Audio
+  const authModal = document.getElementById('authModal');
+  const authClose = document.getElementById('authClose');
+  const authTitle = document.getElementById('authTitle');
+  const authNote = document.getElementById('authNote');
+  const authFormWrap = document.getElementById('authFormWrap');
+  const authProfileWrap = document.getElementById('authProfileWrap');
+  const tabLogin = document.getElementById('tabLogin');
+  const tabSignup = document.getElementById('tabSignup');
+  const fieldNick = document.getElementById('fieldNick');
+  const authNick = document.getElementById('authNick');
+  const authEmail = document.getElementById('authEmail');
+  const authPw = document.getElementById('authPw');
+  const authError = document.getElementById('authError');
+  const authSubmit = document.getElementById('authSubmit');
+  const authLater = document.getElementById('authLater');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const profileName = document.getElementById('profileName');
+  const profileEmail = document.getElementById('profileEmail');
+
+  const rankModal = document.getElementById('rankModal');
+  const rankClose = document.getElementById('rankClose');
+  const rankCloseBtn = document.getElementById('rankCloseBtn');
+  const rankRefresh = document.getElementById('rankRefresh');
+  const rankNote = document.getElementById('rankNote');
+  const rankList = document.getElementById('rankList');
+  const rankMe = document.getElementById('rankMe');
+
+  /* ============================================================
+     Audio (Web Audio API — iOS Safari friendly)
+     ============================================================ */
   let audioCtx = null;
+
+  function hasAudio() {
+    return !!(window.AudioContext || window.webkitAudioContext);
+  }
+
+  function unlockAudio() {
+    if (!soundOn || !hasAudio()) return;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    } catch (e) {}
+  }
+
   function getAudio() {
     if (!soundOn) return null;
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    if (!audioCtx) audioCtx = new AC();
+    if (!hasAudio()) return null;
+    if (!audioCtx) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+      } catch (e) { return null; }
+    }
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     return audioCtx;
   }
 
-  function playTone(freq, dur, type = 'sine', gain = 0.08, delay = 0) {
+  function tone(opts) {
     const ctx = getAudio();
     if (!ctx) return;
-    const now = ctx.currentTime + delay;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.exponentialRampToValueAtTime(gain, now + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-    osc.connect(g);
-    g.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + dur + 0.02);
+    const freq = opts.freq;
+    const dur = opts.dur || 0.12;
+    const type = opts.type || 'sine';
+    const gain = opts.gain || 0.12;
+    const delay = opts.delay || 0;
+    const slideTo = opts.slideTo || null;
+    const attack = opts.attack || 0.012;
+    try {
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(Math.max(20, freq), now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + dur);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), now + attack);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    } catch (e) {}
+  }
+
+  function noiseBurst(dur, gain, delay, hp) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    try {
+      const len = Math.max(1, Math.ceil(ctx.sampleRate * dur));
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const f = ctx.createBiquadFilter();
+      f.type = 'highpass';
+      f.frequency.value = hp || 2500;
+      const g = ctx.createGain();
+      const t0 = ctx.currentTime + (delay || 0);
+      g.gain.setValueAtTime(gain || 0.06, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(f);
+      f.connect(g);
+      g.connect(ctx.destination);
+      src.start(t0);
+    } catch (e) {}
+  }
+
+  function sparkle(delayBase, n, gain) {
+    const scale = [1568, 1976, 2349, 2637, 3136, 3951, 4699];
+    for (let i = 0; i < n; i++) {
+      tone({ freq: scale[i % scale.length], dur: 0.14, type: 'sine', gain: gain || 0.06, delay: (delayBase || 0) + i * 0.05 });
+    }
   }
 
   function playSelectSound(step) {
-    const base = 360 + Math.min(step, 8) * 55;
-    playTone(base, 0.075, 'triangle', 0.06);
+    const freq = 392 + Math.min(step, 10) * 44;
+    tone({ freq: freq, dur: 0.07, type: 'triangle', gain: 0.12 });
+    tone({ freq: Math.min(freq * 2, 4200), dur: 0.05, type: 'sine', gain: 0.055 });
   }
 
-  function playClearSound(count, comboNum) {
-    const shift = Math.min(comboNum - 1, 6) * 45;
-    playTone(523 + shift, 0.14, 'triangle', 0.1, 0);
-    playTone(659 + shift, 0.16, 'triangle', 0.09, 0.045);
-    playTone(784 + shift + (count >= 3 ? 80 : 0), 0.22, 'sine', 0.09, 0.09);
+  function playBackSound() {
+    tone({ freq: 360, slideTo: 230, dur: 0.075, type: 'sine', gain: 0.095 });
+    tone({ freq: 250, dur: 0.04, type: 'triangle', gain: 0.05 });
+  }
+
+  function playNoMatchSound() {
+    tone({ freq: 270, slideTo: 200, dur: 0.11, type: 'sine', gain: 0.075 });
+    tone({ freq: 200, dur: 0.11, type: 'sine', gain: 0.055, delay: 0.08 });
+  }
+
+  function playClearSound(count, comboNum, mult) {
+    const shift = 1 + Math.min(comboNum - 1, 6) * 0.04;
+    if (mult >= 2) {
+      // 20/30/40+ 대박 팡: ascending major fanfare + sparkles
+      const base = 523.25 * Math.pow(2, Math.min(mult - 2, 3) * 2 / 12) * shift;
+      const notes = [0, 4, 7, 12, 16, 19, 24];
+      notes.forEach((semi, i) => {
+        tone({
+          freq: base * Math.pow(2, semi / 12),
+          dur: 0.23,
+          type: i % 2 ? 'sine' : 'triangle',
+          gain: 0.15,
+          delay: i * 0.055
+        });
+      });
+      noiseBurst(0.13, 0.085, 0, 3000);
+      sparkle(0.06, 5, 0.065);
+      if (mult >= 3) {
+        [0, 5, 9, 12].forEach((semi, i) => {
+          tone({ freq: base * 2 * Math.pow(2, semi / 12), dur: 0.2, type: 'sine', gain: 0.1, delay: 0.4 + i * 0.05 });
+        });
+      }
+    } else {
+      // 10 팡: bright popping chime + subtle sparkle overtone
+      tone({ freq: 523.25 * shift, dur: 0.13, type: 'triangle', gain: 0.17 });
+      tone({ freq: 783.99 * shift, dur: 0.17, type: 'sine', gain: 0.13, delay: 0.035 });
+      tone({ freq: 1046.5 * shift, dur: 0.23, type: 'sine', gain: 0.12, delay: 0.07 });
+      noiseBurst(0.08, 0.09, 0, 3600);
+      sparkle(0.09, count >= 4 ? 4 : 3, 0.06);
+    }
+  }
+
+  function playComboSound(comboNum) {
+    const n = Math.min(Math.max(comboNum, 2), 8);
+    const base = 880 * Math.pow(2, Math.min(n - 2, 6) / 12);
+    [0, 4, 7, 12].forEach((semi, i) => {
+      tone({ freq: base * Math.pow(2, semi / 12), dur: 0.16, type: 'triangle', gain: 0.14, delay: i * 0.05 });
+    });
   }
 
   function playDropSound() {
-    playTone(170, 0.07, 'sine', 0.045);
+    tone({ freq: 155, slideTo: 78, dur: 0.095, type: 'sine', gain: 0.1 });
+    tone({ freq: 95, dur: 0.07, type: 'triangle', gain: 0.055 });
   }
 
-  function playBadSound() {
-    playTone(190, 0.09, 'sawtooth', 0.035);
-    playTone(150, 0.1, 'sawtooth', 0.03, 0.06);
+  function playHintSound() {
+    tone({ freq: 1046.5, dur: 0.16, type: 'sine', gain: 0.1 });
+    tone({ freq: 1318.5, dur: 0.2, type: 'sine', gain: 0.09, delay: 0.08 });
+    tone({ freq: 1568, dur: 0.24, type: 'sine', gain: 0.07, delay: 0.16 });
+  }
+
+  function playLevelUpSound() {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((f, i) => {
+      tone({ freq: f, dur: 0.28, type: i % 2 ? 'sine' : 'triangle', gain: 0.16, delay: i * 0.1 });
+    });
+    sparkle(0.32, 3, 0.065);
+  }
+
+  function playGameOverSound() {
+    const notes = [659.25, 523.25, 440, 349.23];
+    notes.forEach((f, i) => {
+      tone({ freq: f, dur: 0.5, type: 'sine', gain: 0.11, delay: i * 0.16 });
+    });
+    tone({ freq: 220, dur: 0.75, type: 'triangle', gain: 0.08, delay: 0.62 });
+    tone({ freq: 174.61, dur: 0.8, type: 'sine', gain: 0.06, delay: 0.62 });
   }
 
   function updateSoundBtn() {
     soundBtn.textContent = soundOn ? '🔊' : '🔇';
   }
 
-  // Helpers
+  // First gesture anywhere unlocks AudioContext (iOS Safari)
+  ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev => {
+    document.addEventListener(ev, unlockAudio, { capture: true, passive: true });
+  });
+
+  /* ============================================================
+     Helpers
+     ============================================================ */
   function currentLevel() {
     return 1 + Math.floor(score / 250);
   }
@@ -765,7 +1325,7 @@
   }
 
   function pickSmartValue() {
-    // Count current board values to softly encourage playable pairs summing to 10
+    // Count current board values to softly encourage playable pairs summing to 10 (and some 20s)
     const counts = new Array(10).fill(0);
     let total = 0;
     for (let r = 0; r < ROWS; r++) {
@@ -775,13 +1335,11 @@
       }
     }
     if (total > 0 && Math.random() < 0.58) {
-      // Pick a random existing tile and favor its 10-complement (or split)
       const weights = new Array(10).fill(1);
       for (let v = 1; v <= 9; v++) {
-        const comp = 10 - v;
-        weights[comp] += counts[v] * 1.4;
+        if (10 - v >= 1) weights[10 - v] += counts[v] * 1.4;
+        if (20 - v >= 1 && 20 - v <= 9) weights[20 - v] += counts[v] * 0.45;
       }
-      // Slightly soften 5s so board has lively variety
       let sumW = 0;
       for (let v = 1; v <= 9; v++) sumW += weights[v];
       let rnd = Math.random() * sumW;
@@ -918,17 +1476,19 @@
     }
   }
 
-  function spawnFxAtTile(tile, color) {
+  function spawnFxAtTile(tile, color, mult) {
     const cx = ((tile.c + 0.5) / COLS) * 100;
     const cy = ((tile.r + 0.5) / ROWS) * 100;
-    for (let i = 0; i < 6; i++) {
+    const n = mult >= 2 ? 10 : 6;
+    for (let i = 0; i < n; i++) {
       const p = document.createElement('div');
       p.className = 'particle';
       p.style.left = cx + '%';
       p.style.top = cy + '%';
-      p.style.background = color;
-      const ang = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.5;
-      const dist = 26 + Math.random() * 24;
+      p.style.background = (mult >= 2 && i % 2 === 0) ? '#fde047' : color;
+      const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.5;
+      const baseDist = mult >= 2 ? 34 : 26;
+      const dist = baseDist + Math.random() * 24;
       p.style.setProperty('--dx', `${Math.cos(ang) * dist}px`);
       p.style.setProperty('--dy', `${Math.sin(ang) * dist}px`);
       fxLayer.appendChild(p);
@@ -936,17 +1496,19 @@
     }
   }
 
-  function showPopText(r, c, text, isCombo = false) {
+  function showPopText(r, c, text, isCombo = false, isSuper = false) {
     const el = document.createElement('div');
-    el.className = 'pop-text' + (isCombo ? ' combo' : '');
+    el.className = 'pop-text' + (isCombo ? ' combo' : '') + (isSuper ? ' super' : '');
     el.textContent = text;
     el.style.left = `${((c + 0.5) / COLS) * 100}%`;
     el.style.top = `${((r + 0.5) / ROWS) * 100}%`;
     fxLayer.appendChild(el);
-    setTimeout(() => el.remove(), 780);
+    setTimeout(() => el.remove(), 880);
   }
 
-  // Selection visual & SVG path
+  /* ============================================================
+     Selection visual & SVG path (10의 배수 지원)
+     ============================================================ */
   function clearHint() {
     if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
     hintIds.forEach(id => {
@@ -956,13 +1518,20 @@
     hintIds.clear();
   }
 
+  function selectionKind(sum) {
+    if (sum >= 20 && sum % 10 === 0) return 'super';
+    if (sum === 10) return 'exact';
+    return 'under';
+  }
+
   function renderSelection() {
     const sum = selected.reduce((a, t) => a + t.val, 0);
-    const stateCls = sum === 10 ? 'sum-exact' : sum > 10 ? 'sum-over' : 'sum-under';
+    const kind = selectionKind(sum);
+    const stateCls = kind === 'exact' ? 'sum-exact' : kind === 'super' ? 'sum-super' : 'sum-under';
 
     // Remove old selection styles
     tilesLayer.querySelectorAll('.tile.selected').forEach(el => {
-      el.classList.remove('selected', 'sum-exact', 'sum-under', 'sum-over');
+      el.classList.remove('selected', 'sum-exact', 'sum-super', 'sum-under');
     });
 
     selected.forEach(t => {
@@ -973,16 +1542,16 @@
     pathSvg.innerHTML = '';
     if (selected.length >= 2) {
       const pts = selected.map(t => `${(t.c + 0.5) * 100},${(t.r + 0.5) * 100}`).join(' ');
-      const stroke = sum === 10 ? '#10b981' : sum > 10 ? '#ef4444' : '#38bdf8';
+      const stroke = kind === 'exact' ? '#10b981' : kind === 'super' ? '#f59e0b' : '#38bdf8';
 
       const glow = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
       glow.setAttribute('points', pts);
       glow.setAttribute('fill', 'none');
       glow.setAttribute('stroke', stroke);
-      glow.setAttribute('stroke-width', '22');
+      glow.setAttribute('stroke-width', kind === 'super' ? '30' : '22');
       glow.setAttribute('stroke-linecap', 'round');
       glow.setAttribute('stroke-linejoin', 'round');
-      glow.setAttribute('opacity', '0.35');
+      glow.setAttribute('opacity', kind === 'super' ? '0.5' : '0.35');
       pathSvg.appendChild(glow);
 
       const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
@@ -997,19 +1566,28 @@
     }
 
     // Update live sum pill
-    sumPill.classList.remove('under', 'exact', 'over');
+    sumPill.classList.remove('under', 'exact', 'super');
     if (selected.length === 0) {
-      sumPill.textContent = '손가락으로 이어서 10 만들기';
+      sumPill.textContent = '이어서 합이 10의 배수가 되게!';
     } else {
-      const expr = selected.map(t => t.val).join(' + ');
-      if (sum === 10) {
+      const expr = selected.length > 4
+        ? selected.slice(0, 4).map(t => t.val).join(' + ') + ' + …'
+        : selected.map(t => t.val).join(' + ');
+      if (kind === 'exact') {
         sumPill.textContent = `${expr} = 10! 놓으면 팡!`;
         sumPill.classList.add('exact');
-      } else if (sum > 10) {
-        sumPill.textContent = `${expr} = ${sum} (10 초과)`;
-        sumPill.classList.add('over');
+      } else if (kind === 'super') {
+        const mult = sum / 10;
+        sumPill.textContent = `${expr} = ${sum}! 대박 팡! (×${mult} 보너스)`;
+        sumPill.classList.add('super');
       } else {
-        sumPill.textContent = `${expr} = ${sum}`;
+        const nextMult = (Math.floor(sum / 10) + 1) * 10;
+        const need = nextMult - sum;
+        if (selected.length >= 2) {
+          sumPill.textContent = `${expr} = ${sum} (${need} 더하면 ${nextMult})`;
+        } else {
+          sumPill.textContent = `${expr} (${need} 더하면 ${nextMult})`;
+        }
         sumPill.classList.add('under');
       }
     }
@@ -1042,35 +1620,57 @@
   function finishSelection() {
     if (selected.length === 0) return;
     const sum = selected.reduce((a, t) => a + t.val, 0);
-    if (sum === 10 && selected.length >= 2) {
+    const isMultiple = sum >= 10 && sum % 10 === 0;
+
+    if (isMultiple && selected.length >= 2) {
       clearHint();
       const now = Date.now();
       if (now - lastClearAt <= 3800) combo++;
       else combo = 1;
       lastClearAt = now;
+      if (combo > maxCombo) maxCombo = combo;
 
+      const mult = Math.floor(sum / 10); // 10 → 1, 20 → 2, 30 → 3 …
       const count = selected.length;
       const basePts = count * 15 + (count >= 3 ? (count - 2) * 20 : 0);
-      const pts = basePts * combo;
+      const pts = Math.round(basePts * mult * combo);
+      const lvBefore = currentLevel();
       score += pts;
       clearedCount += count;
 
       const midTile = selected[Math.floor(count / 2)];
-      playClearSound(count, combo);
+      playClearSound(count, combo, mult);
+      if (combo >= 2) setTimeout(() => playComboSound(combo), 140);
+      const lvAfter = currentLevel();
+      if (lvAfter > lvBefore) {
+        setTimeout(() => {
+          playLevelUpSound();
+          levelPill.classList.remove('bump');
+          void levelPill.offsetWidth;
+          levelPill.classList.add('bump');
+          setTimeout(() => levelPill.classList.remove('bump'), 600);
+        }, 340);
+      }
 
       selected.forEach(t => {
-        spawnFxAtTile(t, TILE_COLORS[t.val] || '#ffffff');
+        spawnFxAtTile(t, TILE_COLORS[t.val] || '#ffffff', mult);
         if (grid[t.r][t.c] === t) grid[t.r][t.c] = null;
         if (t.el) {
-          t.el.classList.remove('selected', 'sum-exact', 'sum-under', 'sum-over');
+          t.el.classList.remove('selected', 'sum-exact', 'sum-super', 'sum-under');
           t.el.classList.add('clearing');
           const elRef = t.el;
           setTimeout(() => elRef.remove(), 240);
         }
       });
 
-      const popLabel = combo >= 2 ? `+${pts} (${combo}콤보!)` : `+${pts}`;
-      showPopText(midTile.r, midTile.c, popLabel, combo >= 2);
+      let popLabel = `+${pts}`;
+      if (mult >= 2) {
+        popLabel += ` · ${sum} 대박!`;
+        if (combo >= 2) popLabel += ` (${combo}콤보)`;
+      } else if (combo >= 2) {
+        popLabel += ` (${combo}콤보!)`;
+      }
+      showPopText(midTile.r, midTile.c, popLabel, combo >= 2, mult >= 2);
 
       // Slight breathing room on drop timer when clearing
       dropElapsed = Math.max(0, dropElapsed - 650);
@@ -1085,7 +1685,7 @@
         checkTopOverflow();
       }, 90);
     } else {
-      if (selected.length >= 2) playBadSound();
+      if (selected.length >= 2) playNoMatchSound();
       selected = [];
       renderSelection();
     }
@@ -1094,14 +1694,14 @@
   // Pointer handlers (works for both touch & mouse!)
   boardEl.addEventListener('pointerdown', e => {
     if (!running || paused || gameOver) return;
-    getAudio(); // unlock iOS AudioContext
+    unlockAudio(); // unlock iOS AudioContext on first gesture
     const t = tileAtClientPoint(e.clientX, e.clientY);
     if (!t) return;
     e.preventDefault();
     dragging = true;
     activePointerId = e.pointerId;
     if (boardEl.setPointerCapture) {
-      try { boardEl.setPointerCapture(e.pointerId); } catch {}
+      try { boardEl.setPointerCapture(e.pointerId); } catch (err) {}
     }
     selected = [t];
     playSelectSound(1);
@@ -1120,7 +1720,7 @@
     // Backtrack 1 tile smoothly!
     if (selected.length >= 2 && t === selected[selected.length - 2]) {
       selected.pop();
-      playSelectSound(selected.length);
+      playBackSound();
       renderSelection();
       return;
     }
@@ -1142,37 +1742,72 @@
   boardEl.addEventListener('pointerup', endPointer);
   boardEl.addEventListener('pointercancel', endPointer);
 
-  // Hint finder (BFS/DFS up to length 4)
+  /* ============================================================
+     Hint finder: exact 10 first, then fall back to 20 / 30
+     (path up to 6 tiles, budgeted so it never lags the browser)
+     ============================================================ */
   function findHintPath() {
     const dirs = [
       [-1,-1],[-1,0],[-1,1],
       [0,-1],        [0,1],
       [1,-1],[1,0],[1,1]
     ];
-    for (let r = ROWS - 1; r >= 0; r--) {
-      for (let c = 0; c < COLS; c++) {
-        const start = grid[r][c];
-        if (!start) continue;
-        const found = dfs(start, [start], start.val);
-        if (found) return found;
+    const MAX_LEN = 6;
+    const targets = [10, 20, 30];
+
+    function searchTarget(target, budget) {
+      let left = budget;
+      let result = null;
+
+      function dfs(cur, path, sum) {
+        if (result) return true;
+        if (left-- <= 0) return false;
+        if (sum === target && path.length >= 2) { result = path.slice(); return true; }
+        if (sum >= target || path.length >= MAX_LEN) return false;
+
+        // Try neighbours that could still reach the target
+        const cands = [];
+        for (const [dr, dc] of dirs) {
+          const nr = cur.r + dr, nc = cur.c + dc;
+          if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
+          const nxt = grid[nr][nc];
+          if (!nxt || path.includes(nxt)) continue;
+          const ns = sum + nxt.val;
+          if (ns > target) continue;
+          if (ns === target) { path.push(nxt); result = path.slice(); path.pop(); return true; }
+          if (path.length + 1 >= MAX_LEN) continue;
+          cands.push(nxt);
+        }
+        // Heuristic: try tiles closest to completing the target first
+        cands.sort((a, b) => Math.abs(target - (sum + a.val)) - Math.abs(target - (sum + b.val)));
+        for (const nxt of cands) {
+          path.push(nxt);
+          const ok = dfs(nxt, path, sum + nxt.val);
+          path.pop();
+          if (ok) return true;
+        }
+        return false;
       }
-    }
-    function dfs(cur, path, sum) {
-      if (sum === 10 && path.length >= 2) return path;
-      if (sum >= 10 || path.length >= 4) return null;
-      for (const [dr, dc] of dirs) {
-        const nr = cur.r + dr, nc = cur.c + dc;
-        if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
-        const nxt = grid[nr][nc];
-        if (!nxt || path.includes(nxt)) continue;
-        if (sum + nxt.val > 10) continue;
-        path.push(nxt);
-        const res = dfs(nxt, path, sum + nxt.val);
-        if (res) return res;
-        path.pop();
+
+      for (let r = ROWS - 1; r >= 0; r--) {
+        for (let c = 0; c < COLS; c++) {
+          const start = grid[r][c];
+          if (!start || start.val >= target) continue;
+          const ok = dfs(start, [start], start.val);
+          if (ok && result) return result;
+          if (left <= 0) return null;
+        }
       }
       return null;
     }
+
+    // Exact 10 first — hints stay easy to follow.
+    const ten = searchTarget(10, 8000);
+    if (ten) return ten;
+    const twenty = searchTarget(20, 14000);
+    if (twenty) return twenty;
+    const thirty = searchTarget(30, 14000);
+    if (thirty) return thirty;
     return null;
   }
 
@@ -1180,25 +1815,29 @@
     if (!running || paused || gameOver) return;
     clearHint();
     const path = findHintPath();
+    sumPill.classList.remove('under', 'exact', 'super');
     if (!path) {
       sumPill.textContent = '지금 만들 수 있는 10이 없어요! 블럭을 내려 보세요';
-      playBadSound();
+      playNoMatchSound();
       return;
     }
+    const sum = path.reduce((a, t) => a + t.val, 0);
     path.forEach(t => {
       hintIds.add(t.id);
       if (t.el) t.el.classList.add('hint');
     });
-    sumPill.textContent = `힌트: ${path.map(t => t.val).join(' + ')} = 10`;
-    sumPill.classList.remove('under', 'over');
-    sumPill.classList.add('exact');
+    sumPill.textContent = `힌트: ${path.map(t => t.val).join(' + ')} = ${sum}`;
+    sumPill.classList.add(sum === 10 ? 'exact' : 'super');
+    playHintSound();
     hintTimer = setTimeout(() => {
       clearHint();
       if (selected.length === 0) renderSelection();
     }, 2600);
   }
 
-  // Game Loop
+  /* ============================================================
+     Game Loop
+     ============================================================ */
   function tick(ts) {
     if (!running) return;
     if (!lastFrame) lastFrame = ts;
@@ -1242,12 +1881,14 @@
     score = 0;
     clearedCount = 0;
     combo = 0;
+    maxCombo = 0;
     lastClearAt = 0;
     dropElapsed = 0;
     lastFrame = 0;
     gameOver = false;
     paused = false;
     running = true;
+    bestAtStart = best;
 
     startOverlay.classList.add('hidden');
     pauseOverlay.classList.add('hidden');
@@ -1276,11 +1917,17 @@
     renderSelection();
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     finalScore.textContent = score.toLocaleString();
-    overSub.textContent = score >= best && score > 0
+    const newRecord = score > bestAtStart && score > 0;
+    overSub.textContent = newRecord
       ? `새 최고 기록! 총 ${clearedCount}개의 블럭을 지웠어요.`
       : `총 ${clearedCount}개의 블럭을 지웠어요. 다시 도전해 볼까요?`;
+    overSaveNote.textContent = '기록 저장 중…';
     overOverlay.classList.remove('hidden');
-    playBadSound();
+    playGameOverSound();
+    const finalPts = score;
+    submitScore(finalPts).then(res => {
+      if (gameOver && score === finalPts) overSaveNote.textContent = res.text;
+    });
   }
 
   function togglePause() {
@@ -1291,15 +1938,457 @@
     if (!paused) lastFrame = 0;
   }
 
-  // Buttons
-  document.getElementById('startBtn').addEventListener('click', () => { getAudio(); startNewGame(); });
-  document.getElementById('retryBtn').addEventListener('click', () => { getAudio(); startNewGame(); });
+  /* ============================================================
+     Supabase: auth + leaderboard (graceful local fallback)
+     ============================================================ */
+  let sb = null;
+  let sbReady = false;
+  let sbLoadPromise = null;
+  let currentUser = null;
+  let currentNickname = '';
+  let authMode = 'login';
+  let rankOpen = false;
+  let rankToken = 0;
+  let rankChannel = null;
+
+  function hasServerConfig() {
+    return typeof SUPABASE_URL === 'string' &&
+      /^https?:\/\//.test(SUPABASE_URL.trim()) &&
+      typeof SUPABASE_ANON_KEY === 'string' &&
+      SUPABASE_ANON_KEY.trim().length > 20;
+  }
+
+  function loadSupabaseLib() {
+    if (!hasServerConfig()) return Promise.resolve(null);
+    if (window.supabase && window.supabase.createClient) return Promise.resolve(window.supabase);
+    if (sbLoadPromise) return sbLoadPromise;
+    sbLoadPromise = new Promise(resolve => {
+      let done = false;
+      const finish = lib => { if (!done) { done = true; resolve(lib || null); } };
+      try {
+        const s = document.createElement('script');
+        s.src = SUPABASE_CDN;
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.onload = () => finish(window.supabase);
+        s.onerror = () => finish(null);
+        document.head.appendChild(s);
+        setTimeout(() => finish(window.supabase || null), 8000);
+      } catch (e) { finish(null); }
+    });
+    return sbLoadPromise;
+  }
+
+  async function initBackend() {
+    if (!hasServerConfig()) { updateAuthUI(); return; }
+    let lib = null;
+    try { lib = await loadSupabaseLib(); } catch (e) { lib = null; }
+    if (!lib || !lib.createClient) { updateAuthUI(); return; }
+    try {
+      sb = lib.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim());
+      sbReady = true;
+      try {
+        const { data } = await sb.auth.getSession();
+        currentUser = data && data.session ? data.session.user : null;
+        if (currentUser) await applyUser(currentUser);
+      } catch (e) {}
+      sb.auth.onAuthStateChange((_evt, session) => {
+        const u = session ? session.user : null;
+        currentUser = u;
+        if (u) setTimeout(() => { applyUser(u); }, 0);
+        else { currentNickname = ''; updateAuthUI(); }
+      });
+      subscribeRealtime();
+    } catch (e) {
+      sb = null;
+      sbReady = false;
+    }
+    updateAuthUI();
+  }
+
+  async function applyUser(user) {
+    currentUser = user;
+    let nick = (user.user_metadata && user.user_metadata.nickname) ? String(user.user_metadata.nickname) : '';
+    if (!nick && sb) {
+      try {
+        const { data } = await sb.from('profiles').select('nickname').eq('id', user.id).maybeSingle();
+        if (data && data.nickname) nick = data.nickname;
+      } catch (e) {}
+    }
+    currentNickname = nick || (user.email ? user.email.split('@')[0] : '플레이어');
+    try { localStorage.setItem(NICK_KEY, currentNickname); } catch (e) {}
+    updateAuthUI();
+    if (rankOpen && sb) refreshRanking();
+  }
+
+  async function upsertProfile(userId, nick) {
+    if (!sb) return;
+    try {
+      const { error } = await sb.from('profiles').upsert({ id: userId, nickname: nick }, { onConflict: 'id' });
+      if (error) console.warn('profile upsert failed:', error.message);
+    } catch (e) {}
+  }
+
+  function authErrorText(err) {
+    const m = String((err && (err.message || err.error_description || err.msg)) || '').toLowerCase();
+    if (m.includes('invalid login credentials')) return '이메일이나 비밀번호가 올바르지 않아요.';
+    if (m.includes('already registered') || m.includes('already been registered') || m.includes('user already exists')) return '이미 가입된 이메일이에요. 로그인해 주세요.';
+    if (m.includes('email not confirmed')) return '메일함에서 가입 확인 버튼을 먼저 눌러 주세요.';
+    if (m.includes('rate limit') || m.includes('too many')) return '잠시 후에 다시 시도해 주세요.';
+    if (m.includes('password should be')) return '비밀번호는 6자 이상으로 정해 주세요.';
+    if (m.includes('unable to validate email') || m.includes('invalid email')) return '이메일 형식을 확인해 주세요.';
+    if (m.includes('failed to fetch') || m.includes('network')) return '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.';
+    return '문제가 생겼어요. 잠시 후 다시 시도해 주세요.';
+  }
+
+  function truncateText(s, n) {
+    if (!s) return '';
+    return s.length > n ? s.slice(0, n) + '…' : s;
+  }
+
+  function updateAuthUI() {
+    const loggedIn = !!(sb && currentUser);
+    if (loggedIn) {
+      authBtn.textContent = truncateText(currentNickname || '내 계정', 7);
+      authBtn.classList.add('on');
+      authBtn.title = '내 계정';
+    } else {
+      authBtn.textContent = '로그인';
+      authBtn.classList.remove('on');
+      authBtn.title = '로그인 / 회원가입';
+    }
+    if (!authModal.classList.contains('hidden')) syncAuthModal();
+  }
+
+  function setAuthMode(mode) {
+    authMode = mode === 'signup' ? 'signup' : 'login';
+    const isSignup = authMode === 'signup';
+    tabLogin.classList.toggle('active', !isSignup);
+    tabSignup.classList.toggle('active', isSignup);
+    fieldNick.classList.toggle('hidden', !isSignup);
+    authSubmit.textContent = isSignup ? '회원가입' : '로그인';
+    authPw.setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
+    if (!isSignup) { authPw.placeholder = '6자 이상'; }
+    authError.textContent = '';
+    authError.classList.remove('ok');
+  }
+
+  function syncAuthModal() {
+    const configured = hasServerConfig();
+    const loggedIn = !!(sb && currentUser);
+    authError.classList.remove('ok');
+    if (loggedIn) {
+      authTitle.textContent = '내 계정';
+      authFormWrap.classList.add('hidden');
+      authProfileWrap.classList.remove('hidden');
+      authNote.classList.add('hidden');
+      authLater.classList.add('hidden');
+      profileName.textContent = currentNickname || '플레이어';
+      profileEmail.textContent = currentUser.email || '';
+      return;
+    }
+    authProfileWrap.classList.add('hidden');
+    authLater.classList.remove('hidden');
+    if (configured && sbReady) {
+      authFormWrap.classList.remove('hidden');
+      authNote.classList.add('hidden');
+      authTitle.textContent = authMode === 'signup' ? '회원가입' : '로그인';
+      authSubmit.textContent = authMode === 'signup' ? '회원가입' : '로그인';
+      fieldNick.classList.toggle('hidden', authMode !== 'signup');
+    } else {
+      authFormWrap.classList.add('hidden');
+      authNote.classList.remove('hidden');
+      authNote.textContent = configured
+        ? '서버에 연결하는 중이에요. 잠시만 기다려 주세요…'
+        : '서버 연결 전이에요. 지금은 로그인 없이 이 기기 랭킹에 기록돼요. 서버 주소와 공개 키를 넣으면 자동으로 온라인 로그인과 전체 랭킹이 켜져요.';
+      authTitle.textContent = '로그인';
+    }
+  }
+
+  function openAuthModal() {
+    authError.textContent = '';
+    authError.classList.remove('ok');
+    syncAuthModal();
+    authModal.classList.remove('hidden');
+  }
+
+  function closeAuthModal() {
+    authModal.classList.add('hidden');
+    authPw.value = '';
+    authError.textContent = '';
+    authError.classList.remove('ok');
+  }
+
+  async function doAuthSubmit() {
+    authError.classList.remove('ok');
+    if (!sb || !sbReady) {
+      authError.textContent = '지금은 서버에 연결할 수 없어요. 게스트로 플레이할 수 있어요.';
+      return;
+    }
+    const email = (authEmail.value || '').trim();
+    const pw = authPw.value || '';
+    const nick = (authNick.value || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      authError.textContent = '이메일 형식을 확인해 주세요.';
+      return;
+    }
+    if (authMode === 'signup') {
+      if (nick.length < 1) { authError.textContent = '닉네임을 입력해 주세요.'; return; }
+      if (nick.length > 12) { authError.textContent = '닉네임은 12자 이하로 정해 주세요.'; return; }
+      if (pw.length < 6) { authError.textContent = '비밀번호는 6자 이상으로 정해 주세요.'; return; }
+    } else if (!pw) {
+      authError.textContent = '비밀번호를 입력해 주세요.';
+      return;
+    }
+
+    authSubmit.disabled = true;
+    const oldLabel = authSubmit.textContent;
+    authSubmit.textContent = authMode === 'signup' ? '가입 중…' : '로그인 중…';
+    try {
+      if (authMode === 'signup') {
+        const { data, error } = await sb.auth.signUp({
+          email, password: pw,
+          options: { data: { nickname: nick } }
+        });
+        if (error) throw error;
+        if (data && data.session && data.user) {
+          await upsertProfile(data.user.id, nick);
+          await applyUser(data.user);
+          closeAuthModal();
+        } else {
+          authError.classList.add('ok');
+          authError.textContent = '가입 확인 메일을 보냈어요! 메일함에서 확인 버튼을 누른 뒤 로그인해 주세요.';
+        }
+      } else {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
+        if (error) throw error;
+        if (data && data.user) {
+          await applyUser(data.user);
+          closeAuthModal();
+        }
+      }
+    } catch (err) {
+      authError.classList.remove('ok');
+      authError.textContent = authErrorText(err);
+    } finally {
+      authSubmit.disabled = false;
+      authSubmit.textContent = oldLabel;
+    }
+  }
+
+  async function doLogout() {
+    try { if (sb) await sb.auth.signOut(); } catch (e) {}
+    currentUser = null;
+    currentNickname = '';
+    setAuthMode('login');
+    updateAuthUI();
+    if (rankOpen) refreshRanking();
+  }
+
+  /* ---------- 랭킹 ---------- */
+  function getLocalScores() {
+    try {
+      const raw = localStorage.getItem(LOCAL_SCORES_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function sortScores(a, b) {
+    return (Number(b.score) || 0) - (Number(a.score) || 0) || (Number(a.ts) || 0) - (Number(b.ts) || 0);
+  }
+
+  function saveLocalScore(entry) {
+    try {
+      const list = getLocalScores();
+      list.push(entry);
+      list.sort(sortScores);
+      localStorage.setItem(LOCAL_SCORES_KEY, JSON.stringify(list.slice(0, 50)));
+    } catch (e) {}
+  }
+
+  function formatRankDate(v) {
+    const d = new Date(v);
+    if (isNaN(d.getTime())) return '';
+    return `${d.getMonth() + 1}/${d.getDate()}`;
+  }
+
+  function renderRankList(rows, isLocal) {
+    rankList.innerHTML = '';
+    if (!rows || rows.length === 0) {
+      rankList.innerHTML = '<div class="rank-empty">아직 기록이 없어요.<br>첫 기록의 주인공이 되어 보세요!</div>';
+      return;
+    }
+    rows.slice(0, 20).forEach((row, i) => {
+      const rank = i + 1;
+      const isMe = isLocal ? !!row.me : !!(currentUser && row.user_id === currentUser.id);
+      const el = document.createElement('div');
+      el.className = 'rank-row' + (isMe ? ' me' : '') + (rank <= 3 ? ' top' : '');
+      const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : String(rank);
+      const iconSpan = document.createElement('span');
+      iconSpan.className = 'r-rank';
+      iconSpan.textContent = medal;
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'r-name';
+      nameSpan.textContent = row.nickname || '플레이어';
+      const scoreSpan = document.createElement('span');
+      scoreSpan.className = 'r-score';
+      scoreSpan.textContent = Number(row.score || 0).toLocaleString();
+      const lvSpan = document.createElement('span');
+      lvSpan.className = 'r-lv';
+      lvSpan.textContent = `LV ${Number(row.level || 1)}`;
+      const dateSpan = document.createElement('span');
+      dateSpan.className = 'r-date';
+      dateSpan.textContent = formatRankDate(row.created_at || row.date);
+      el.appendChild(iconSpan);
+      el.appendChild(nameSpan);
+      el.appendChild(scoreSpan);
+      el.appendChild(lvSpan);
+      el.appendChild(dateSpan);
+      rankList.appendChild(el);
+    });
+  }
+
+  function renderLocalRanking(noteText) {
+    rankNote.textContent = noteText || '서버 연결 전 — 이 기기 랭킹 표시 중';
+    rankNote.className = 'rank-note local';
+    const rows = getLocalScores().slice(0, 20);
+    renderRankList(rows, true);
+    rankMe.textContent = `이 기기 최고 점수: ${best.toLocaleString()}`;
+  }
+
+  async function fetchOnlineRanking() {
+    const { data, error } = await sb.from('scores')
+      .select('id,user_id,nickname,score,level,best_combo,created_at')
+      .order('score', { ascending: false })
+      .order('created_at', { ascending: true })
+      .limit(20);
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function fetchMyBestOnline() {
+    if (!sb || !currentUser) return null;
+    const { data, error } = await sb.from('scores')
+      .select('score,level,created_at')
+      .eq('user_id', currentUser.id)
+      .order('score', { ascending: false })
+      .order('created_at', { ascending: true })
+      .limit(1);
+    if (error) throw error;
+    return (data && data[0]) || null;
+  }
+
+  async function refreshRanking() {
+    const token = ++rankToken;
+    if (!sb || !sbReady) {
+      renderLocalRanking('서버 연결 전 — 이 기기 랭킹 표시 중');
+      return;
+    }
+    rankNote.textContent = '전체 실시간 랭킹 · TOP 20';
+    rankNote.className = 'rank-note live';
+    if (!rankList.children.length) {
+      rankList.innerHTML = '<div class="rank-empty">불러오는 중…</div>';
+    }
+    try {
+      const results = await Promise.all([fetchOnlineRanking(), fetchMyBestOnline()]);
+      if (token !== rankToken) return;
+      const rows = results[0];
+      const mine = results[1];
+      renderRankList(rows, false);
+      if (currentUser) {
+        rankMe.textContent = mine
+          ? `${currentNickname} 님 최고: ${Number(mine.score).toLocaleString()}점`
+          : `${currentNickname} 님은 아직 기록이 없어요`;
+      } else {
+        rankMe.textContent = `로그인하면 내 기록이 랭킹에 올라가요 · 이 기기 최고 ${best.toLocaleString()}`;
+      }
+    } catch (err) {
+      if (token !== rankToken) return;
+      renderLocalRanking('서버에 닿지 못해 이 기기 랭킹을 보여 드려요');
+    }
+  }
+
+  function subscribeRealtime() {
+    if (!sb || typeof sb.channel !== 'function') return;
+    try {
+      rankChannel = sb.channel('tenpop-scores-live')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'scores' }, () => {
+          if (rankOpen) refreshRanking();
+        })
+        .subscribe();
+    } catch (e) {}
+  }
+
+  function openRankModal() {
+    rankOpen = true;
+    rankModal.classList.remove('hidden');
+    refreshRanking();
+  }
+
+  function closeRankModal() {
+    rankOpen = false;
+    rankModal.classList.add('hidden');
+  }
+
+  async function submitScore(finalPts) {
+    const lv = currentLevel();
+    const loggedIn = !!(sb && currentUser);
+    const nick = loggedIn ? (currentNickname || '플레이어') : '게스트';
+    const nowIso = new Date().toISOString();
+    saveLocalScore({
+      nickname: nick,
+      score: Math.max(0, Math.round(finalPts)),
+      level: lv,
+      best_combo: Math.max(1, maxCombo),
+      date: nowIso,
+      ts: Date.now(),
+      me: true
+    });
+
+    if (finalPts <= 0) {
+      return { saved: 'local', text: '0점은 랭킹에 올라가지 않아요. 다음 판에서 멋진 점수를!' };
+    }
+
+    if (loggedIn) {
+      try {
+        const payload = {
+          user_id: currentUser.id,
+          nickname: currentNickname || '플레이어',
+          score: Math.min(MAX_SCORE, Math.max(0, Math.round(finalPts))),
+          level: lv,
+          best_combo: Math.max(1, maxCombo)
+        };
+        const { error } = await sb.from('scores').insert(payload);
+        if (!error) {
+          if (rankOpen) refreshRanking();
+          return { saved: 'online', text: '전체 랭킹에 기록했어요! 🏆' };
+        }
+        console.warn('score insert failed:', error.message);
+        return { saved: 'local', text: '이 기기 랭킹에 저장했어요 (서버에는 못 올렸어요)' };
+      } catch (e) {
+        return { saved: 'local', text: '이 기기 랭킹에 저장했어요 (서버에는 못 올렸어요)' };
+      }
+    }
+    return {
+      saved: 'local',
+      text: (sb && sbReady)
+        ? '이 기기 랭킹에 저장했어요 · 로그인하면 전체 랭킹에 올라가요'
+        : '이 기기 랭킹에 저장했어요'
+    };
+  }
+
+  /* ============================================================
+     Buttons & events
+     ============================================================ */
+  document.getElementById('startBtn').addEventListener('click', () => { unlockAudio(); startNewGame(); });
+  document.getElementById('retryBtn').addEventListener('click', () => { unlockAudio(); startNewGame(); });
   document.getElementById('resumeBtn').addEventListener('click', togglePause);
-  document.getElementById('restartBtn').addEventListener('click', () => { getAudio(); startNewGame(); });
-  document.getElementById('hintBtn').addEventListener('click', () => { getAudio(); showHint(); });
+  document.getElementById('restartBtn').addEventListener('click', () => { unlockAudio(); startNewGame(); });
+  document.getElementById('hintBtn').addEventListener('click', () => { unlockAudio(); showHint(); });
   document.getElementById('dropBtn').addEventListener('click', () => {
     if (!running || paused || gameOver) return;
-    getAudio();
+    unlockAudio();
     dropElapsed = 0;
     spawnBlock();
     playDropSound();
@@ -1309,12 +2398,35 @@
     soundOn = !soundOn;
     localStorage.setItem(SOUND_KEY, soundOn ? '1' : '0');
     updateSoundBtn();
-    if (soundOn) playSelectSound(2);
+    if (soundOn) { unlockAudio(); playSelectSound(3); }
   });
 
-  // Init visual state
+  authBtn.addEventListener('click', openAuthModal);
+  authClose.addEventListener('click', closeAuthModal);
+  authLater.addEventListener('click', closeAuthModal);
+  authModal.addEventListener('click', e => { if (e.target === authModal) closeAuthModal(); });
+  tabLogin.addEventListener('click', () => { setAuthMode('login'); syncAuthModal(); });
+  tabSignup.addEventListener('click', () => { setAuthMode('signup'); syncAuthModal(); });
+  authSubmit.addEventListener('click', doAuthSubmit);
+  authPw.addEventListener('keydown', e => { if (e.key === 'Enter') doAuthSubmit(); });
+  authEmail.addEventListener('keydown', e => { if (e.key === 'Enter') doAuthSubmit(); });
+  logoutBtn.addEventListener('click', doLogout);
+
+  rankBtn.addEventListener('click', openRankModal);
+  overRankBtn.addEventListener('click', openRankModal);
+  rankClose.addEventListener('click', closeRankModal);
+  rankCloseBtn.addEventListener('click', closeRankModal);
+  rankModal.addEventListener('click', e => { if (e.target === rankModal) closeRankModal(); });
+  rankRefresh.addEventListener('click', refreshRanking);
+
+  /* ============================================================
+     Init
+     ============================================================ */
   updateSoundBtn();
   updateStats();
+  renderSelection();
+  updateAuthUI();
+  initBackend();
 })();
 </script>
 </body>
