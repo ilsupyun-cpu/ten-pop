@@ -315,6 +315,24 @@
     transform: scale(1.03);
     box-shadow: 0 0 16px rgba(226, 170, 80, 0.45);
   }
+  .sum-pill.ultra {
+    background: linear-gradient(90deg, #ede9fe, #ddd6fe);
+    border-color: #a78bfa;
+    color: #4c1d95;
+    transform: scale(1.03);
+    box-shadow: 0 0 16px rgba(124, 58, 237, 0.4);
+  }
+  .sum-pill.warn {
+    background: #fdeeee;
+    border-color: #f0a3a3;
+    color: #8f2f2f;
+  }
+  /* 자동계산 아이템 10초 창이 켜져 있고 아직 아무 블럭도 안 골랐을 때 */
+  .sum-pill.calc-on {
+    background: linear-gradient(90deg, #e7f7ee, #fdf3d0);
+    border-color: #b7d8b6;
+    color: #2c5a44;
+  }
 
   .drop-meter {
     width: 96px;
@@ -624,6 +642,46 @@
     filter: brightness(1.04) drop-shadow(0 0 3px rgba(100, 116, 139, 0.35));
     z-index: 8;
   }
+  /* 자동계산 아이템(10초)이 켜져 있을 때만: 합이 10의 배수로 맞으면 블럭이 바로 축하 색으로 빛남 */
+  .tile.selected.sum-exact .tile-face {
+    background: linear-gradient(180deg, #c6f6d5 0%, #86efac 100%);
+    color: #14532d;
+    outline: 3.5px solid #16a34a;
+    outline-offset: -1.5px;
+    box-shadow: 0 0 0 2px rgba(134, 239, 172, 0.85), 0 0 18px rgba(22, 163, 74, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+    filter: none;
+    animation: calcPulse10 0.5s ease-in-out infinite alternate;
+  }
+  .tile.selected.sum-super .tile-face {
+    background: linear-gradient(180deg, #fef08a 0%, #fcd34d 100%);
+    color: #78350f;
+    outline: 3.5px solid #d97706;
+    outline-offset: -1.5px;
+    box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.85), 0 0 20px rgba(217, 119, 6, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+    filter: none;
+    animation: calcPulse20 0.5s ease-in-out infinite alternate;
+  }
+  .tile.selected.sum-ultra .tile-face {
+    background: linear-gradient(180deg, #e9d5ff 0%, #c4b5fd 100%);
+    color: #4c1d95;
+    outline: 3.5px solid #7c3aed;
+    outline-offset: -1.5px;
+    box-shadow: 0 0 0 2px rgba(196, 181, 253, 0.85), 0 0 22px rgba(124, 58, 237, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+    filter: none;
+    animation: calcPulse30 0.5s ease-in-out infinite alternate;
+  }
+  @keyframes calcPulse10 { from { transform: scale(1.04); } to { transform: scale(1.09); } }
+  @keyframes calcPulse20 { from { transform: scale(1.05); } to { transform: scale(1.11); } }
+  @keyframes calcPulse30 { from { transform: scale(1.06); } to { transform: scale(1.13); } }
+  .tile.selected.sum-exact .tile-num,
+  .tile.selected.sum-super .tile-num,
+  .tile.selected.sum-ultra .tile-num { text-shadow: none; }
+  /* 자동계산 켜짐 + 3칸 이상인데 10의 배수가 아닐 때: 부드러운 코랄 점선 링으로 위험 알림 */
+  .tile.selected.sum-warn .tile-face {
+    outline: 3px dashed #f07167;
+    outline-offset: -1.5px;
+    filter: brightness(1.03) drop-shadow(0 0 3px rgba(240, 113, 103, 0.35));
+  }
 
   .tile.hint .tile-face {
     animation: hintPulse 0.75s ease-in-out infinite alternate;
@@ -766,11 +824,14 @@
     100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2); }
   }
 
-  /* Bottom action buttons */
+  /* Bottom action buttons — 힌트 · 자동계산 · 블럭 내리기 · 새 게임 (390px에서 4칼럼 균형) */
   .bottom-actions {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 8px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .bottom-actions.has-3 {
+    grid-template-columns: repeat(3, 1fr);
   }
 
   .act-btn {
@@ -780,15 +841,17 @@
     background: rgba(255, 255, 255, 0.88);
     color: var(--ink);
     font-family: var(--font-ui);
-    font-size: 14px;
+    font-size: 12.5px;
     font-weight: 400;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 3px;
+    padding: 0 2px;
+    white-space: nowrap;
     box-shadow: 0 3px 0 #ded6c9;
     cursor: pointer;
-    transition: transform 0.09s ease, background 0.12s ease;
+    transition: transform 0.09s ease, background 0.12s ease, box-shadow 0.12s ease;
   }
   .act-btn:active {
     transform: translateY(2px);
@@ -804,6 +867,35 @@
     box-shadow: 0 1px 0 #d9927c;
   }
   .act-btn.hidden { display: none; }
+
+  /* 자동계산 아이템 버튼 — 한 판에 1번, 10초 동안만 합계·정답 색을 보여 줌 */
+  .act-btn.calc {
+    border-color: #a9d9b9;
+    background: linear-gradient(180deg, #f2fbf4 0%, #e2f5e9 100%);
+    color: #22623f;
+    box-shadow: 0 3px 0 #a9d4b3;
+  }
+  .act-btn.calc:active { box-shadow: 0 1px 0 #a9d4b3; }
+  .act-btn.calc.active {
+    border-color: #e0c06a;
+    background: linear-gradient(180deg, #fff8d9 0%, #c9f2d8 100%);
+    color: #1f5a3a;
+    animation: calcBtnGlow 0.9s ease-in-out infinite alternate;
+    cursor: default;
+  }
+  @keyframes calcBtnGlow {
+    from { box-shadow: 0 3px 0 #b9c98a, 0 0 0 2px rgba(134, 239, 172, 0.55), 0 0 10px rgba(250, 204, 21, 0.35); }
+    to { box-shadow: 0 3px 0 #b9c98a, 0 0 0 3px rgba(134, 239, 172, 0.9), 0 0 20px rgba(250, 204, 21, 0.65); }
+  }
+  .act-btn.calc.depleted,
+  .act-btn.calc:disabled:not(.active) {
+    background: #f1eee9;
+    border-color: #e0dad0;
+    color: #8a93a0;
+    box-shadow: 0 3px 0 #e2dcd2;
+    cursor: default;
+    animation: none;
+  }
 
   /* Overlays */
   .overlay {
@@ -2224,8 +2316,9 @@
       </div>
     </div>
 
-    <div class="bottom-actions">
+    <div class="bottom-actions" id="bottomActions">
       <button class="act-btn" id="hintBtn" type="button">💡 힌트</button>
+      <button class="act-btn calc" id="calcBtn" type="button" aria-pressed="false">자동계산 1</button>
       <button class="act-btn primary" id="dropBtn" type="button">⬇️ 블럭 내리기</button>
       <button class="act-btn" id="restartBtn" type="button">↻ 새 게임</button>
     </div>
@@ -2339,6 +2432,7 @@
       <div class="how-item"><span class="how-num" style="--hb:#fce6f2;--hf:#8c3c6b">2</span><span>3칸 이상 연속 오선택 배수 감점</span></div>
       <div class="how-item"><span class="how-num" style="--hb:#e6f7e9;--hf:#2e6e44">3</span><span>같이 하기 각자 점수</span></div>
       <div class="how-item"><span class="how-num" style="--hb:#ffe1cc;--hf:#6b3320">4</span><span>따로 하기: 내가 없앤 블럭이 상대 보드로 날아가는 1:1 대결!</span></div>
+      <div class="how-item"><span class="how-num" style="--hb:#e4f6e9;--hf:#22623f">5</span><span>자동계산 아이템: 한 판에 1번, 10초 동안만 합계·10의 배수 색을 보여 줘요</span></div>
     </div>
     <button class="modal-btn ghost" id="howCloseBtn" type="button">닫기</button>
   </div>
@@ -2453,6 +2547,12 @@
   let maxCombo = 0;
   let lastClearAt = 0;
   let missStreak = 0; // 연속 실수 횟수 (1·2칸 실수는 늘지 않음, 유효 클리어·새 판마다 0)
+
+  // 자동계산 아이템: 한 판에 1번, 누르면 10초 동안만 합계·(N 더!)·10의 배수 색을 보여 준다.
+  // 평소에는 머리로 계산하는 퍼즐(정답 스포일러 없음).
+  const CALC_ITEM_MS = 10000;
+  let calcItemLeft = 1;
+  let calcItemActiveUntil = 0;
 
   let running = false;
   let paused = false;
@@ -2578,6 +2678,8 @@
   const coopLeaveBtn = document.getElementById('coopLeaveBtn');
   const dropBtnEl = document.getElementById('dropBtn');
   const restartBtnEl = document.getElementById('restartBtn');
+  const calcBtn = document.getElementById('calcBtn');
+  const bottomActionsEl = document.getElementById('bottomActions');
   const overTitle = document.getElementById('overTitle');
   const overMyLabel = document.getElementById('overMyLabel');
   const coopResult = document.getElementById('coopResult');
@@ -2767,6 +2869,18 @@
     tone({ freq: 1046.5, dur: 0.16, type: 'sine', gain: 0.1 });
     tone({ freq: 1318.5, dur: 0.2, type: 'sine', gain: 0.09, delay: 0.08 });
     tone({ freq: 1568, dur: 0.24, type: 'sine', gain: 0.07, delay: 0.16 });
+  }
+
+  // 자동계산 아이템: 켜질 때 반짝이는 차임, 10초가 끝날 때 부드러운 종료음
+  function playCalcItemOnSound() {
+    tone({ freq: 783.99, dur: 0.12, type: 'triangle', gain: 0.14 });
+    tone({ freq: 1046.5, dur: 0.15, type: 'sine', gain: 0.12, delay: 0.065 });
+    tone({ freq: 1318.5, dur: 0.22, type: 'sine', gain: 0.11, delay: 0.13 });
+    sparkle(0.19, 3, 0.055);
+  }
+  function playCalcItemOffSound() {
+    tone({ freq: 659.25, dur: 0.14, type: 'sine', gain: 0.09 });
+    tone({ freq: 440, dur: 0.22, type: 'sine', gain: 0.07, delay: 0.1 });
   }
 
   function playLevelUpSound() {
@@ -3039,6 +3153,7 @@
     }
     updateCoopHud();
     updateMenuUI();
+    updateCalcItemBtn();
   }
 
   function spawnFxAtTile(tile, color, mult) {
@@ -3162,32 +3277,106 @@
     return '#86efac';
   }
 
-  function renderSelection() {
-    // 정답 스포일러 금지: 선택 중에는 합계·"N 더!"·정답/오답 색 변화를 절대 보여 주지 않는다.
-    // 합이 10의 배수인지 아닌지는 손가락을 떼는 순간에만 드러난다 (머리로 계산하는 퍼즐!).
+  /* ---------- 자동계산 아이템 (한 판 1번 · 10초) ---------- */
+  function isCalcItemActive() {
+    return calcItemActiveUntil > 0 && Date.now() < calcItemActiveUntil;
+  }
 
-    // Remove old selection styles — 모든 선택 블럭은 똑같은 차분한 슬레이트 블루 링 하나만.
+  function currentMissStreak() {
+    if (mode === 'coop' && coop.active) {
+      const e = coop.scores && coop.scores[sessionPid];
+      return e ? Math.max(0, Number(e.missStreak) || 0) : 0;
+    }
+    return Math.max(0, Number(missStreak) || 0);
+  }
+
+  function updateCalcItemBtn() {
+    if (!calcBtn) return;
+    const now = Date.now();
+    const active = calcItemActiveUntil > 0 && now < calcItemActiveUntil;
+    const remainSec = active ? Math.max(1, Math.ceil((calcItemActiveUntil - now) / 1000)) : 0;
+    const depleted = !active && calcItemLeft <= 0;
+    calcBtn.classList.toggle('active', active);
+    calcBtn.classList.toggle('depleted', depleted);
+    calcBtn.disabled = active || depleted || !running || gameOver || paused;
+    calcBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    let label;
+    if (active) label = `계산 ${remainSec}s`;
+    else if (calcItemLeft > 0) label = '자동계산 1';
+    else label = '계산 0';
+    if (calcBtn.dataset.label !== label) {
+      calcBtn.dataset.label = label;
+      calcBtn.textContent = label;
+    }
+  }
+
+  function resetCalcItem() {
+    calcItemLeft = 1;
+    calcItemActiveUntil = 0;
+    updateCalcItemBtn();
+  }
+
+  function activateCalcItem() {
+    if (!running || paused || gameOver) return;
+    if (calcItemLeft <= 0 || isCalcItemActive()) return;
+    calcItemLeft -= 1;
+    calcItemActiveUntil = Date.now() + CALC_ITEM_MS;
+    if (soundOn) playCalcItemOnSound();
+    updateCalcItemBtn();
+    renderSelection();
+  }
+
+  function expireCalcItem() {
+    if (calcItemActiveUntil === 0) return;
+    calcItemActiveUntil = 0;
+    if (soundOn) playCalcItemOffSound();
+    updateCalcItemBtn();
+    renderSelection();
+  }
+
+  // 자동계산 창이 켜져 있을 때만 쓰는 합계 판정: 10 → exact(민트), 20 → super(골드), 30+ → ultra(바이올렛)
+  function selectionTier(sum) {
+    if (sum >= 30 && sum % 10 === 0) return 'ultra';
+    if (sum === 20) return 'super';
+    if (sum === 10) return 'exact';
+    return 'under';
+  }
+
+  function renderSelection() {
+    // 평소에는 정답 스포일러 금지: 합계·"N 더!"·정답/오답 색 변화를 절대 보여 주지 않는다.
+    // 자동계산 아이템이 켜진 10초 동안에만 합계와 10의 배수 색을 보여 준다 (머리로 계산하는 퍼즐 + 아이템).
+    const calcOn = isCalcItemActive();
+    const sum = selected.reduce((a, t) => a + t.val, 0);
+    const kind = calcOn ? selectionTier(sum) : 'under';
+    const stateCls = kind === 'exact' ? 'sum-exact' : kind === 'super' ? 'sum-super' : kind === 'ultra' ? 'sum-ultra' : 'sum-under';
+    const warnOn = calcOn && kind === 'under' && selected.length >= 3;
+
+    // Remove old selection styles — 모든 선택 블럭은 기본적으로 차분한 슬레이트 블루 링 하나만.
     tilesLayer.querySelectorAll('.tile.selected').forEach(el => {
-      el.classList.remove('selected', 'sum-exact', 'sum-super', 'sum-under');
+      el.classList.remove('selected', 'sum-exact', 'sum-super', 'sum-ultra', 'sum-under', 'sum-warn');
     });
 
     selected.forEach(t => {
-      if (t.el) t.el.classList.add('selected');
+      if (!t.el) return;
+      t.el.classList.add('selected');
+      if (calcOn && kind !== 'under') t.el.classList.add(stateCls);
+      else if (warnOn) t.el.classList.add('sum-warn');
     });
 
-    // Update SVG connector line — neutral slate (no spoiler color)
+    // Update SVG connector line — neutral slate by default; tier color only while 자동계산 is on
     pathSvg.innerHTML = '';
     if (selected.length >= 2) {
       const pts = selected.map(t => `${(t.c + 0.5) * 100},${(t.r + 0.5) * 100}`).join(' ');
+      const stroke = (calcOn && kind === 'exact') ? '#16a34a' : (calcOn && kind === 'super') ? '#d97706' : (calcOn && kind === 'ultra') ? '#7c3aed' : '#64748b';
 
       const glow = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
       glow.setAttribute('points', pts);
       glow.setAttribute('fill', 'none');
-      glow.setAttribute('stroke', '#64748b');
-      glow.setAttribute('stroke-width', '20');
+      glow.setAttribute('stroke', stroke);
+      glow.setAttribute('stroke-width', (calcOn && kind !== 'under') ? '24' : '20');
       glow.setAttribute('stroke-linecap', 'round');
       glow.setAttribute('stroke-linejoin', 'round');
-      glow.setAttribute('opacity', '0.25');
+      glow.setAttribute('opacity', (calcOn && kind !== 'under') ? '0.4' : '0.25');
       pathSvg.appendChild(glow);
 
       const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
@@ -3201,13 +3390,40 @@
       pathSvg.appendChild(line);
     }
 
-    // Update live status pill — only a calm tile count, never the sum or a hint of right/wrong.
-    sumPill.classList.remove('under', 'exact', 'super', 'selecting');
+    // Update live status pill — calm tile count normally; live sum only while 자동계산 is active.
+    sumPill.classList.remove('under', 'exact', 'super', 'ultra', 'warn', 'calc-on', 'selecting');
     if (selected.length === 0) {
-      sumPill.textContent = '이어서 합이 10의 배수가 되게!';
-    } else {
+      if (calcOn) {
+        sumPill.textContent = '자동계산 ON! 10의 배수로 팡!';
+        sumPill.classList.add('calc-on');
+      } else {
+        sumPill.textContent = '이어서 합이 10의 배수가 되게!';
+      }
+    } else if (!calcOn) {
       sumPill.textContent = `${selected.length}칸 선택 중`;
       sumPill.classList.add('selecting');
+    } else {
+      const expr = selected.length > 4
+        ? selected.slice(0, 4).map(t => t.val).join(' + ') + ' + …'
+        : selected.map(t => t.val).join(' + ');
+      if (kind === 'exact') {
+        sumPill.textContent = '10 완성! 팡!';
+        sumPill.classList.add('exact');
+      } else if (kind === 'super') {
+        sumPill.textContent = '20 완성! ×2!';
+        sumPill.classList.add('super');
+      } else if (kind === 'ultra') {
+        sumPill.textContent = `${sum} 완성! ×${sum / 10} 팡!`;
+        sumPill.classList.add('ultra');
+      } else if (selected.length >= 3) {
+        const pen = 5 * (currentMissStreak() + 1);
+        sumPill.textContent = `${expr} = ${sum} · 놓으면 -${pen}`;
+        sumPill.classList.add('warn');
+      } else {
+        const need = 10 - (sum % 10);
+        sumPill.textContent = selected.length >= 2 ? `${expr} = ${sum} (${need} 더!)` : `${expr} (${need} 더!)`;
+        sumPill.classList.add('under');
+      }
     }
     scheduleSendSelecting();
   }
@@ -3285,7 +3501,7 @@
         spawnFxAtTile(t, fxColor, mult);
         if (grid[t.r][t.c] === t) grid[t.r][t.c] = null;
         if (t.el) {
-          t.el.classList.remove('selected', 'sum-exact', 'sum-super', 'sum-under');
+          t.el.classList.remove('selected', 'sum-exact', 'sum-super', 'sum-ultra', 'sum-under', 'sum-warn');
           if (tierCls) t.el.classList.add(tierCls);
           t.el.classList.add('clearing');
           const elRef = t.el;
@@ -3641,8 +3857,9 @@
 
   // ↻ 새 게임 버튼은 혼자 하기에서만 보여 준다 (같이 하기 방에 있는 동안 숨김).
   function updateRestartBtn() {
-    if (!restartBtnEl) return;
-    restartBtnEl.classList.toggle('hidden', !!coop.active);
+    if (restartBtnEl) restartBtnEl.classList.toggle('hidden', !!coop.active);
+    if (bottomActionsEl) bottomActionsEl.classList.toggle('has-3', !!coop.active);
+    updateCalcItemBtn();
   }
 
   function updateCoopHud() {
@@ -3791,7 +4008,7 @@
     for (const o of removed) {
       if (o.el) {
         const el = o.el;
-        el.classList.remove('selected', 'sum-exact', 'sum-super', 'sum-under', 'hint', 'p-selected');
+        el.classList.remove('selected', 'sum-exact', 'sum-super', 'sum-ultra', 'sum-under', 'sum-warn', 'hint', 'p-selected');
         if (removedTier) el.classList.add(removedTier);
         el.classList.add('clearing');
         setTimeout(() => el.remove(), 320);
@@ -4357,6 +4574,7 @@
     if (gameOver) return;
     gameOver = true;
     running = false;
+    calcItemActiveUntil = 0;
     dragging = false;
     selected = [];
     renderSelection();
@@ -4794,6 +5012,7 @@
     dragging = false;
     activePointerId = null;
     selected = [];
+    resetCalcItem();
     if (!keepBoard) {
       grid = emptyGrid();
       tilesLayer.innerHTML = '';
@@ -4892,6 +5111,7 @@
     if (gameOver) return;
     gameOver = true;
     running = false;
+    calcItemActiveUntil = 0;
     dragging = false;
     selected = [];
     renderSelection();
@@ -5199,6 +5419,12 @@
     const dt = Math.min(200, ts - lastFrame);
     lastFrame = ts;
 
+    // 자동계산 아이템: 10초 창이 끝나면(또는 판이 끝나면) 즉시 평소의 스포일러 없는 선택 표시로 돌아간다.
+    if (calcItemActiveUntil > 0) {
+      if (gameOver || Date.now() >= calcItemActiveUntil) expireCalcItem();
+      else updateCalcItemBtn();
+    }
+
     if (!paused && !gameOver) {
       if (mode === 'coop' && coop.active) {
         updateCoopTimerHud();
@@ -5260,6 +5486,7 @@
     dragging = false;
     activePointerId = null;
     selected = [];
+    resetCalcItem();
     grid = emptyGrid();
     tilesLayer.innerHTML = '';
     fxLayer.innerHTML = '';
@@ -5319,6 +5546,7 @@
     }
     gameOver = true;
     running = false;
+    calcItemActiveUntil = 0;
     dragging = false;
     selected = [];
     renderSelection();
@@ -5436,6 +5664,7 @@
     pauseOverlay.classList.toggle('hidden', !paused);
     pauseBtn.textContent = paused ? '▶' : '⏸';
     if (!paused) lastFrame = 0;
+    updateCalcItemBtn();
   }
 
   /* ============================================================
@@ -5664,6 +5893,7 @@
     homeConfirmModal.classList.add('hidden');
     pauseBtn.textContent = '⏸';
     document.body.classList.add('menu-open');
+    resetCalcItem();
     updateMenuUI();
     updateNickUI();
     updateSoundBtn();
@@ -5956,6 +6186,7 @@
   document.getElementById('resumeBtn').addEventListener('click', togglePause);
   document.getElementById('restartBtn').addEventListener('click', () => { unlockAudio(); requestRestart(); });
   document.getElementById('hintBtn').addEventListener('click', () => { unlockAudio(); showHint(); });
+  if (calcBtn) calcBtn.addEventListener('click', () => { unlockAudio(); activateCalcItem(); });
   document.getElementById('dropBtn').addEventListener('click', () => {
     if (!running || paused || gameOver) return;
     unlockAudio();
