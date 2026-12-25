@@ -1015,8 +1015,8 @@
      온라인 로그인 + 전체 실시간 랭킹이 자동으로 켜집니다.
      비어 있으면 이 기기(localStorage) 랭킹으로 동작합니다.
      ============================================================ */
-  const SUPABASE_URL = "";
-  const SUPABASE_ANON_KEY = "";
+  const SUPABASE_URL = "https://wyumrabbxtuhhcsaknqn.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_wDLheEWGx-_QUZx45kxQ7Q_Rrp2PS8O";
   const SUPABASE_CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
 
   const COLS = 6;
@@ -2029,6 +2029,16 @@
     } catch (e) {}
   }
 
+  function isMissingTableError(err) {
+    const m = String((err && (err.message || err.details || err.hint)) || '').toLowerCase();
+    const code = String((err && (err.code || err.status)) || '');
+    return code === '42P01' || code === 'PGRST205' || m.includes('does not exist') || m.includes('could not find the table') || m.includes('schema cache') || m.includes('relation');
+  }
+
+  function schemaMissingText() {
+    return '서버 표가 아직 없어요 — 이 기기 랭킹 표시 중 · Supabase SQL(supabase-schema.sql)을 실행하면 전체 랭킹이 켜져요';
+  }
+
   function authErrorText(err) {
     const m = String((err && (err.message || err.error_description || err.msg)) || '').toLowerCase();
     if (m.includes('invalid login credentials')) return '이메일이나 비밀번호가 올바르지 않아요.';
@@ -2305,7 +2315,11 @@
       }
     } catch (err) {
       if (token !== rankToken) return;
-      renderLocalRanking('서버에 닿지 못해 이 기기 랭킹을 보여 드려요');
+      if (isMissingTableError(err)) {
+        renderLocalRanking(schemaMissingText());
+      } else {
+        renderLocalRanking('서버에 닿지 못해 이 기기 랭킹을 보여 드려요');
+      }
     }
   }
 
@@ -2365,6 +2379,9 @@
           return { saved: 'online', text: '전체 랭킹에 기록했어요! 🏆' };
         }
         console.warn('score insert failed:', error.message);
+        if (isMissingTableError(error)) {
+          return { saved: 'local', text: '이 기기 랭킹에 저장했어요 (서버 점수 표 설정이 아직 필요해요)' };
+        }
         return { saved: 'local', text: '이 기기 랭킹에 저장했어요 (서버에는 못 올렸어요)' };
       } catch (e) {
         return { saved: 'local', text: '이 기기 랭킹에 저장했어요 (서버에는 못 올렸어요)' };
@@ -2427,6 +2444,34 @@
   renderSelection();
   updateAuthUI();
   initBackend();
+
+  // 진단용(테스트 빌드에서만): ?test=1 이면 내부 상태를 읽고 시험할 수 있는 핸들을 엽니다.
+  if (location.search.indexOf('test=1') !== -1) {
+    window.__tenpopTest = {
+      errors: [],
+      tiles() { return grid.map((row, r) => row.map((t, c) => t ? `${r},${c}:${t.val}` : null).filter(Boolean)); },
+      state() { return { score: score, best: best, running: running, gameOver: gameOver, combo: combo, maxCombo: maxCombo, level: currentLevel(), sbReady: sbReady, loggedIn: !!currentUser, nickname: currentNickname }; },
+      selectCells(cells) {
+        selected = cells.map(function (rc) { return grid[rc[0]] ? grid[rc[0]][rc[1]] : null; }).filter(Boolean);
+        renderSelection();
+        return {
+          pill: sumPill.textContent,
+          cls: sumPill.className,
+          sum: selected.reduce(function (a, t) { return a + t.val; }, 0),
+          strokes: Array.prototype.map.call(pathSvg.querySelectorAll('polyline'), function (p) { return p.getAttribute('stroke'); }),
+          selectedCls: Array.prototype.map.call(tilesLayer.querySelectorAll('.tile.selected'), function (e) { return e.className; })
+        };
+      },
+      finish() { finishSelection(); return { score: score, combo: combo, maxCombo: maxCombo, level: currentLevel(), pill: sumPill.textContent, pillCls: sumPill.className }; },
+      hint() { showHint(); return sumPill.textContent + ' [' + sumPill.className + ']'; },
+      gameOver() { triggerGameOver(); return { score: score, text: overSaveNote.textContent }; },
+      localScores() { return getLocalScores(); },
+      authMode(m) { setAuthMode(m); syncAuthModal(); return authMode; },
+      modalState() { return { authHidden: authModal.classList.contains('hidden'), formHidden: authFormWrap.classList.contains('hidden'), note: authNote.textContent, noteHidden: authNote.classList.contains('hidden'), title: authTitle.textContent, error: authError.textContent }; }
+    };
+    window.addEventListener('error', function (ev) { window.__tenpopTest.errors.push(String(ev.message)); });
+    window.addEventListener('unhandledrejection', function (ev) { window.__tenpopTest.errors.push('rejection: ' + String(ev.reason)); });
+  }
 })();
 </script>
 </body>
