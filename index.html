@@ -3656,7 +3656,6 @@
     return sbLoadPromise;
   }
 
-  let backendPromise = null;
   function initBackend() {
     if (backendPromise) return backendPromise;
     backendPromise = (async () => {
