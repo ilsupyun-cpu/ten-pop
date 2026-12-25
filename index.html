@@ -1661,6 +1661,50 @@
     text-align: center;
     height: 52px;
   }
+  /* 방 만들기: 4자리 방 번호 직접 입력 + 랜덤 */
+  .coop-code-entry {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+  }
+  #coopCreateCodeInput {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    font-family: var(--font-display);
+    font-size: 25px;
+    letter-spacing: 0.22em;
+    text-indent: 0.22em;
+    text-align: center;
+    height: 50px;
+  }
+  .coop-code-entry input:focus {
+    border-color: #9c8ad0;
+    box-shadow: 0 0 0 3px rgba(150, 131, 207, 0.18);
+    outline: none;
+  }
+  .coop-rand-btn {
+    flex: none;
+    height: 50px;
+    padding: 0 14px;
+    border: 1.5px solid #cfc3f0;
+    border-radius: 12px;
+    background: #f4f0fc;
+    color: #5b4a94;
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    font-weight: 400;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .coop-rand-btn:active { transform: scale(0.97); }
+  .coop-create-link { margin-top: -2px; }
+  .coop-create-link.hidden { display: none; }
   #coopStartBtn {
     background: linear-gradient(180deg, #bfe5cb, #9dd3b3);
     color: #1f5136;
@@ -2523,8 +2567,15 @@
         <button class="coop-tab" id="coopTabJoin" type="button" role="tab" aria-selected="false">방 들어가기</button>
       </div>
       <div class="coop-create-pane" id="coopCreatePane">
-        <button class="modal-btn primary" id="coopCreateBtn" type="button">방 만들기</button>
-        <div class="modal-sub">4자리 방 코드와 링크가 만들어져요.<br>친구에게 링크를 보내면 바로 들어올 수 있어요!</div>
+        <div class="field">방 번호 (4자리 숫자) — 직접 정할 수 있어요
+          <div class="coop-code-entry">
+            <input id="coopCreateCodeInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="예: 1010" autocomplete="off" enterkeyhint="done" aria-label="방 번호 4자리">
+            <button class="coop-rand-btn" id="coopRandomBtn" type="button">랜덤</button>
+          </div>
+        </div>
+        <div class="coop-link-text coop-create-link hidden" id="coopCreateLinkPreview"></div>
+        <button class="modal-btn primary" id="coopCreateBtn" type="button">방 열기</button>
+        <div class="modal-sub">번호를 직접 정하거나 랜덤으로 열 수 있어요.<br>친구에게 번호나 링크를 보내면 바로 들어올 수 있어요!</div>
       </div>
       <div class="coop-join-pane hidden" id="coopJoinPane">
         <label class="field">방 코드 (4자리 숫자)
@@ -2674,7 +2725,9 @@
   } catch (e) {}
   let mode = 'solo'; // 'solo' | 'coop' | 'versus'
   let roomMode = 'coop'; // 'coop' | 'versus' — current room kind (같이 하기 / 따로 하기)
-  const sessionPid = makePlayerId(); // per page-load id used inside a co-op room
+  // 방에 있는 동안 페이지가 새로고침되면(모바일 앱 전환 후 탭 재로드) 같은 방에 다시 붙을 수 있도록
+  // sessionStorage에 보관한 pid를 그대로 다시 쓴다 (presence key가 같아져 상대가 '나감'으로 오인하지 않음).
+  let sessionPid = makePlayerId(); // per page-load id used inside a co-op room
   let coop = createCoopState();
   let coopModalTab = 'create';
   let partnerSelTimer = null;
@@ -2810,6 +2863,9 @@
   const coopCreatePane = document.getElementById('coopCreatePane');
   const coopJoinPane = document.getElementById('coopJoinPane');
   const coopCreateBtn = document.getElementById('coopCreateBtn');
+  const coopCreateCodeInput = document.getElementById('coopCreateCodeInput');
+  const coopRandomBtn = document.getElementById('coopRandomBtn');
+  const coopCreateLinkPreview = document.getElementById('coopCreateLinkPreview');
   const coopCodeInput = document.getElementById('coopCodeInput');
   const coopJoinBtn = document.getElementById('coopJoinBtn');
   const coopNetNote = document.getElementById('coopNetNote');
@@ -3885,6 +3941,7 @@
       spawnInterval: 3400,
       nextSpawnAt: 0,
       joinTimer: null,
+      partnerDropTimer: null,
       selTimer: null,
       selSentAt: 0,
       lastSelKey: '',
@@ -4244,50 +4301,149 @@
     return m || {};
   }
 
+  /* ---------- 지금 들어가 있는 방 기억 (카톡에 번호 알려주고 돌아오기 / 탭 새로고침) ---------- */
+  // 카톡으로 전환하며 iOS Safari가 탭을 다시 불러와도 방장/손님·방 번호·제한 시간이
+  // 그대로 살아 있도록 sessionStorage에 보관한다. 사용자가 직접 나갈 때만 지운다.
+  const ACTIVE_ROOM_KEY = 'tenpop_active_room_v1';
+  const ACTIVE_ROOM_MAX_AGE = 20 * 60 * 1000;
+  const PARTNER_DROP_GRACE_MS = 6000;
+
+  function readActiveRoomRaw() {
+    try {
+      const raw = sessionStorage.getItem(ACTIVE_ROOM_KEY);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      return (obj && typeof obj === 'object') ? obj : null;
+    } catch (e) { return null; }
+  }
+
+  function readActiveRoom() {
+    const obj = readActiveRoomRaw();
+    if (!obj) return null;
+    const code = String(obj.code || '');
+    if (!/^\d{4}$/.test(code)) return null;
+    const joinedAt = Number(obj.joinedAt) || 0;
+    if (!joinedAt || Date.now() - joinedAt > ACTIVE_ROOM_MAX_AGE) {
+      clearActiveRoom();
+      return null;
+    }
+    return {
+      code,
+      mode: obj.mode === 'versus' ? 'versus' : 'coop',
+      isHost: !!obj.isHost,
+      durationSec: normalizeCoopDuration(obj.durationSec),
+      pid: (typeof obj.pid === 'string' && obj.pid.length >= 8) ? obj.pid : '',
+      joinedAt
+    };
+  }
+
+  function saveActiveRoom() {
+    if (!coop.active || !/^\d{4}$/.test(String(coop.code || ''))) return;
+    try {
+      const prev = readActiveRoomRaw();
+      let joinedAt = Date.now();
+      if (prev && String(prev.code) === coop.code && prev.pid === sessionPid && Number(prev.joinedAt) > 0) {
+        joinedAt = Number(prev.joinedAt);
+      }
+      sessionStorage.setItem(ACTIVE_ROOM_KEY, JSON.stringify({
+        code: coop.code,
+        mode: roomMode === 'versus' ? 'versus' : 'coop',
+        isHost: !!coop.isHost,
+        durationSec: coop.started ? normalizeCoopDuration(coop.durationSec) : normalizeCoopDuration(coopDurationSec),
+        pid: sessionPid,
+        joinedAt
+      }));
+    } catch (e) {}
+  }
+
+  function clearActiveRoom() {
+    try { sessionStorage.removeItem(ACTIVE_ROOM_KEY); } catch (e) {}
+  }
+
+  // 소켓이 죽은 채 돌아온 경우에도 leave가 영원히 기다리지 않도록 상한을 둔다.
+  function waitOrTimeout(promise, ms) {
+    return Promise.race([
+      Promise.resolve(promise).catch(() => {}),
+      new Promise(resolve => setTimeout(resolve, ms))
+    ]);
+  }
+
   async function leaveCoopChannel() {
     const ch = coop.channel;
     coop.channel = null;
     if (coop.joinTimer) { clearTimeout(coop.joinTimer); coop.joinTimer = null; }
     if (coop.vsBoardTimer) { clearTimeout(coop.vsBoardTimer); coop.vsBoardTimer = null; }
+    if (coop.partnerDropTimer) { clearTimeout(coop.partnerDropTimer); coop.partnerDropTimer = null; }
     coop.vsBoardPending = false;
     if (ch) {
-      try { await ch.untrack(); } catch (e) {}
+      try { await waitOrTimeout(ch.untrack(), 800); } catch (e) {}
       try {
-        if (sb && typeof sb.removeChannel === 'function') await sb.removeChannel(ch);
+        if (sb && typeof sb.removeChannel === 'function') await waitOrTimeout(sb.removeChannel(ch), 1500);
         else ch.unsubscribe();
       } catch (e) {}
     }
   }
 
+  // 방 연결 작업이 겹칠 때(나가기 직후 뒤늦게 끝나는 이전 join 등)를 막는 토큰.
+  let coopJoinToken = 0;
+
   async function leaveCoopRoom(notify) {
+    coopJoinToken++;
     const wasActive = coop.active;
-    if (notify && wasActive && coop.channel) sendCoop('leave', { pid: sessionPid, nick: myNick() });
+    if (notify && wasActive && coop.channel) {
+      try { sendCoop('leave', { pid: sessionPid, nick: myNick() }); } catch (e) {}
+    }
+    // notify=true는 사용자가 직접 나가는 경우(나가기·홈·닫기·혼자 하기 등)뿐이다 → 저장된 방도 지운다.
+    // 내부 정리(재연결·방 찾기 실패)는 notify=false로 부르고 저장된 방은 각자 판단해 지운다.
+    if (notify) clearActiveRoom();
     await leaveCoopChannel();
     coop = createCoopState();
     if ((mode === 'coop' || mode === 'versus') && (!running || gameOver)) mode = 'solo';
     updateCoopHud();
   }
 
-  function armGuestJoinTimeout(ch) {
+  function armGuestJoinTimeout(ch, ms) {
     if (coop.joinTimer) clearTimeout(coop.joinTimer);
     coop.joinTimer = setTimeout(() => {
       if (coop.channel === ch && coop.active && !coop.isHost && !coop.partner && !coop.started) {
         leaveCoopRoom(false).then(() => {
+          clearActiveRoom();
           setCoopTab('join');
           showCoopPane('choose');
           showCoopError('방을 찾지 못했어요. 코드를 확인하거나 인터넷 연결을 점검해 주세요.');
         });
       }
-    }, 8000);
+    }, ms || 8000);
   }
 
-  async function joinCoopChannel(code, isHost) {
+  // opts.keepState: 재연결 시 게임 진행 상태(보드 버전·점수·파트너 등)를 그대로 이어받는다.
+  // opts.rejoin:  앱 전환/새로고침 뒤의 재연결 (일시적인 연결 실패에 바로 내보내지 않는다).
+  async function joinCoopChannel(code, isHost, opts) {
+    opts = opts || {};
+    const kept = opts.keepState || null;
     await leaveCoopRoom(false);
+    const token = coopJoinToken;
     coop = createCoopState();
     coop.active = true;
     coop.code = code;
     coop.isHost = isHost;
     if (isHost) mode = roomMode;
+    if (kept) {
+      coop.started = !!kept.started;
+      coop.durationSec = kept.durationSec || 0;
+      coop.endAt = kept.endAt || 0;
+      coop.level = kept.level || 1;
+      coop.spawnInterval = kept.spawnInterval || 3400;
+      coop.nextSpawnAt = kept.nextSpawnAt || 0;
+      coop.version = kept.version || 0;
+      coop.scores = kept.scores || {};
+      coop.lobbyDurationSec = kept.lobbyDurationSec || coopDurationSec;
+      coop.lastTickSec = kept.lastTickSec || 0;
+      coop.partner = kept.partner || null;
+      coop.ghost = kept.ghost || null;
+      coop.vsBoard = kept.vsBoard || '';
+      mode = roomMode;
+    }
 
     let ch;
     try {
@@ -4297,7 +4453,7 @@
     } catch (e) {
       coop = createCoopState();
       showCoopError('방을 만들지 못했어요. 잠시 후 다시 시도해 주세요.');
-      return;
+      return false;
     }
     coop.channel = ch;
 
@@ -4309,40 +4465,60 @@
 
     return new Promise(resolve => {
       let settled = false;
-      const done = () => { if (!settled) { settled = true; resolve(); } };
+      let subscribedOnce = false;
+      const done = ok => { if (!settled) { settled = true; resolve(ok === undefined ? subscribedOnce : !!ok); } };
       try {
         ch.subscribe(async status => {
-          if (coop.channel !== ch) return;
+          if (coop.channel !== ch || token !== coopJoinToken) return;
           if (status === 'SUBSCRIBED') {
+            subscribedOnce = true;
+            coopReconnectAttempts = 0;
             try { await ch.track({ pid: sessionPid, nick: myNick(), host: isHost, joinedAt: Date.now() }); } catch (e) {}
+            if (coop.channel !== ch || token !== coopJoinToken) return;
             if (!isHost) {
               sendCoop('hello', { pid: sessionPid, nick: myNick() });
-              setTimeout(() => { if (coop.channel === ch && coop.active && !coop.partner) sendCoop('hello', { pid: sessionPid, nick: myNick() }); }, 900);
-              armGuestJoinTimeout(ch);
+              if (!coop.partner) {
+                setTimeout(() => { if (coop.channel === ch && coop.active && !coop.partner) sendCoop('hello', { pid: sessionPid, nick: myNick() }); }, 900);
+              }
+              if (!coop.started) armGuestJoinTimeout(ch, opts.rejoin ? 15000 : 8000);
+            } else {
+              // 방장이 다시 붙었을 때: 로비 설정을 다시 알리고, 게임 중이었다면 스냅샷을 보낸다.
+              if (!coop.started) sendCoop('lobby_cfg', { pid: sessionPid, durationSec: coopDurationSec, mode: roomMode });
+              if (coop.started && running && !gameOver) {
+                sendCoop('hello_ack', { pid: sessionPid, nick: myNick(), host: true, started: true, running: true, durationSec: coop.durationSec, mode: roomMode });
+                if (mode === 'coop') sendCoop('state_sync', buildCoopSnapshot());
+                if (mode === 'versus') { versusSyncMyScore(false); versusScheduleBoardSync(); }
+              }
             }
+            saveActiveRoom();
             updateCoopLobbyUI();
-            setTimeout(() => { if (coop.channel === ch) updateCoopLobbyUI(); done(); }, 200);
-            done();
+            setTimeout(() => { if (coop.channel === ch) updateCoopLobbyUI(); done(true); }, 200);
+            done(true);
           } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            if (subscribedOnce || kept) {
+              // 백그라운드에서 돌아온 직후의 일시적인 연결 끊김 — 내보내지 않고 조용히 다시 붙는다.
+              scheduleCoopReconnect();
+              return;
+            }
             if (coop.channel === ch && coop.active && !coop.partner && !coop.started) {
               leaveCoopRoom(false).then(() => {
+                clearActiveRoom();
                 showCoopPane('choose');
                 showCoopError('방에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
               });
             }
-            done();
+            done(false);
           }
         });
       } catch (e) {
         showCoopError('방 연결을 시작하지 못했어요.');
-        done();
+        done(false);
       }
-      setTimeout(done, 8000);
+      setTimeout(() => done(subscribedOnce), opts.rejoin ? 12000 : 8000);
     });
   }
 
-  function onCoopPresence() {
-    if (!coop.active || !coop.channel) return;
+  function readCoopPresencePartner() {
     let state = {};
     try { state = coop.channel.presenceState() || {}; } catch (e) { state = {}; }
     let partner = null;
@@ -4352,8 +4528,40 @@
         if (m && m.pid && m.pid !== sessionPid && !partner) partner = m;
       }
     });
+    return partner;
+  }
+
+  function clearPartnerDropTimer() {
+    if (coop.partnerDropTimer) { clearTimeout(coop.partnerDropTimer); coop.partnerDropTimer = null; }
+  }
+
+  // 앱 전환(카톡 등) 중 presence가 잠깐 빠져도 6초까지는 기다린다.
+  // 6초 안에 돌아오면 조용히 없던 일이 되고, 그 뒤에도 안 보이면 그때 '나갔어요'를 알린다.
+  function armPartnerDropTimer() {
+    if (coop.partnerDropTimer) return;
+    const pid = coop.partner ? coop.partner.pid : null;
+    coop.partnerDropTimer = setTimeout(() => {
+      coop.partnerDropTimer = null;
+      if (!coop.active || !coop.channel) return;
+      const stillThere = readCoopPresencePartner();
+      if (stillThere) return; // 돌아왔다 — 그대로 이어 간다
+      const prev = coop.partner;
+      if (!prev || (pid && prev.pid !== pid)) return;
+      const gone = { pid: prev.pid, nick: prev.nick };
+      coop.ghost = gone;
+      coop.partner = null;
+      onCoopPartnerLeft(gone);
+      updateCoopLobbyUI();
+      updateCoopHud();
+    }, PARTNER_DROP_GRACE_MS);
+  }
+
+  function onCoopPresence() {
+    if (!coop.active || !coop.channel) return;
+    const partner = readCoopPresencePartner();
     const prev = coop.partner;
     if (partner) {
+      clearPartnerDropTimer(); // 6초 유예 안에 돌아오면 여기서 조용히 취소된다
       if (!prev || prev.pid !== partner.pid) {
         coop.partner = { pid: partner.pid, nick: partner.nick || '친구', host: !!partner.host };
         coop.ghost = null;
@@ -4362,13 +4570,108 @@
         prev.nick = partner.nick;
       }
     } else if (prev) {
-      const gone = { pid: prev.pid, nick: prev.nick };
-      coop.ghost = gone;
-      coop.partner = null;
-      onCoopPartnerLeft(gone);
+      armPartnerDropTimer();
     }
     updateCoopLobbyUI();
     updateCoopHud();
+  }
+
+  /* ---------- 모바일 앱 전환 대응: 채널 재연결·다시 알림 ---------- */
+  let coopReconnectAttempts = 0;
+  let coopReconnectTimer = null;
+  let coopReconnecting = false;
+  let lastCoopWakeAt = 0;
+
+  function scheduleCoopReconnect(delay) {
+    if (coopReconnectTimer) return;
+    if (coopReconnectAttempts >= 6) return;
+    const delays = [1200, 2500, 4000, 6000, 9000, 12000];
+    const wait = delay != null ? delay : delays[Math.min(coopReconnectAttempts, delays.length - 1)];
+    coopReconnectAttempts++;
+    coopReconnectTimer = setTimeout(() => {
+      coopReconnectTimer = null;
+      if (!coop.active || !coop.code) return;
+      const c = coop.channel;
+      if (c && (c.state === 'joined' || c.state === 'joining')) return;
+      reconnectCoopChannel();
+    }, wait);
+  }
+
+  async function reconnectCoopChannel() {
+    if (!coop.active || !coop.code || coopReconnecting) return;
+    coopReconnecting = true;
+    const code = coop.code;
+    const isHost = coop.isHost;
+    const snap = {
+      started: coop.started,
+      durationSec: coop.durationSec,
+      endAt: coop.endAt,
+      level: coop.level,
+      spawnInterval: coop.spawnInterval,
+      nextSpawnAt: coop.nextSpawnAt,
+      version: coop.version,
+      scores: coop.scores,
+      lobbyDurationSec: coop.lobbyDurationSec,
+      lastTickSec: coop.lastTickSec,
+      partner: coop.partner,
+      ghost: coop.ghost,
+      vsBoard: coop.vsBoard
+    };
+    try {
+      const ok = await joinCoopChannel(code, isHost, { rejoin: true, keepState: snap });
+      if (ok) {
+        updateCoopLobbyUI();
+        updateCoopHud();
+      }
+    } finally {
+      coopReconnecting = false;
+    }
+  }
+
+  // 채널은 살아 있는데 앱이 잠들었던 경우: presence를 다시 올리고 상대가 바로 우리를 볼 수 있게 알린다.
+  function reannounceCoop() {
+    if (!coop.active || !coop.channel) return;
+    try {
+      const pr = coop.channel.track({ pid: sessionPid, nick: myNick(), host: coop.isHost, joinedAt: Date.now() });
+      if (pr && typeof pr.catch === 'function') pr.catch(() => {});
+    } catch (e) {}
+    if (coop.isHost) {
+      sendCoop('lobby_cfg', { pid: sessionPid, durationSec: coopDurationSec, mode: roomMode });
+      sendCoop('hello_ack', { pid: sessionPid, nick: myNick(), host: true, started: coop.started, running: running && !gameOver && (mode === 'coop' || mode === 'versus'), durationSec: coop.started ? coop.durationSec : coopDurationSec, mode: roomMode });
+      if (coop.started && running && !gameOver) {
+        if (mode === 'coop') sendCoop('state_sync', buildCoopSnapshot());
+        if (mode === 'versus') { versusSyncMyScore(false); versusScheduleBoardSync(); }
+      }
+    } else {
+      sendCoop('hello', { pid: sessionPid, nick: myNick() });
+      if (!coop.started) {
+        setTimeout(() => { if (coop.active && coop.channel && !coop.partner) sendCoop('hello', { pid: sessionPid, nick: myNick() }); }, 900);
+      }
+    }
+    updateCoopLobbyUI();
+    updateCoopHud();
+  }
+
+  function refreshCoopOnWake() {
+    if (!coop.active || !coop.code) return;
+    const now = Date.now();
+    if (now - lastCoopWakeAt < 1200) return;
+    lastCoopWakeAt = now;
+    const ch = coop.channel;
+    let sockDown = false;
+    try {
+      sockDown = !!(sb && sb.realtime && typeof sb.realtime.isConnected === 'function' && !sb.realtime.isConnected());
+    } catch (e) { sockDown = false; }
+    if (ch && !sockDown && (ch.state === 'joined' || ch.state === 'joining')) {
+      reannounceCoop();
+      setTimeout(() => {
+        if (!coop.active) return;
+        const c = coop.channel;
+        if (c && c.state !== 'joined' && c.state !== 'joining') scheduleCoopReconnect(400);
+      }, 2200);
+    } else {
+      reconnectCoopChannel();
+    }
   }
 
   function buildCoopSnapshot() {
@@ -4386,6 +4689,7 @@
   }
 
   function onCoopPartnerJoined(partner) {
+    clearPartnerDropTimer();
     if (coop.joinTimer) { clearTimeout(coop.joinTimer); coop.joinTimer = null; }
     if (!coop.scores[partner.pid]) ensureCoopScore(partner.pid, partner.nick);
     if (coop.isHost) {
@@ -4419,7 +4723,8 @@
       showToast(`${gone.nick} 님이 나갔어요. 혼자 이어서 할 수 있어요!`, 3200);
     } else if (coop.active && !coop.started) {
       showToast(`${gone.nick} 님이 나갔어요.`);
-      if (!coop.isHost && coop.channel) armGuestJoinTimeout(coop.channel);
+      // 방장이 카톡에 번호를 알려주러 간 사이일 수도 있으니 넉넉히 기다린다 (6초 유예 + 30초).
+      if (!coop.isHost && coop.channel) armGuestJoinTimeout(coop.channel, 30000);
     }
   }
 
@@ -4561,6 +4866,7 @@
       }
       case 'leave': {
         if (coop.partner && coop.partner.pid === msg.pid) {
+          clearPartnerDropTimer();
           const gone = { pid: coop.partner.pid, nick: coop.partner.nick };
           coop.ghost = gone;
           coop.partner = null;
@@ -5202,6 +5508,7 @@
     coop.lobbyDurationSec = durSec;
     coopDurationSec = durSec;
     try { localStorage.setItem(COOP_DUR_KEY, String(durSec)); } catch (e) {}
+    saveActiveRoom();
     coop.endAt = Date.now() + (Number.isFinite(remMs) && remMs > 0 ? remMs : durSec * 1000);
     coop.lastTickSec = 0;
     coop.scores = {};
@@ -5421,6 +5728,7 @@
     if (coop.active && coop.isHost) {
       coop.lobbyDurationSec = next;
       sendCoop('lobby_cfg', { pid: sessionPid, durationSec: next });
+      saveActiveRoom();
     }
     updateCoopDurationUI();
   }
@@ -5471,6 +5779,11 @@
       coopCodeInput.value = String(prefillCode);
       coopModalTab = 'join';
     }
+    if (!coop.active) {
+      // 방을 새로 열 때마다 다른 랜덤 4자리 번호를 미리 채워 둔다 (직접 바꿔도 된다)
+      coopCreateCodeInput.value = randomCoopCode();
+      updateCoopCreatePreview();
+    }
     syncCoopNickBlock();
     setCoopTab(coopModalTab);
     showCoopPane(coop.active ? 'lobby' : 'choose');
@@ -5493,16 +5806,46 @@
         if (!running) document.body.classList.add('menu-open');
       });
     } else if (!coop.active && !running) {
+      // 자동 복귀 중에 닫은 경우도 '직접 닫기'로 보고 저장된 방을 지운다.
+      clearActiveRoom();
       document.body.classList.add('menu-open');
+    }
+  }
+
+  function randomCoopCode() {
+    for (let i = 0; i < 5; i++) {
+      const c = String(Math.floor(1000 + Math.random() * 9000));
+      if (c !== coopCreateCodeInput.value && c !== coop.code) return c;
+    }
+    return String(Math.floor(1000 + Math.random() * 9000));
+  }
+
+  // 4자리 번호가 완성되면 초대 링크를 바로 보여 준다 (?room=XXXX / ?room=XXXX&mode=versus)
+  function updateCoopCreatePreview() {
+    if (!coopCreateLinkPreview) return;
+    const code = String(coopCreateCodeInput.value || '').replace(/\D/g, '').slice(0, 4);
+    if (/^\d{4}$/.test(code)) {
+      coopCreateLinkPreview.textContent = roomLink(code);
+      coopCreateLinkPreview.classList.remove('hidden');
+    } else {
+      coopCreateLinkPreview.textContent = '';
+      coopCreateLinkPreview.classList.add('hidden');
     }
   }
 
   async function onCoopCreateClick() {
     coopError.textContent = '';
+    const code = String(coopCreateCodeInput.value || '').replace(/\D/g, '').slice(0, 4);
+    coopCreateCodeInput.value = code;
+    if (!/^\d{4}$/.test(code)) {
+      showCoopError('4자리 숫자 방 번호를 입력해 주세요.');
+      try { coopCreateCodeInput.focus(); } catch (e) {}
+      return;
+    }
     const nick = ensureCoopNickname();
     if (!nick) return;
     coopCreateBtn.disabled = true;
-    coopCreateBtn.textContent = '방 만드는 중…';
+    coopCreateBtn.textContent = '방 여는 중…';
     try {
       await initBackend();
       if (!sb || !sbReady) {
@@ -5510,17 +5853,12 @@
         showCoopError(`${roomModeLabel()}는 인터넷이 되는 웹 주소에서만 연결돼요.`);
         return;
       }
-      let code = '';
-      for (let i = 0; i < 5; i++) {
-        code = String(Math.floor(1000 + Math.random() * 9000));
-        if (code !== coop.code) break;
-      }
       await joinCoopChannel(code, true);
       setCoopTab('create');
       updateCoopLobbyUI();
     } finally {
       coopCreateBtn.disabled = false;
-      coopCreateBtn.textContent = '방 만들기';
+      coopCreateBtn.textContent = '방 열기';
     }
   }
 
@@ -6405,6 +6743,18 @@
     if (coopError.textContent) coopError.textContent = '';
   });
   coopCodeInput.addEventListener('keydown', e => { if (e.key === 'Enter') onCoopJoinClick(); });
+  coopCreateCodeInput.addEventListener('input', () => {
+    const cleaned = String(coopCreateCodeInput.value || '').replace(/\D/g, '').slice(0, 4);
+    if (cleaned !== coopCreateCodeInput.value) coopCreateCodeInput.value = cleaned;
+    if (coopError.textContent) coopError.textContent = '';
+    updateCoopCreatePreview();
+  });
+  coopCreateCodeInput.addEventListener('keydown', e => { if (e.key === 'Enter') onCoopCreateClick(); });
+  coopRandomBtn.addEventListener('click', () => {
+    coopCreateCodeInput.value = randomCoopCode();
+    if (coopError.textContent) coopError.textContent = '';
+    updateCoopCreatePreview();
+  });
   coopNickInput.addEventListener('input', () => { if (coopNickError.textContent) coopNickError.textContent = ''; });
   coopNickInput.addEventListener('keydown', e => {
     if (e.key === 'Enter') { if (coopModalTab === 'join') onCoopJoinClick(); else onCoopCreateClick(); }
@@ -6464,8 +6814,66 @@
   /* ============================================================
      Init
      ============================================================ */
+  // 시작 시 어디로 들어갈지 결정:
+  // 1) sessionStorage에 살아 있는 방이 있으면 그 방으로 자동 복귀 (카톡에 번호 알려주러 갔다가 탭이 다시 열린 경우)
+  // 2) 다른 방의 ?room=XXXX 초대 링크면 그 방 참가 화면으로
+  const STARTUP_ROOM = (function () {
+    try {
+      const qp = new URLSearchParams(location.search);
+      const roomParam = String(qp.get('room') || '').replace(/\D/g, '').slice(0, 4);
+      const modeParam = String(qp.get('mode') || '').toLowerCase();
+      const linkRoom = /^\d{4}$/.test(roomParam) ? roomParam : '';
+      const stored = readActiveRoom();
+      if (stored && (!linkRoom || linkRoom === stored.code)) return { type: 'rejoin', stored };
+      if (linkRoom) return { type: 'link', code: linkRoom, mode: modeParam === 'versus' ? 'versus' : 'coop', hadStored: !!stored };
+      return { type: 'none' };
+    } catch (e) { return { type: 'none' }; }
+  })();
+
+  // 저장된 방이 아직 살아 있을 때(새로고침·탭 재로드 후) 같은 방·같은 역할로 조용히 다시 들어간다.
+  function autoRejoinCoopRoom(stored) {
+    if (!stored) return;
+    if (stored.pid) sessionPid = stored.pid; // presence key를 그대로 이어 써서 상대가 '나감'으로 오인하지 않게
+    roomMode = stored.mode === 'versus' ? 'versus' : 'coop';
+    applyRoomModeTexts();
+    coopDurationSec = normalizeCoopDuration(stored.durationSec);
+    updateCoopDurationUI();
+    coopError.textContent = '';
+    coopNetNote.classList.add('hidden');
+    syncCoopNickBlock();
+    coopModal.classList.remove('hidden');
+    showCoopPane('lobby');
+    coopHostPane.classList.toggle('hidden', !stored.isHost);
+    coopGuestPane.classList.toggle('hidden', stored.isHost);
+    coopCodeBig.textContent = stored.code;
+    coopGuestCode.textContent = stored.code;
+    coopLinkText.textContent = roomLink(stored.code);
+    coopStatus.textContent = '방에 다시 연결하는 중…';
+    coopStatus.className = 'coop-status waiting';
+    coopGuestStatus.textContent = '방에 다시 연결하는 중…';
+    coopGuestStatus.className = 'coop-status waiting';
+    coopStartBtn.disabled = true;
+    (async () => {
+      try { await initBackend(); } catch (e) {}
+      if (!readActiveRoomRaw()) return; // 그사이 사용자가 닫거나 나갔다
+      if (!sb || !sbReady) {
+        coopNetNote.classList.remove('hidden');
+        showCoopPane('choose');
+        showCoopError(`${roomModeLabel()}는 인터넷이 되는 웹 주소에서만 연결돼요.`);
+        return;
+      }
+      const ok = await joinCoopChannel(stored.code, stored.isHost, { rejoin: true });
+      updateCoopLobbyUI();
+      if (ok) {
+        showToast(stored.isHost
+          ? `방 ${stored.code} 로비에 다시 연결됐어요`
+          : `방 ${stored.code}에 다시 연결됐어요`);
+      }
+    })();
+  }
+
   // 인트로 스플래시: 매번 다른 10/20 수식 4~5개가 로고 둘레에 흩어져 약 3.2초 보이고,
-  // 아무 곳이나 탭하면 즉시 사라져요. ?room=XXXX 초대 링크로 들어오면 인트로를 건너뛰고 바로 방으로 들어갑니다.
+  // 아무 곳이나 탭하면 즉시 사라져요. ?room=XXXX 초대 링크나 이어서 들어갈 방이 있으면 인트로를 건너뜁니다.
   (function initIntro() {
     const el = document.getElementById('introScreen');
     if (!el) return;
@@ -6614,9 +7022,7 @@
       el.classList.add('hidden');
       setTimeout(() => { try { el.remove(); } catch (e) {} }, 520);
     };
-    let roomCode = '';
-    try { roomCode = String(new URLSearchParams(location.search).get('room') || '').replace(/\D/g, '').slice(0, 4); } catch (e) {}
-    if (/^\d{4}$/.test(roomCode)) {
+    if (STARTUP_ROOM.type !== 'none') {
       el.classList.add('instant', 'hidden');
       done = true;
       setTimeout(() => { try { el.remove(); } catch (e) {} }, 60);
@@ -6635,19 +7041,29 @@
   updateMenuUI();
   initMenuSparkles();
   initBackend();
-  // Auto-open the co-op / versus room modal when opened via ?room=XXXX link (skips both intro and main menu)
-  try {
-    const qp = new URLSearchParams(location.search);
-    const roomParam = String(qp.get('room') || '').replace(/\D/g, '').slice(0, 4);
-    const modeParam = String(qp.get('mode') || '').toLowerCase();
-    if (/^\d{4}$/.test(roomParam)) {
-      enterGameView();
-      setTimeout(() => openCoopModal(roomParam, modeParam === 'versus' ? 'versus' : 'coop'), 80);
-    }
-  } catch (e) {}
-  window.addEventListener('pagehide', () => {
-    try { if (coop.active && coop.channel) sendCoop('leave', { pid: sessionPid, nick: myNick() }); } catch (e) {}
+  if (STARTUP_ROOM.type === 'rejoin') {
+    // 카톡 등에 다녀와 탭이 다시 열렸다: 인트로·메뉴를 건너뛰고 그 방으로 바로 복귀
+    enterGameView();
+    autoRejoinCoopRoom(STARTUP_ROOM.stored);
+  } else if (STARTUP_ROOM.type === 'link') {
+    // ?room=XXXX 초대 링크: 다른 방에 있던 저장은 버리고 링크의 방으로 안내한다.
+    if (STARTUP_ROOM.hadStored) clearActiveRoom();
+    enterGameView();
+    setTimeout(() => openCoopModal(STARTUP_ROOM.code, STARTUP_ROOM.mode), 80);
+  }
+
+  /* ============================================================
+     모바일 앱 전환(카톡·SMS 등) 대응
+     - pagehide에서 'leave'를 보내지 않는다. iOS Safari는 앱을 전환할 때마다
+       (때로는 탭을 다시 불러올 때) pagehide를 발생시켜, 상대 화면에서 방이 나가는 문제가 났다.
+     - 화면으로 돌아오면(visibilitychange/pageshow/online): 채널이 끊겼으면 다시 열고,
+       살아 있으면 presence와 hello/로비 정보를 다시 보내 상대가 바로 우리를 보게 한다.
+     ============================================================ */
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refreshCoopOnWake();
   });
+  window.addEventListener('pageshow', e => { if (e.persisted) refreshCoopOnWake(); });
+  window.addEventListener('online', () => refreshCoopOnWake());
 })();
 </script>
 </body>
