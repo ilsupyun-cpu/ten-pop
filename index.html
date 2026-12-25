@@ -550,8 +550,13 @@
     padding: 24px 20px;
     color: #fff;
     gap: 12px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .overlay.hidden { display: none; }
+  .overlay > :first-child { margin-top: auto; }
+  .overlay > :last-child { margin-bottom: auto; }
+  .overlay > * { flex-shrink: 0; }
 
   .overlay-title {
     font-family: var(--font-display);
@@ -872,6 +877,329 @@
   }
   .rank-actions .modal-btn { height: 44px; font-size: 14px; }
 
+  /* ============================================================
+     Cooperation (2-player real-time) styles
+     ============================================================ */
+  .overlay-btn.coop {
+    background: linear-gradient(180deg, #c4b5fd, #8b5cf6);
+    color: #fff;
+    box-shadow: 0 4px 0 #5b21b6;
+  }
+  .overlay-btn.coop:active { box-shadow: 0 2px 0 #5b21b6; }
+  .start-btn-col {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    align-items: center;
+    width: 100%;
+  }
+  .start-btn-col .overlay-btn { margin-top: 0; }
+  .start-coop-note {
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.78);
+  }
+  .over-my-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: #fde68a;
+    letter-spacing: 0.04em;
+    margin-bottom: -6px;
+  }
+  .over-my-label.hidden { display: none; }
+  .coop-result {
+    width: 100%;
+    max-width: 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .coop-result.hidden { display: none; }
+  .coop-result-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .coop-result-cell {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    padding: 6px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    min-width: 0;
+  }
+  .coop-result-cell span {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.82);
+  }
+  .coop-result-cell b {
+    font-family: var(--font-display);
+    font-size: 21px;
+    color: #fff;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .coop-result-cell small {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.78);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .coop-mvp {
+    font-size: 13px;
+    font-weight: 800;
+    color: #fde047;
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  /* Slim co-op HUD strip (hidden in solo) */
+  .coop-bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 27px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #334155;
+    overflow: hidden;
+  }
+  .coop-bar.hidden { display: none; }
+  .coop-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 27px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid rgba(30, 36, 48, 0.08);
+    white-space: nowrap;
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .coop-chip b {
+    font-family: var(--font-display);
+    font-size: 13.5px;
+    font-weight: 400;
+    color: #1d4ed8;
+    line-height: 1;
+  }
+  .coop-chip.room {
+    background: #ede9fe;
+    border-color: #c4b5fd;
+    color: #5b21b6;
+    flex-shrink: 0;
+  }
+  .coop-chip.me { flex-shrink: 0; }
+  .coop-chip.me b { color: #047857; }
+  .coop-chip.partner {
+    flex: 1 1 auto;
+    background: #faf5ff;
+    border-color: #e9d5ff;
+    color: #6b21a8;
+    overflow: hidden;
+  }
+  .coop-chip.partner b { color: #7c3aed; }
+  #coopPartnerName {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .coop-chip.total {
+    flex-shrink: 0;
+    background: #fff7ed;
+    border-color: #fed7aa;
+    color: #9a3412;
+  }
+  .coop-chip.total b { color: #c2410c; }
+
+  /* Partner's live finger trail */
+  .tile.p-selected .tile-face {
+    outline: 3px dashed #c084fc;
+    outline-offset: -2px;
+    filter: brightness(1.07);
+  }
+  .pop-text.partner {
+    color: #e9d5ff;
+    font-size: 19px;
+    text-shadow: 0 0 10px rgba(139, 92, 246, 0.85), 0 2px 6px rgba(0, 0, 0, 0.6);
+  }
+
+  /* Co-op room modal */
+  .coop-pane.hidden { display: none; }
+  .coop-pane { display: flex; flex-direction: column; gap: 10px; }
+  .coop-nick-block {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .coop-nick-block.hidden { display: none; }
+  .coop-nick-block input {
+    height: 44px;
+    border-radius: 12px;
+    border: 1.5px solid #e2e8f0;
+    padding: 0 12px;
+    font-family: var(--font-ui);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+    outline: none;
+    width: 100%;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .coop-nick-block input:focus {
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+  }
+  .coop-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 14px;
+  }
+  .coop-tab {
+    height: 40px;
+    border: none;
+    border-radius: 11px;
+    background: transparent;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 800;
+    color: #64748b;
+    cursor: pointer;
+  }
+  .coop-tab.active {
+    background: #fff;
+    color: #1e293b;
+    box-shadow: 0 2px 6px rgba(30, 36, 48, 0.1);
+  }
+  .coop-create-pane.hidden, .coop-join-pane.hidden { display: none; }
+  .coop-create-pane, .coop-join-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .coop-code-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+    text-align: center;
+    letter-spacing: 0.04em;
+  }
+  .coop-code {
+    font-family: var(--font-display);
+    font-size: 54px;
+    line-height: 1.05;
+    letter-spacing: 0.18em;
+    text-indent: 0.18em;
+    text-align: center;
+    color: #5b21b6;
+  }
+  .coop-link-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .coop-link-text {
+    font-size: 11.5px;
+    color: #64748b;
+    text-align: center;
+    word-break: break-all;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 7px 8px;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .modal-btn.coop-link-btn {
+    height: 42px;
+    font-size: 14px;
+    background: linear-gradient(180deg, #a78bfa, #7c3aed);
+    box-shadow: 0 3px 0 #5b21b6;
+  }
+  .modal-btn.coop-link-btn:active { box-shadow: 0 1px 0 #5b21b6; }
+  .coop-status {
+    font-size: 13px;
+    font-weight: 800;
+    text-align: center;
+    border-radius: 12px;
+    padding: 10px 10px;
+    line-height: 1.4;
+  }
+  .coop-status.waiting {
+    background: #f8fafc;
+    color: #64748b;
+    border: 1.5px dashed #cbd5e1;
+  }
+  .coop-status.ready {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1.5px solid #a7f3d0;
+  }
+  .coop-net-note {
+    font-size: 12px;
+    line-height: 1.45;
+    font-weight: 700;
+    color: #b45309;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 12px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .coop-net-note.hidden { display: none; }
+  #coopCodeInput {
+    font-family: var(--font-display);
+    font-size: 26px;
+    letter-spacing: 0.25em;
+    text-align: center;
+    height: 52px;
+  }
+  #coopStartBtn {
+    background: linear-gradient(180deg, #34d399, #10b981);
+    box-shadow: 0 3px 0 #047857;
+  }
+  #coopStartBtn:disabled { opacity: 0.45; box-shadow: none; }
+  #coopStartBtn:active { box-shadow: 0 1px 0 #047857; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    top: calc(env(safe-area-inset-top, 0px) + 14px);
+    transform: translate(-50%, -12px);
+    z-index: 150;
+    max-width: min(92vw, 400px);
+    background: rgba(17, 24, 39, 0.93);
+    color: #fff;
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    font-weight: 800;
+    padding: 10px 16px;
+    border-radius: 999px;
+    text-align: center;
+    line-height: 1.35;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+  }
+  .toast.hidden { display: none; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
   /* Responsive polish on wide screens */
   @media (min-width: 700px) {
     .app { padding: 18px 24px; }
@@ -911,6 +1239,13 @@
       </div>
     </div>
 
+    <div class="coop-bar hidden" id="coopBar">
+      <span class="coop-chip room" id="coopRoomTag">방 0000</span>
+      <span class="coop-chip me">나 <b id="coopMyScore">0</b></span>
+      <span class="coop-chip partner">🤝 <span id="coopPartnerName">친구</span> <b id="coopPartnerScore">0</b></span>
+      <span class="coop-chip total">합 <b id="coopTotalScore">0</b></span>
+    </div>
+
     <div class="status-strip">
       <div class="sum-pill" id="sumPill">이어서 합이 10의 배수가 되게!</div>
       <div class="drop-meter">
@@ -935,7 +1270,11 @@
           <div class="overlay" id="startOverlay">
             <div class="overlay-title">텐 팝</div>
             <div class="overlay-sub">위에서 내려오는 숫자 블럭을<br>손가락으로 이어서 합을 <b>10의 배수</b>로 만들면 터져요!<br>10 · 20 · 30… 클수록 점수도 쑥쑥!</div>
-            <button class="overlay-btn" id="startBtn" type="button">시작하기</button>
+            <div class="start-btn-col">
+              <button class="overlay-btn" id="startBtn" type="button">혼자 하기</button>
+              <button class="overlay-btn coop" id="coopBtn" type="button">🤝 협동 하기</button>
+            </div>
+            <div class="start-coop-note">친구와 같은 보드로 함께! 점수는 각자 쌓여요</div>
           </div>
 
           <div class="overlay hidden" id="pauseOverlay">
@@ -945,9 +1284,25 @@
           </div>
 
           <div class="overlay hidden" id="overOverlay">
-            <div class="overlay-title">게임 오버</div>
+            <div class="overlay-title" id="overTitle">게임 오버</div>
+            <div class="over-my-label hidden" id="overMyLabel">내 점수</div>
             <div class="overlay-score" id="finalScore">0</div>
             <div class="overlay-sub" id="overSub">맨 위까지 블럭이 가득 찼어요!</div>
+            <div class="coop-result hidden" id="coopResult">
+              <div class="coop-result-row">
+                <div class="coop-result-cell">
+                  <span>🤝 친구</span>
+                  <b id="coopResPartnerScore">0</b>
+                  <small id="coopResPartnerNick"></small>
+                </div>
+                <div class="coop-result-cell">
+                  <span>함께 합계</span>
+                  <b id="coopResTotal">0</b>
+                  <small id="coopResLevel">LV 1</small>
+                </div>
+              </div>
+              <div class="coop-mvp" id="coopResMvp"></div>
+            </div>
             <div class="overlay-save" id="overSaveNote"></div>
             <div class="over-nick hidden" id="overNickWrap">
               <div class="over-nick-row">
@@ -959,6 +1314,8 @@
             <div class="overlay-btn-row">
               <button class="overlay-btn" id="retryBtn" type="button">다시 도전</button>
               <button class="overlay-btn rank" id="overRankBtn" type="button">🏆 랭킹 보기</button>
+              <button class="overlay-btn coop" id="overCoopBtn" type="button">🤝 협동 하기</button>
+              <button class="overlay-btn" id="overSoloBtn" type="button">🧍 혼자 하기</button>
             </div>
           </div>
         </div>
@@ -1001,6 +1358,63 @@
     </div>
   </div>
 </div>
+
+<!-- 협동 방 모달 -->
+<div class="modal-backdrop hidden" id="coopModal" role="dialog" aria-modal="true" aria-labelledby="coopTitle">
+  <div class="modal-card">
+    <button class="modal-close" id="coopClose" type="button" aria-label="닫기">✕</button>
+    <div class="modal-title" id="coopTitle">🤝 협동 하기</div>
+    <div class="modal-sub">친구와 같은 보드에서 함께 터뜨려요.<br>점수와 콤보는 각자 따로 쌓이고, 각자 랭킹에 올라가요!</div>
+
+    <div class="coop-nick-block hidden" id="coopNickBlock">
+      <label class="field">친구에게 보일 닉네임
+        <input id="coopNickInput" type="text" maxlength="12" placeholder="예: 장기왕" autocomplete="nickname" inputmode="text">
+      </label>
+      <div class="modal-error" id="coopNickError"></div>
+    </div>
+
+    <div class="coop-pane" id="coopChoosePane">
+      <div class="coop-tabs" role="tablist">
+        <button class="coop-tab active" id="coopTabCreate" type="button" role="tab" aria-selected="true">방 만들기</button>
+        <button class="coop-tab" id="coopTabJoin" type="button" role="tab" aria-selected="false">방 들어가기</button>
+      </div>
+      <div class="coop-create-pane" id="coopCreatePane">
+        <button class="modal-btn primary" id="coopCreateBtn" type="button">방 만들기</button>
+        <div class="modal-sub">4자리 방 코드와 링크가 만들어져요.<br>친구에게 링크를 보내면 바로 들어올 수 있어요!</div>
+      </div>
+      <div class="coop-join-pane hidden" id="coopJoinPane">
+        <label class="field">방 코드 (4자리 숫자)
+          <input id="coopCodeInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="예: 4829" autocomplete="off">
+        </label>
+        <button class="modal-btn primary" id="coopJoinBtn" type="button">참가하기</button>
+      </div>
+      <div class="coop-net-note hidden" id="coopNetNote">협동 하기는 인터넷이 되는 웹 주소에서만 연결돼요.<br>https://ilsupyun-cpu.github.io/ten-pop/ 에서 열어 주세요.</div>
+      <div class="modal-error" id="coopError"></div>
+    </div>
+
+    <div class="coop-pane hidden" id="coopLobbyPane">
+      <div id="coopHostPane" class="coop-pane">
+        <div class="coop-code-label">방 코드</div>
+        <div class="coop-code" id="coopCodeBig">0000</div>
+        <div class="coop-link-row">
+          <div class="coop-link-text" id="coopLinkText"></div>
+          <button class="modal-btn primary coop-link-btn" id="coopCopyBtn" type="button">🔗 링크 복사</button>
+        </div>
+        <div class="coop-status waiting" id="coopStatus">친구가 들어오면 바로 시작할 수 있어요...</div>
+        <button class="modal-btn primary" id="coopStartBtn" type="button" disabled>게임 시작</button>
+      </div>
+      <div id="coopGuestPane" class="coop-pane hidden">
+        <div class="coop-code-label">참가한 방</div>
+        <div class="coop-code" id="coopGuestCode">0000</div>
+        <div class="coop-status waiting" id="coopGuestStatus">방에 연결하는 중…</div>
+        <div class="modal-sub">방장이 시작 버튼을 누르면 바로 시작돼요!</div>
+      </div>
+      <button class="modal-btn ghost" id="coopLeaveBtn" type="button">나가기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toastEl" role="status" aria-live="polite"></div>
 
 <script>
 (() => {
@@ -1056,6 +1470,15 @@
   let savedNickname = '';
   try { savedNickname = cleanNickname(localStorage.getItem(NICK_KEY) || ''); } catch (e) { savedNickname = ''; }
   const playerId = loadPlayerId();
+
+  // Co-op (2-player realtime room) state
+  let mode = 'solo'; // 'solo' | 'coop'
+  const sessionPid = makePlayerId(); // per page-load id used inside a co-op room
+  let coop = createCoopState();
+  let coopModalTab = 'create';
+  let partnerSelTimer = null;
+  let toastTimer = null;
+  let backendPromise = null;
 
   // Game-over score submission state
   let overScore = 0;
@@ -1132,6 +1555,51 @@
   const rankNote = document.getElementById('rankNote');
   const rankList = document.getElementById('rankList');
   const rankMe = document.getElementById('rankMe');
+
+  // Co-op DOM
+  const coopBar = document.getElementById('coopBar');
+  const coopRoomTag = document.getElementById('coopRoomTag');
+  const coopMyScore = document.getElementById('coopMyScore');
+  const coopPartnerName = document.getElementById('coopPartnerName');
+  const coopPartnerScore = document.getElementById('coopPartnerScore');
+  const coopTotalScore = document.getElementById('coopTotalScore');
+  const coopModal = document.getElementById('coopModal');
+  const coopClose = document.getElementById('coopClose');
+  const coopNickBlock = document.getElementById('coopNickBlock');
+  const coopNickInput = document.getElementById('coopNickInput');
+  const coopNickError = document.getElementById('coopNickError');
+  const coopChoosePane = document.getElementById('coopChoosePane');
+  const coopTabCreate = document.getElementById('coopTabCreate');
+  const coopTabJoin = document.getElementById('coopTabJoin');
+  const coopCreatePane = document.getElementById('coopCreatePane');
+  const coopJoinPane = document.getElementById('coopJoinPane');
+  const coopCreateBtn = document.getElementById('coopCreateBtn');
+  const coopCodeInput = document.getElementById('coopCodeInput');
+  const coopJoinBtn = document.getElementById('coopJoinBtn');
+  const coopNetNote = document.getElementById('coopNetNote');
+  const coopError = document.getElementById('coopError');
+  const coopLobbyPane = document.getElementById('coopLobbyPane');
+  const coopHostPane = document.getElementById('coopHostPane');
+  const coopGuestPane = document.getElementById('coopGuestPane');
+  const coopCodeBig = document.getElementById('coopCodeBig');
+  const coopLinkText = document.getElementById('coopLinkText');
+  const coopCopyBtn = document.getElementById('coopCopyBtn');
+  const coopStatus = document.getElementById('coopStatus');
+  const coopStartBtn = document.getElementById('coopStartBtn');
+  const coopGuestCode = document.getElementById('coopGuestCode');
+  const coopGuestStatus = document.getElementById('coopGuestStatus');
+  const coopLeaveBtn = document.getElementById('coopLeaveBtn');
+  const overTitle = document.getElementById('overTitle');
+  const overMyLabel = document.getElementById('overMyLabel');
+  const coopResult = document.getElementById('coopResult');
+  const coopResPartnerScore = document.getElementById('coopResPartnerScore');
+  const coopResPartnerNick = document.getElementById('coopResPartnerNick');
+  const coopResTotal = document.getElementById('coopResTotal');
+  const coopResLevel = document.getElementById('coopResLevel');
+  const coopResMvp = document.getElementById('coopResMvp');
+  const overCoopBtn = document.getElementById('overCoopBtn');
+  const overSoloBtn = document.getElementById('overSoloBtn');
+  const toastEl = document.getElementById('toastEl');
 
   /* ============================================================
      Audio (Web Audio API — iOS Safari friendly)
@@ -1483,7 +1951,8 @@
       localStorage.setItem(BEST_KEY, String(best));
     }
     bestVal.textContent = best.toLocaleString();
-    levelPill.textContent = `LV ${currentLevel()}`;
+    const lv = (mode === 'coop' && coop.active) ? coop.level : currentLevel();
+    levelPill.textContent = `LV ${lv}`;
     if (combo >= 2 && Date.now() - lastClearAt < 3800) {
       comboVal.textContent = `×${combo}`;
       comboCard.classList.add('active');
@@ -1491,6 +1960,7 @@
       comboVal.textContent = '-';
       comboCard.classList.remove('active');
     }
+    updateCoopHud();
   }
 
   function spawnFxAtTile(tile, color, mult) {
@@ -1608,6 +2078,7 @@
         sumPill.classList.add('under');
       }
     }
+    scheduleSendSelecting();
   }
 
   function isAdjacent(a, b) {
@@ -1636,6 +2107,10 @@
 
   function finishSelection() {
     if (selected.length === 0) return;
+    if (mode === 'coop' && coop.active) {
+      finishCoopSelection();
+      return;
+    }
     const sum = selected.reduce((a, t) => a + t.val, 0);
     const isMultiple = sum >= 10 && sum % 10 === 0;
 
@@ -1853,6 +2328,1081 @@
   }
 
   /* ============================================================
+     Cooperation (2-player real-time, shared board, individual scores)
+     Supabase Realtime Broadcast + Presence — no extra SQL needed.
+     Host is authoritative: it owns the board, the spawn timer and
+     the score map, and broadcasts snapshots with a version counter.
+     ============================================================ */
+  function createCoopState() {
+    return {
+      active: false,
+      code: '',
+      isHost: false,
+      channel: null,
+      partner: null,
+      ghost: null,
+      scores: {},
+      version: 0,
+      started: false,
+      level: 1,
+      spawnInterval: 3400,
+      nextSpawnAt: 0,
+      joinTimer: null,
+      selTimer: null,
+      selSentAt: 0,
+      lastSelKey: ''
+    };
+  }
+
+  function myNick() {
+    return savedNickname || '게스트';
+  }
+
+  function coopSpawnInterval(level) {
+    return Math.max(1050, 3400 - (Math.max(1, level) - 1) * 240);
+  }
+
+  function coopLevelForTotal(total) {
+    return 1 + Math.floor(Math.max(0, total) / 400);
+  }
+
+  function totalCoopScore() {
+    let t = 0;
+    Object.keys(coop.scores).forEach(pid => { t += Math.max(0, Number(coop.scores[pid].score) || 0); });
+    return t;
+  }
+
+  function coopPublicScores() {
+    const out = {};
+    Object.keys(coop.scores).forEach(pid => {
+      const s = coop.scores[pid] || {};
+      out[pid] = {
+        nick: s.nick || '',
+        score: Math.max(0, Number(s.score) || 0),
+        combo: Math.max(0, Number(s.combo) || 0),
+        bestCombo: Math.max(0, Number(s.bestCombo) || 0),
+        cleared: Math.max(0, Number(s.cleared) || 0),
+        lastClearAt: Number(s.lastClearAt) || 0
+      };
+    });
+    return out;
+  }
+
+  function applyCoopScores(raw) {
+    const next = {};
+    Object.keys(raw || {}).forEach(pid => {
+      const s = raw[pid] || {};
+      next[pid] = {
+        nick: s.nick || '',
+        score: Math.max(0, Number(s.score) || 0),
+        combo: Math.max(0, Number(s.combo) || 0),
+        bestCombo: Math.max(0, Number(s.bestCombo) || 0),
+        cleared: Math.max(0, Number(s.cleared) || 0),
+        lastClearAt: Number(s.lastClearAt) || 0
+      };
+    });
+    if (!next[sessionPid]) {
+      next[sessionPid] = coop.scores[sessionPid] || { nick: myNick(), score: 0, combo: 0, bestCombo: 0, cleared: 0, lastClearAt: 0 };
+    }
+    coop.scores = next;
+  }
+
+  function ensureCoopScore(pid, nick) {
+    if (!coop.scores[pid]) {
+      coop.scores[pid] = { nick: nick || '친구', score: 0, combo: 0, bestCombo: 0, cleared: 0, lastClearAt: 0 };
+    }
+    if (nick) coop.scores[pid].nick = nick;
+    return coop.scores[pid];
+  }
+
+  function syncMyScoreFromCoop(clearedByMe) {
+    const me = coop.scores[sessionPid];
+    if (!me) return;
+    score = Math.max(0, Number(me.score) || 0);
+    combo = Math.max(0, Number(me.combo) || 0);
+    maxCombo = Math.max(0, Number(me.bestCombo) || 0);
+    clearedCount = Math.max(0, Number(me.cleared) || 0);
+    if (clearedByMe) lastClearAt = Date.now();
+  }
+
+  function partnerInfo() {
+    const pid = coop.partner ? coop.partner.pid : (coop.ghost ? coop.ghost.pid : null);
+    if (!pid) return null;
+    const s = coop.scores[pid];
+    const nick = (coop.partner && coop.partner.nick) || (coop.ghost && coop.ghost.nick) || (s && s.nick) || '친구';
+    return { pid, nick, score: s ? Math.max(0, Number(s.score) || 0) : 0, gone: !coop.partner };
+  }
+
+  function updateCoopHud() {
+    if (mode !== 'coop' || !coop.active || !coop.started) {
+      coopBar.classList.add('hidden');
+      return;
+    }
+    coopBar.classList.remove('hidden');
+    coopRoomTag.textContent = `방 ${coop.code}`;
+    coopMyScore.textContent = score.toLocaleString();
+    const p = partnerInfo();
+    coopPartnerName.textContent = p ? (p.gone ? `${p.nick} · 나감` : p.nick) : '친구';
+    coopPartnerScore.textContent = p ? p.score.toLocaleString() : '0';
+    coopTotalScore.textContent = totalCoopScore().toLocaleString();
+  }
+
+  function showToast(text, ms) {
+    if (!text) return;
+    toastEl.textContent = text;
+    toastEl.classList.remove('hidden', 'show');
+    void toastEl.offsetWidth;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove('show');
+      toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 230);
+    }, ms || 2500);
+  }
+
+  function roomLink(code) {
+    return `${location.origin}${location.pathname}?room=${code}`;
+  }
+
+  /* ---------- Authoritative board snapshots ---------- */
+  function serializeGrid() {
+    return grid.map(row => row.map(t => (t ? t.val : null)));
+  }
+
+  function valuesAfterClear(cells) {
+    const vals = serializeGrid();
+    for (const cell of cells) {
+      if (vals[cell.r]) vals[cell.r][cell.c] = null;
+    }
+    for (let c = 0; c < COLS; c++) {
+      let write = ROWS - 1;
+      for (let r = ROWS - 1; r >= 0; r--) {
+        if (vals[r][c] != null) {
+          if (r !== write) { vals[write][c] = vals[r][c]; vals[r][c] = null; }
+          write--;
+        }
+      }
+    }
+    return vals;
+  }
+
+  // Reconcile the local board with an authoritative value grid, keeping
+  // existing tile DOM (so gravity slides smoothly) and popping removed ones.
+  function syncGridFromValues(values) {
+    if (!Array.isArray(values)) return { removed: [], moved: [], fresh: [] };
+    const oldTiles = [];
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (grid[r] && grid[r][c]) oldTiles.push(grid[r][c]);
+      }
+    }
+    const used = new Set();
+    const next = emptyGrid();
+    const fresh = [];
+    const placed = [];
+    const moved = [];
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const v = values[r] ? values[r][c] : null;
+        if (v == null) continue;
+        let t = null;
+        if (grid[r] && grid[r][c] && grid[r][c].val === v && !used.has(grid[r][c])) t = grid[r][c];
+        if (!t) {
+          let best = null;
+          let bestD = 1e9;
+          for (const o of oldTiles) {
+            if (used.has(o) || o.val !== v) continue;
+            const d = Math.abs(o.r - r) + (o.c === c ? 0 : 20 + Math.abs(o.c - c));
+            if (d < bestD) { bestD = d; best = o; }
+          }
+          t = best;
+        }
+        if (t) {
+          used.add(t);
+          if (t.r !== r || t.c !== c) { t.r = r; t.c = c; moved.push(t); }
+        } else {
+          t = { id: nextId++, r, c, val: v, el: null };
+          fresh.push(t);
+        }
+        next[r][c] = t;
+        placed.push(t);
+      }
+    }
+    const removed = [];
+    for (const o of oldTiles) {
+      if (used.has(o)) continue;
+      removed.push(o);
+      if (o.el) {
+        const el = o.el;
+        el.classList.remove('selected', 'sum-exact', 'sum-super', 'sum-under', 'hint', 'p-selected');
+        el.classList.add('clearing');
+        setTimeout(() => el.remove(), 240);
+      }
+      o.el = null;
+    }
+    grid = next;
+    if (hintIds.size) clearHint();
+    for (const t of placed) {
+      if (t.el) {
+        t.el.classList.remove('clearing');
+        placeTileEl(t);
+      }
+    }
+    for (const t of fresh) createTileEl(t);
+    updateDangerVisual();
+    if (selected.length && (moved.length > 0 || removed.length > 0)) {
+      selected = [];
+      dragging = false;
+      activePointerId = null;
+      renderSelection();
+    }
+    return { removed, moved, fresh };
+  }
+
+  /* ---------- Partner finger trail ---------- */
+  function applyPartnerSelection(cells) {
+    tilesLayer.querySelectorAll('.tile.p-selected').forEach(el => el.classList.remove('p-selected'));
+    if (!Array.isArray(cells)) return;
+    cells.forEach(cell => {
+      if (!cell) return;
+      const t = grid[cell.r] && grid[cell.r][cell.c];
+      if (t && t.el) t.el.classList.add('p-selected');
+    });
+  }
+
+  function scheduleSendSelecting() {
+    if (mode !== 'coop' || !coop.active || !running || gameOver) return;
+    const cells = selected.map(t => ({ r: t.r, c: t.c }));
+    const key = cells.map(c => c.r + ',' + c.c).join(';');
+    if (key === coop.lastSelKey) return;
+    const now = Date.now();
+    const wait = Math.max(0, 80 - (now - coop.selSentAt));
+    if (coop.selTimer) clearTimeout(coop.selTimer);
+    coop.selTimer = setTimeout(() => {
+      coop.selTimer = null;
+      if (mode !== 'coop' || !coop.active || !running) return;
+      coop.lastSelKey = key;
+      coop.selSentAt = Date.now();
+      sendCoop('selecting', { pid: sessionPid, cells });
+    }, wait);
+  }
+
+  /* ---------- Realtime channel (Broadcast + Presence) ---------- */
+  function sendCoop(event, payload) {
+    if (!coop.active || !coop.channel) return;
+    try {
+      const res = coop.channel.send({ type: 'broadcast', event, payload });
+      if (res && typeof res.catch === 'function') res.catch(() => {});
+    } catch (e) {}
+  }
+
+  function unwrapBroadcast(m) {
+    if (m && typeof m === 'object' && m.payload && ('event' in m || 'type' in m)) return m.payload;
+    return m || {};
+  }
+
+  async function leaveCoopChannel() {
+    const ch = coop.channel;
+    coop.channel = null;
+    if (coop.joinTimer) { clearTimeout(coop.joinTimer); coop.joinTimer = null; }
+    if (ch) {
+      try { await ch.untrack(); } catch (e) {}
+      try {
+        if (sb && typeof sb.removeChannel === 'function') await sb.removeChannel(ch);
+        else ch.unsubscribe();
+      } catch (e) {}
+    }
+  }
+
+  async function leaveCoopRoom(notify) {
+    const wasActive = coop.active;
+    if (notify && wasActive && coop.channel) sendCoop('leave', { pid: sessionPid, nick: myNick() });
+    await leaveCoopChannel();
+    coop = createCoopState();
+    if (mode === 'coop' && (!running || gameOver)) mode = 'solo';
+    updateCoopHud();
+  }
+
+  async function joinCoopChannel(code, isHost) {
+    await leaveCoopRoom(false);
+    coop = createCoopState();
+    coop.active = true;
+    coop.code = code;
+    coop.isHost = isHost;
+    if (isHost) mode = 'coop';
+
+    let ch;
+    try {
+      ch = sb.channel('tenpop-room-' + code, {
+        config: { broadcast: { self: false }, presence: { key: sessionPid } }
+      });
+    } catch (e) {
+      coop = createCoopState();
+      showCoopError('방을 만들지 못했어요. 잠시 후 다시 시도해 주세요.');
+      return;
+    }
+    coop.channel = ch;
+
+    const events = ['hello', 'hello_ack', 'start', 'state_sync', 'clear_req', 'clear_ok', 'clear_reject', 'row_spawn', 'game_over', 'drop_req', 'restart_req', 'leave', 'selecting'];
+    events.forEach(ev => {
+      ch.on('broadcast', { event: ev }, msg => handleCoopMessage(ev, msg));
+    });
+    ch.on('presence', { event: 'sync' }, () => onCoopPresence());
+
+    return new Promise(resolve => {
+      let settled = false;
+      const done = () => { if (!settled) { settled = true; resolve(); } };
+      try {
+        ch.subscribe(async status => {
+          if (coop.channel !== ch) return;
+          if (status === 'SUBSCRIBED') {
+            try { await ch.track({ pid: sessionPid, nick: myNick(), host: isHost, joinedAt: Date.now() }); } catch (e) {}
+            if (!isHost) {
+              sendCoop('hello', { pid: sessionPid, nick: myNick() });
+              setTimeout(() => { if (coop.channel === ch && coop.active && !coop.partner) sendCoop('hello', { pid: sessionPid, nick: myNick() }); }, 900);
+              if (coop.joinTimer) clearTimeout(coop.joinTimer);
+              coop.joinTimer = setTimeout(() => {
+                if (coop.channel === ch && coop.active && !coop.isHost && !coop.partner && !coop.started) {
+                  leaveCoopRoom(false).then(() => {
+                    setCoopTab('join');
+                    showCoopPane('choose');
+                    showCoopError('방을 찾지 못했어요. 코드를 확인하거나 인터넷 연결을 점검해 주세요.');
+                  });
+                }
+              }, 6000);
+            }
+            updateCoopLobbyUI();
+            setTimeout(() => { if (coop.channel === ch) updateCoopLobbyUI(); done(); }, 200);
+            done();
+          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            if (coop.channel === ch && coop.active && !coop.partner && !coop.started) {
+              leaveCoopRoom(false).then(() => {
+                showCoopPane('choose');
+                showCoopError('방에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
+              });
+            }
+            done();
+          }
+        });
+      } catch (e) {
+        showCoopError('방 연결을 시작하지 못했어요.');
+        done();
+      }
+      setTimeout(done, 8000);
+    });
+  }
+
+  function onCoopPresence() {
+    if (!coop.active || !coop.channel) return;
+    let state = {};
+    try { state = coop.channel.presenceState() || {}; } catch (e) { state = {}; }
+    let partner = null;
+    Object.keys(state).forEach(key => {
+      const arr = state[key] || [];
+      for (const m of arr) {
+        if (m && m.pid && m.pid !== sessionPid && !partner) partner = m;
+      }
+    });
+    const prev = coop.partner;
+    if (partner) {
+      if (!prev || prev.pid !== partner.pid) {
+        coop.partner = { pid: partner.pid, nick: partner.nick || '친구', host: !!partner.host };
+        coop.ghost = null;
+        onCoopPartnerJoined(coop.partner);
+      } else if (partner.nick && partner.nick !== prev.nick) {
+        prev.nick = partner.nick;
+      }
+    } else if (prev) {
+      const gone = { pid: prev.pid, nick: prev.nick };
+      coop.ghost = gone;
+      coop.partner = null;
+      onCoopPartnerLeft(gone);
+    }
+    updateCoopLobbyUI();
+    updateCoopHud();
+  }
+
+  function buildCoopSnapshot() {
+    return {
+      grid: serializeGrid(),
+      level: coop.level,
+      spawnInterval: coop.spawnInterval,
+      version: coop.version,
+      nextSpawnAt: coop.nextSpawnAt,
+      scores: coopPublicScores()
+    };
+  }
+
+  function onCoopPartnerJoined(partner) {
+    if (coop.joinTimer) { clearTimeout(coop.joinTimer); coop.joinTimer = null; }
+    if (!coop.scores[partner.pid]) ensureCoopScore(partner.pid, partner.nick);
+    if (running && !gameOver && mode === 'coop') {
+      showToast(`🤝 ${partner.nick} 님이 들어왔어요!`);
+      if (coop.isHost) {
+        sendCoop('hello_ack', { pid: sessionPid, nick: myNick(), host: true, started: true, running: true });
+        sendCoop('state_sync', buildCoopSnapshot());
+      }
+    } else if (!coop.started) {
+      showToast(`${partner.nick} 님이 방에 들어왔어요!`);
+    }
+  }
+
+  function onCoopPartnerLeft(gone) {
+    if (running && !gameOver && mode === 'coop') {
+      if (!coop.isHost) {
+        coop.isHost = true;
+        coop.nextSpawnAt = Date.now() + Math.max(1200, coop.spawnInterval);
+      }
+      showToast(`${gone.nick} 님이 나갔어요. 혼자 이어서 할 수 있어요!`, 3200);
+    } else if (coop.active && !coop.started) {
+      showToast(`${gone.nick} 님이 나갔어요.`);
+    }
+  }
+
+  function handleCoopMessage(event, raw) {
+    if (!coop.active) return;
+    const msg = unwrapBroadcast(raw);
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.pid === sessionPid && (event === 'hello' || event === 'clear_req' || event === 'drop_req' || event === 'restart_req' || event === 'leave' || event === 'selecting')) return;
+
+    switch (event) {
+      case 'hello': {
+        if (coop.isHost) {
+          try { if (coop.channel) coop.channel.track({ pid: sessionPid, nick: myNick(), host: true, joinedAt: Date.now() }); } catch (e) {}
+          sendCoop('hello_ack', { pid: sessionPid, nick: myNick(), host: true, started: coop.started, running: running && !gameOver && mode === 'coop' });
+          if (running && !gameOver && mode === 'coop') {
+            if (msg.pid) ensureCoopScore(msg.pid, msg.nick);
+            sendCoop('state_sync', buildCoopSnapshot());
+          }
+        }
+        break;
+      }
+      case 'hello_ack': {
+        if (!coop.isHost && !coop.partner && msg.pid) {
+          coop.partner = { pid: msg.pid, nick: msg.nick || '친구', host: true };
+          coop.ghost = null;
+          if (coop.joinTimer) { clearTimeout(coop.joinTimer); coop.joinTimer = null; }
+          updateCoopLobbyUI();
+        }
+        break;
+      }
+      case 'start': {
+        if (!coop.isHost) applyCoopStart(msg, false);
+        break;
+      }
+      case 'state_sync': {
+        if (!coop.isHost && (!running || gameOver)) applyCoopStart(msg, false);
+        break;
+      }
+      case 'clear_req': {
+        if (!coop.isHost || !running || gameOver || mode !== 'coop') break;
+        const ok = hostApplyClear(msg.cells, msg.sum, msg.pid, msg.nick);
+        if (!ok) {
+          sendCoop('clear_reject', { pid: msg.pid, grid: serializeGrid(), version: coop.version, nextSpawnAt: coop.nextSpawnAt });
+        }
+        break;
+      }
+      case 'clear_ok': {
+        if (!coop.isHost) applyClearOk(msg);
+        break;
+      }
+      case 'clear_reject': {
+        if (msg.pid === sessionPid && coop.active && mode === 'coop') {
+          if (Array.isArray(msg.grid)) syncGridFromValues(msg.grid);
+          if (Number.isFinite(Number(msg.nextSpawnAt))) coop.nextSpawnAt = Number(msg.nextSpawnAt);
+          playNoMatchSound();
+          sumPill.classList.remove('under', 'exact', 'super');
+          sumPill.textContent = '블럭이 바뀌었어요! 다시 이어 주세요';
+          sumPill.classList.add('under');
+        }
+        break;
+      }
+      case 'row_spawn': {
+        if (!coop.isHost) applyRowSpawn(msg);
+        break;
+      }
+      case 'game_over': {
+        if (!coop.isHost && !gameOver) applyCoopGameOver(msg);
+        break;
+      }
+      case 'drop_req': {
+        if (coop.isHost && running && !gameOver && mode === 'coop') coopSpawnNow();
+        break;
+      }
+      case 'restart_req': {
+        if (coop.isHost && coop.active && mode === 'coop' && coop.partner) hostStartCoop();
+        break;
+      }
+      case 'leave': {
+        if (coop.partner && coop.partner.pid === msg.pid) {
+          const gone = { pid: coop.partner.pid, nick: coop.partner.nick };
+          coop.ghost = gone;
+          coop.partner = null;
+          onCoopPartnerLeft(gone);
+          updateCoopLobbyUI();
+          updateCoopHud();
+        }
+        break;
+      }
+      case 'selecting': {
+        if (mode === 'coop') {
+          applyPartnerSelection(msg.cells);
+          if (partnerSelTimer) clearTimeout(partnerSelTimer);
+          partnerSelTimer = setTimeout(() => applyPartnerSelection([]), 1800);
+        }
+        break;
+      }
+    }
+  }
+
+  function bumpLevelPill() {
+    levelPill.classList.remove('bump');
+    void levelPill.offsetWidth;
+    levelPill.classList.add('bump');
+    setTimeout(() => levelPill.classList.remove('bump'), 600);
+    playLevelUpSound();
+  }
+
+  function coopClearFx(cells, sum, earned, combo, mult, byMe, byNick) {
+    if (!Array.isArray(cells) || !cells.length) return;
+    const count = cells.length;
+    const mid = cells[Math.floor(count / 2)] || cells[0];
+    cells.forEach(cell => {
+      const cx = ((cell.c + 0.5) / COLS) * 100;
+      const cy = ((cell.r + 0.5) / ROWS) * 100;
+      const n = mult >= 2 ? 10 : 6;
+      for (let i = 0; i < n; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = cx + '%';
+        p.style.top = cy + '%';
+        if (byMe) p.style.background = (mult >= 2 && i % 2 === 0) ? '#fde047' : ((cell.v && TILE_COLORS[cell.v]) || '#ffffff');
+        else p.style.background = (i % 2 === 0) ? '#c084fc' : '#a7f3d0';
+        const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.5;
+        const dist = (mult >= 2 ? 34 : 26) + Math.random() * 24;
+        p.style.setProperty('--dx', `${Math.cos(ang) * dist}px`);
+        p.style.setProperty('--dy', `${Math.sin(ang) * dist}px`);
+        fxLayer.appendChild(p);
+        setTimeout(() => p.remove(), 480);
+      }
+    });
+    let label = `+${earned}`;
+    if (byMe) {
+      if (mult >= 2) label += ` · ${sum} 대박!`;
+      if (combo >= 2) label += ` (${combo}콤보)`;
+    } else {
+      label = `+${earned} (${byNick || '친구'})`;
+    }
+    const el = document.createElement('div');
+    el.className = 'pop-text' + (byMe && combo >= 2 ? ' combo' : '') + (byMe && mult >= 2 ? ' super' : '') + (!byMe ? ' partner' : '');
+    el.textContent = label;
+    el.style.left = `${((mid.c + 0.5) / COLS) * 100}%`;
+    el.style.top = `${((mid.r + 0.5) / ROWS) * 100}%`;
+    fxLayer.appendChild(el);
+    setTimeout(() => el.remove(), 900);
+    if (byMe) {
+      playClearSound(count, combo, mult);
+      if (combo >= 2) setTimeout(() => playComboSound(combo), 140);
+    } else {
+      tone({ freq: 587.33, dur: 0.09, type: 'sine', gain: 0.045 });
+      tone({ freq: 880, dur: 0.11, type: 'sine', gain: 0.04, delay: 0.05 });
+    }
+  }
+
+  function finishCoopSelection() {
+    if (selected.length === 0) return;
+    const sum = selected.reduce((a, t) => a + t.val, 0);
+    const isMultiple = sum >= 10 && sum % 10 === 0;
+    if (!isMultiple || selected.length < 2) {
+      if (selected.length >= 2) playNoMatchSound();
+      selected = [];
+      renderSelection();
+      return;
+    }
+    clearHint();
+    const cells = selected.map(t => ({ r: t.r, c: t.c, v: t.val }));
+    selected = [];
+    renderSelection();
+    if (coop.isHost) {
+      const ok = hostApplyClear(cells, sum, sessionPid, myNick());
+      if (!ok) playNoMatchSound();
+    } else {
+      sendCoop('clear_req', { cells, sum, pid: sessionPid, nick: myNick() });
+    }
+  }
+
+  // Host-authoritative clear: validates the cells, updates the score map,
+  // applies gravity, broadcasts the new snapshot, and plays local FX.
+  function hostApplyClear(cells, sum, pid, nick) {
+    if (!coop.isHost || mode !== 'coop' || !running || gameOver) return false;
+    if (!Array.isArray(cells) || cells.length < 2) return false;
+    const tiles = [];
+    let actual = 0;
+    for (const cell of cells) {
+      const r = cell && Number(cell.r);
+      const c = cell && Number(cell.c);
+      if (!Number.isInteger(r) || !Number.isInteger(c) || r < 0 || r >= ROWS || c < 0 || c >= COLS) return false;
+      const t = grid[r][c];
+      if (!t || tiles.indexOf(t) !== -1) return false;
+      tiles.push(t);
+      actual += t.val;
+    }
+    const wantSum = Number(sum);
+    if (actual !== wantSum || actual < 10 || actual % 10 !== 0) return false;
+    for (let i = 1; i < tiles.length; i++) {
+      if (Math.abs(tiles[i - 1].r - tiles[i].r) > 1 || Math.abs(tiles[i - 1].c - tiles[i].c) > 1) return false;
+    }
+    const e = ensureCoopScore(pid || sessionPid, nick);
+    const now = Date.now();
+    e.combo = (now - (e.lastClearAt || 0) <= 3800) ? (Math.max(1, e.combo || 0) + 1) : 1;
+    e.lastClearAt = now;
+    if (e.combo > e.bestCombo) e.bestCombo = e.combo;
+    const count = tiles.length;
+    const mult = Math.floor(actual / 10);
+    const basePts = count * 15 + (count >= 3 ? (count - 2) * 20 : 0);
+    const earned = Math.round(basePts * mult * e.combo);
+    e.score = Math.max(0, (e.score || 0) + earned);
+    e.cleared = (e.cleared || 0) + count;
+    if (nick) e.nick = nick;
+    const cellObjs = tiles.map(t => ({ r: t.r, c: t.c, v: t.val }));
+    const values = valuesAfterClear(cellObjs);
+    const prevLevel = coop.level;
+    const newLevel = coopLevelForTotal(totalCoopScore());
+    if (newLevel > coop.level) {
+      coop.level = newLevel;
+      coop.spawnInterval = coopSpawnInterval(coop.level);
+    }
+    coop.version++;
+    coop.nextSpawnAt = Math.max(Date.now() + 250, (coop.nextSpawnAt || Date.now() + coop.spawnInterval) - 650);
+    const msg = {
+      byPid: pid, byNick: e.nick, cells: cellObjs, sum: actual, earned, combo: e.combo, mult, count,
+      grid: values, scores: coopPublicScores(), level: coop.level, spawnInterval: coop.spawnInterval,
+      nextSpawnAt: coop.nextSpawnAt, version: coop.version
+    };
+    syncGridFromValues(values);
+    coopClearFx(cellObjs, actual, earned, e.combo, mult, pid === sessionPid, e.nick);
+    syncMyScoreFromCoop(pid === sessionPid);
+    applyPartnerSelection([]);
+    if (coop.level > prevLevel) bumpLevelPill();
+    updateStats();
+    sendCoop('clear_ok', msg);
+    return true;
+  }
+
+  function applyClearOk(msg) {
+    if (!coop.active || mode !== 'coop' || !running || gameOver) return;
+    const v = Number(msg.version) || 0;
+    if (v < coop.version) return;
+    const prevLevel = coop.level;
+    coop.version = v;
+    if (Number.isFinite(Number(msg.level))) coop.level = Number(msg.level);
+    if (Number.isFinite(Number(msg.spawnInterval))) coop.spawnInterval = Number(msg.spawnInterval);
+    if (Number.isFinite(Number(msg.nextSpawnAt))) coop.nextSpawnAt = Number(msg.nextSpawnAt);
+    if (msg.scores) applyCoopScores(msg.scores);
+    const vals = msg.grid;
+    if (Array.isArray(vals)) syncGridFromValues(vals);
+    const byMe = msg.byPid === sessionPid;
+    coopClearFx(msg.cells, Number(msg.sum) || 0, Number(msg.earned) || 0, Number(msg.combo) || 1, Number(msg.mult) || 1, byMe, msg.byNick);
+    syncMyScoreFromCoop(byMe);
+    applyPartnerSelection([]);
+    if (coop.level > prevLevel) bumpLevelPill();
+    updateStats();
+  }
+
+  function applyRowSpawn(msg) {
+    if (!coop.active || mode !== 'coop' || gameOver) return;
+    const v = Number(msg.version) || 0;
+    if (v < coop.version) return;
+    const prevLevel = coop.level;
+    coop.version = v;
+    if (Number.isFinite(Number(msg.level))) coop.level = Number(msg.level);
+    if (Number.isFinite(Number(msg.spawnInterval))) coop.spawnInterval = Number(msg.spawnInterval);
+    if (Number.isFinite(Number(msg.nextSpawnAt))) coop.nextSpawnAt = Number(msg.nextSpawnAt);
+    if (Array.isArray(msg.grid)) syncGridFromValues(msg.grid);
+    playDropSound();
+    if (coop.level > prevLevel) bumpLevelPill();
+    updateStats();
+  }
+
+  function coopSpawnNow() {
+    if (mode !== 'coop' || !coop.active || !coop.isHost || !running || gameOver) return;
+    spawnBlock();
+    playDropSound();
+    if (gameOver) return;
+    coop.version++;
+    coop.nextSpawnAt = Date.now() + coop.spawnInterval;
+    sendCoop('row_spawn', {
+      grid: serializeGrid(),
+      level: coop.level,
+      spawnInterval: coop.spawnInterval,
+      version: coop.version,
+      nextSpawnAt: coop.nextSpawnAt
+    });
+    updateStats();
+  }
+
+  function hostStartCoop() {
+    if (!coop.active || !coop.isHost || mode !== 'coop') return;
+    if (!coop.partner && !coop.ghost) { showToast('친구가 아직 없어요. 방 코드를 다시 공유해 주세요.'); return; }
+    const scores = {};
+    scores[sessionPid] = { nick: myNick(), score: 0, combo: 0, bestCombo: 0, cleared: 0, lastClearAt: 0 };
+    const other = coop.partner || coop.ghost;
+    scores[other.pid] = { nick: other.nick || '친구', score: 0, combo: 0, bestCombo: 0, cleared: 0, lastClearAt: 0 };
+    // seed bottom 3 rows on the host, then broadcast the exact grid
+    clearHint();
+    dragging = false;
+    activePointerId = null;
+    selected = [];
+    grid = emptyGrid();
+    tilesLayer.innerHTML = '';
+    fxLayer.innerHTML = '';
+    pathSvg.innerHTML = '';
+    for (let r = ROWS - 1; r >= ROWS - 3; r--) {
+      for (let c = 0; c < COLS; c++) spawnBlock(c, r);
+    }
+    coop.version = 1;
+    coop.level = 1;
+    coop.spawnInterval = coopSpawnInterval(1);
+    coop.nextSpawnAt = Date.now() + coop.spawnInterval + 300;
+    coop.scores = scores;
+    const msg = {
+      grid: serializeGrid(),
+      level: coop.level,
+      spawnInterval: coop.spawnInterval,
+      version: coop.version,
+      nextSpawnAt: coop.nextSpawnAt,
+      scores: coopPublicScores(),
+      hostPid: sessionPid,
+      hostNick: myNick(),
+      startedAt: Date.now()
+    };
+    sendCoop('start', msg);
+    applyCoopStart(msg, true);
+  }
+
+  function applyCoopStart(msg, keepBoard) {
+    if (!msg || !Array.isArray(msg.grid)) return;
+    clearHint();
+    dragging = false;
+    activePointerId = null;
+    selected = [];
+    if (!keepBoard) {
+      grid = emptyGrid();
+      tilesLayer.innerHTML = '';
+    }
+    fxLayer.innerHTML = '';
+    pathSvg.innerHTML = '';
+    mode = 'coop';
+    coop.started = true;
+    coop.version = Number(msg.version) || 1;
+    coop.level = Number(msg.level) || 1;
+    coop.spawnInterval = Number(msg.spawnInterval) || coopSpawnInterval(coop.level);
+    coop.nextSpawnAt = Number(msg.nextSpawnAt) || (Date.now() + coop.spawnInterval);
+    coop.scores = {};
+    if (msg.scores) applyCoopScores(msg.scores);
+    if (!coop.scores[sessionPid]) coop.scores[sessionPid] = { nick: myNick(), score: 0, combo: 0, bestCombo: 0, cleared: 0, lastClearAt: 0 };
+    const me = coop.scores[sessionPid];
+    score = Math.max(0, Number(me.score) || 0);
+    combo = 0;
+    maxCombo = Math.max(0, Number(me.bestCombo) || 0);
+    clearedCount = Math.max(0, Number(me.cleared) || 0);
+    lastClearAt = 0;
+    overToken++;
+    dropElapsed = 0;
+    lastFrame = 0;
+    gameOver = false;
+    paused = false;
+    running = true;
+    bestAtStart = best;
+    startOverlay.classList.add('hidden');
+    pauseOverlay.classList.add('hidden');
+    overOverlay.classList.add('hidden');
+    coopModal.classList.add('hidden');
+    overPendingNick = false;
+    overNickWrap.classList.add('hidden');
+    pauseBtn.textContent = '⏸';
+    applyPartnerSelection([]);
+    syncGridFromValues(msg.grid);
+    updateStats();
+    renderSelection();
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(tick);
+    showToast('🤝 협동 시작! 같은 보드에서 각자 점수를 쌓아요');
+  }
+
+  function coopHostGameOver() {
+    coop.version++;
+    const msg = {
+      reason: 'overflow',
+      scores: coopPublicScores(),
+      totalScore: totalCoopScore(),
+      level: coop.level,
+      grid: serializeGrid(),
+      version: coop.version,
+      at: Date.now()
+    };
+    sendCoop('game_over', msg);
+    applyCoopGameOver(msg);
+  }
+
+  function applyCoopGameOver(msg) {
+    if (gameOver) return;
+    gameOver = true;
+    running = false;
+    dragging = false;
+    selected = [];
+    renderSelection();
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    if (msg && msg.scores) applyCoopScores(msg.scores);
+    const me = coop.scores[sessionPid] || { score: score, bestCombo: maxCombo, cleared: clearedCount, combo: combo };
+    score = Math.max(0, Number(me.score) || 0);
+    maxCombo = Math.max(0, Number(me.bestCombo) || 0);
+    clearedCount = Math.max(0, Number(me.cleared) || 0);
+    combo = Math.max(0, Number(me.combo) || 0);
+    const total = totalCoopScore();
+    const p = partnerInfo();
+    overTitle.textContent = '🤝 협동 결과';
+    overMyLabel.classList.remove('hidden');
+    finalScore.textContent = score.toLocaleString();
+    coopResult.classList.remove('hidden');
+    coopResPartnerScore.textContent = p ? p.score.toLocaleString() : '-';
+    coopResPartnerNick.textContent = p ? (p.gone ? `${p.nick} (나감)` : p.nick) : '';
+    coopResTotal.textContent = total.toLocaleString();
+    coopResLevel.textContent = `LV ${coop.level}`;
+    if (p) {
+      if (p.score > score) coopResMvp.textContent = `🏆 이번 판 MVP: ${p.nick}`;
+      else if (score > p.score) coopResMvp.textContent = `🏆 이번 판 MVP: ${myNick()}`;
+      else coopResMvp.textContent = '🤝 동점! 함께 멋졌어요';
+      overSub.textContent = `함께 합계 ${total.toLocaleString()}점! 각자 기록은 각자 랭킹에 올라가요`;
+    } else {
+      coopResMvp.textContent = '';
+      overSub.textContent = `혼자 이어서 완주했어요 · 총 ${clearedCount}개의 블럭을 지웠어요`;
+    }
+    overCoopBtn.classList.add('hidden');
+    overSoloBtn.classList.remove('hidden');
+    overScore = score;
+    overLevel = coop.level;
+    overCombo = Math.max(1, maxCombo);
+    const token = ++overToken;
+    overPendingNick = false;
+    overNickWrap.classList.add('hidden');
+    overNickInput.value = '';
+    overNickError.textContent = '';
+    overSaveNote.textContent = score > 0 ? '기록 저장 중…' : '';
+    overOverlay.classList.remove('hidden');
+    playGameOverSound();
+    saveGameOverScore(token);
+  }
+
+  function requestRestart() {
+    if (mode === 'coop' && coop.active) {
+      if (coop.partner) {
+        if (coop.isHost) hostStartCoop();
+        else {
+          sendCoop('restart_req', { pid: sessionPid, nick: myNick() });
+          showToast('방장이 새 판을 시작하기를 기다리는 중…');
+        }
+      } else {
+        leaveCoopRoom(true).then(() => { startNewGame(); });
+      }
+      return;
+    }
+    startNewGame();
+  }
+
+  /* ---------- Co-op modal UI ---------- */
+  function syncCoopNickBlock() {
+    if (savedNickname) {
+      coopNickBlock.classList.add('hidden');
+    } else {
+      coopNickBlock.classList.remove('hidden');
+    }
+    coopNickError.textContent = '';
+  }
+
+  function showCoopError(text) {
+    coopError.textContent = text || '';
+  }
+
+  function setCoopTab(tab) {
+    coopModalTab = tab === 'join' ? 'join' : 'create';
+    coopTabCreate.classList.toggle('active', coopModalTab === 'create');
+    coopTabJoin.classList.toggle('active', coopModalTab === 'join');
+    coopTabCreate.setAttribute('aria-selected', coopModalTab === 'create' ? 'true' : 'false');
+    coopTabJoin.setAttribute('aria-selected', coopModalTab === 'join' ? 'true' : 'false');
+    coopCreatePane.classList.toggle('hidden', coopModalTab !== 'create');
+    coopJoinPane.classList.toggle('hidden', coopModalTab !== 'join');
+    coopError.textContent = '';
+  }
+
+  function showCoopPane(name) {
+    coopChoosePane.classList.toggle('hidden', name !== 'choose');
+    coopLobbyPane.classList.toggle('hidden', name !== 'lobby');
+  }
+
+  function ensureCoopNickname() {
+    if (savedNickname) {
+      coopNickBlock.classList.add('hidden');
+      return savedNickname;
+    }
+    coopNickBlock.classList.remove('hidden');
+    const check = validateNicknameInput(coopNickInput.value);
+    if (!check.ok) {
+      coopNickError.textContent = check.error;
+      try { coopNickInput.focus(); } catch (e) {}
+      return null;
+    }
+    coopNickError.textContent = '';
+    setSavedNickname(check.nickname);
+    coopNickBlock.classList.add('hidden');
+    return check.nickname;
+  }
+
+  function updateCoopLobbyUI() {
+    if (coopModal.classList.contains('hidden')) return;
+    if (!coop.active) {
+      showCoopPane('choose');
+      return;
+    }
+    showCoopPane('lobby');
+    const host = coop.isHost;
+    coopHostPane.classList.toggle('hidden', !host);
+    coopGuestPane.classList.toggle('hidden', host);
+    if (host) {
+      coopCodeBig.textContent = coop.code;
+      coopLinkText.textContent = roomLink(coop.code);
+      if (coop.partner) {
+        coopStatus.textContent = `✅ ${coop.partner.nick} 님이 들어왔어요!`;
+        coopStatus.className = 'coop-status ready';
+        coopStartBtn.disabled = false;
+      } else {
+        coopStatus.textContent = coop.started ? '친구가 다시 들어오기를 기다리는 중…' : '친구가 들어오면 바로 시작할 수 있어요...';
+        coopStatus.className = 'coop-status waiting';
+        coopStartBtn.disabled = true;
+      }
+      coopStartBtn.classList.toggle('hidden', coop.started && !gameOver);
+    } else {
+      coopGuestCode.textContent = coop.code;
+      if (coop.partner) {
+        coopGuestStatus.textContent = `방장 ${coop.partner.nick} 님과 연결됐어요! 방장이 시작하면 바로 시작돼요.`;
+        coopGuestStatus.className = 'coop-status ready';
+      } else {
+        coopGuestStatus.textContent = '방에 연결하는 중…';
+        coopGuestStatus.className = 'coop-status waiting';
+      }
+    }
+  }
+
+  function openCoopModal(prefillCode) {
+    coopError.textContent = '';
+    coopNetNote.classList.add('hidden');
+    if (prefillCode && /^\d{4}$/.test(String(prefillCode))) {
+      coopCodeInput.value = String(prefillCode);
+      coopModalTab = 'join';
+    }
+    syncCoopNickBlock();
+    setCoopTab(coopModalTab);
+    showCoopPane(coop.active ? 'lobby' : 'choose');
+    updateCoopLobbyUI();
+    coopModal.classList.remove('hidden');
+    if (!sbReady && sbLoadFailed) coopNetNote.classList.remove('hidden');
+    setTimeout(() => {
+      try {
+        if (!savedNickname && !coop.active) coopNickInput.focus();
+        else if (!coop.active && coopModalTab === 'join') coopCodeInput.focus();
+      } catch (e) {}
+    }, 60);
+  }
+
+  function closeCoopModal() {
+    coopModal.classList.add('hidden');
+    coopError.textContent = '';
+    if (coop.active && !coop.started) leaveCoopRoom(true);
+  }
+
+  async function onCoopCreateClick() {
+    coopError.textContent = '';
+    const nick = ensureCoopNickname();
+    if (!nick) return;
+    coopCreateBtn.disabled = true;
+    coopCreateBtn.textContent = '방 만드는 중…';
+    try {
+      await initBackend();
+      if (!sb || !sbReady) {
+        coopNetNote.classList.remove('hidden');
+        showCoopError('협동 하기는 인터넷이 되는 웹 주소에서만 연결돼요.');
+        return;
+      }
+      let code = '';
+      for (let i = 0; i < 5; i++) {
+        code = String(Math.floor(1000 + Math.random() * 9000));
+        if (code !== coop.code) break;
+      }
+      await joinCoopChannel(code, true);
+      setCoopTab('create');
+      updateCoopLobbyUI();
+    } finally {
+      coopCreateBtn.disabled = false;
+      coopCreateBtn.textContent = '방 만들기';
+    }
+  }
+
+  async function onCoopJoinClick() {
+    coopError.textContent = '';
+    const code = String(coopCodeInput.value || '').replace(/\D/g, '').slice(0, 4);
+    coopCodeInput.value = code;
+    if (!/^\d{4}$/.test(code)) {
+      showCoopError('4자리 숫자 방 코드를 입력해 주세요.');
+      return;
+    }
+    const nick = ensureCoopNickname();
+    if (!nick) return;
+    coopJoinBtn.disabled = true;
+    coopJoinBtn.textContent = '참가하는 중…';
+    try {
+      await initBackend();
+      if (!sb || !sbReady) {
+        coopNetNote.classList.remove('hidden');
+        showCoopError('협동 하기는 인터넷이 되는 웹 주소에서만 연결돼요.');
+        return;
+      }
+      await joinCoopChannel(code, false);
+      updateCoopLobbyUI();
+    } finally {
+      coopJoinBtn.disabled = false;
+      coopJoinBtn.textContent = '참가하기';
+    }
+  }
+
+  async function copyCoopLink() {
+    const url = roomLink(coop.code);
+    let ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+        ok = true;
+      }
+    } catch (e) { ok = false; }
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, url.length);
+        ok = document.execCommand('copy');
+        ta.remove();
+      } catch (e) { ok = false; }
+    }
+    coopCopyBtn.textContent = ok ? '✅ 복사됨! 친구에게 보내 주세요' : '아래 주소를 길게 눌러 복사해 주세요';
+    setTimeout(() => { coopCopyBtn.textContent = '🔗 링크 복사'; }, 2000);
+  }
+
+  /* ============================================================
      Game Loop
      ============================================================ */
   function tick(ts) {
@@ -1862,18 +3412,30 @@
     lastFrame = ts;
 
     if (!paused && !gameOver) {
-      const interval = dropIntervalMs();
-      dropElapsed += dt;
-      if (dropElapsed >= interval) {
-        dropElapsed -= interval;
-        spawnBlock();
-        playDropSound();
-      }
+      if (mode === 'coop' && coop.active) {
+        const interval = coop.spawnInterval || 3400;
+        if (coop.isHost && Date.now() >= coop.nextSpawnAt) {
+          coopSpawnNow();
+        }
+        const remain = Math.max(0, (coop.nextSpawnAt || 0) - Date.now());
+        const pct = Math.min(100, Math.max(0, 100 - (remain / interval) * 100));
+        dropFill.style.width = `${pct}%`;
+        dropFill.classList.toggle('warn', pct > 75);
+        dropSec.textContent = `${Math.max(0, remain / 1000).toFixed(1)}s`;
+      } else {
+        const interval = dropIntervalMs();
+        dropElapsed += dt;
+        if (dropElapsed >= interval) {
+          dropElapsed -= interval;
+          spawnBlock();
+          playDropSound();
+        }
 
-      const pct = Math.min(100, (dropElapsed / interval) * 100);
-      dropFill.style.width = `${pct}%`;
-      dropFill.classList.toggle('warn', pct > 75);
-      dropSec.textContent = `${Math.max(0, (interval - dropElapsed) / 1000).toFixed(1)}s`;
+        const pct = Math.min(100, (dropElapsed / interval) * 100);
+        dropFill.style.width = `${pct}%`;
+        dropFill.classList.toggle('warn', pct > 75);
+        dropSec.textContent = `${Math.max(0, (interval - dropElapsed) / 1000).toFixed(1)}s`;
+      }
 
       // Expire combo card nicely
       if (combo >= 2 && Date.now() - lastClearAt >= 3800) {
@@ -1886,6 +3448,7 @@
   }
 
   function startNewGame() {
+    mode = 'solo';
     clearHint();
     dragging = false;
     activePointerId = null;
@@ -1913,6 +3476,12 @@
     overPendingNick = false;
     overNickWrap.classList.add('hidden');
     pauseBtn.textContent = '⏸';
+    overTitle.textContent = '게임 오버';
+    overMyLabel.classList.add('hidden');
+    coopResult.classList.add('hidden');
+    overCoopBtn.classList.remove('hidden');
+    overSoloBtn.classList.add('hidden');
+    updateCoopHud();
 
     // Seed bottom 3 rows nicely (18 starting blocks) so action begins right away!
     for (let r = ROWS - 1; r >= ROWS - 3; r--) {
@@ -1929,12 +3498,21 @@
 
   function triggerGameOver() {
     if (gameOver) return;
+    if (mode === 'coop' && coop.active) {
+      coopHostGameOver();
+      return;
+    }
     gameOver = true;
     running = false;
     dragging = false;
     selected = [];
     renderSelection();
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    overTitle.textContent = '게임 오버';
+    overMyLabel.classList.add('hidden');
+    coopResult.classList.add('hidden');
+    overCoopBtn.classList.remove('hidden');
+    overSoloBtn.classList.add('hidden');
     finalScore.textContent = score.toLocaleString();
     const newRecord = score > bestAtStart && score > 0;
     overSub.textContent = newRecord
@@ -2029,6 +3607,10 @@
 
   function togglePause() {
     if (!running || gameOver) return;
+    if (mode === 'coop' && coop.active) {
+      showToast('협동 모드에서는 잠시 멈출 수 없어요. 친구와 같이 달려요!');
+      return;
+    }
     paused = !paused;
     pauseOverlay.classList.toggle('hidden', !paused);
     pauseBtn.textContent = paused ? '▶' : '⏸';
@@ -2074,20 +3656,25 @@
     return sbLoadPromise;
   }
 
-  async function initBackend() {
-    if (!hasServerConfig()) return;
-    let lib = null;
-    try { lib = await loadSupabaseLib(); } catch (e) { lib = null; }
-    if (!lib || !lib.createClient) { sbLoadFailed = true; return; }
-    try {
-      sb = lib.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim());
-      sbReady = true;
-      subscribeRealtime();
-    } catch (e) {
-      sb = null;
-      sbReady = false;
-      sbLoadFailed = true;
-    }
+  let backendPromise = null;
+  function initBackend() {
+    if (backendPromise) return backendPromise;
+    backendPromise = (async () => {
+      if (!hasServerConfig()) return;
+      let lib = null;
+      try { lib = await loadSupabaseLib(); } catch (e) { lib = null; }
+      if (!lib || !lib.createClient) { sbLoadFailed = true; return; }
+      try {
+        sb = lib.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim());
+        sbReady = true;
+        subscribeRealtime();
+      } catch (e) {
+        sb = null;
+        sbReady = false;
+        sbLoadFailed = true;
+      }
+    })();
+    return backendPromise;
   }
 
   /* ---------- 닉네임 & 플레이어 ID ---------- */
@@ -2429,17 +4016,55 @@
   /* ============================================================
      Buttons & events
      ============================================================ */
-  document.getElementById('startBtn').addEventListener('click', () => { unlockAudio(); startNewGame(); });
-  document.getElementById('retryBtn').addEventListener('click', () => { unlockAudio(); startNewGame(); });
+  document.getElementById('startBtn').addEventListener('click', () => {
+    unlockAudio();
+    if (coop.active) leaveCoopRoom(true);
+    startNewGame();
+  });
+  document.getElementById('coopBtn').addEventListener('click', () => { unlockAudio(); openCoopModal(); });
+  document.getElementById('retryBtn').addEventListener('click', () => { unlockAudio(); requestRestart(); });
   document.getElementById('resumeBtn').addEventListener('click', togglePause);
-  document.getElementById('restartBtn').addEventListener('click', () => { unlockAudio(); startNewGame(); });
+  document.getElementById('restartBtn').addEventListener('click', () => { unlockAudio(); requestRestart(); });
   document.getElementById('hintBtn').addEventListener('click', () => { unlockAudio(); showHint(); });
   document.getElementById('dropBtn').addEventListener('click', () => {
     if (!running || paused || gameOver) return;
     unlockAudio();
+    if (mode === 'coop' && coop.active) {
+      if (coop.isHost) coopSpawnNow();
+      else sendCoop('drop_req', { pid: sessionPid });
+      return;
+    }
     dropElapsed = 0;
     spawnBlock();
     playDropSound();
+  });
+
+  overCoopBtn.addEventListener('click', () => { unlockAudio(); openCoopModal(); });
+  overSoloBtn.addEventListener('click', () => {
+    unlockAudio();
+    leaveCoopRoom(true).then(() => startNewGame());
+  });
+  coopClose.addEventListener('click', closeCoopModal);
+  coopModal.addEventListener('click', e => { if (e.target === coopModal) closeCoopModal(); });
+  coopTabCreate.addEventListener('click', () => setCoopTab('create'));
+  coopTabJoin.addEventListener('click', () => setCoopTab('join'));
+  coopCreateBtn.addEventListener('click', onCoopCreateClick);
+  coopJoinBtn.addEventListener('click', onCoopJoinClick);
+  coopCodeInput.addEventListener('input', () => {
+    const cleaned = String(coopCodeInput.value || '').replace(/\D/g, '').slice(0, 4);
+    if (cleaned !== coopCodeInput.value) coopCodeInput.value = cleaned;
+    if (coopError.textContent) coopError.textContent = '';
+  });
+  coopCodeInput.addEventListener('keydown', e => { if (e.key === 'Enter') onCoopJoinClick(); });
+  coopNickInput.addEventListener('input', () => { if (coopNickError.textContent) coopNickError.textContent = ''; });
+  coopNickInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { if (coopModalTab === 'join') onCoopJoinClick(); else onCoopCreateClick(); }
+  });
+  coopCopyBtn.addEventListener('click', copyCoopLink);
+  coopStartBtn.addEventListener('click', () => { unlockAudio(); hostStartCoop(); });
+  coopLeaveBtn.addEventListener('click', () => {
+    coopModal.classList.add('hidden');
+    leaveCoopRoom(true);
   });
   pauseBtn.addEventListener('click', togglePause);
   soundBtn.addEventListener('click', () => {
@@ -2474,6 +4099,14 @@
   renderSelection();
   updateNickUI();
   initBackend();
+  // Auto-open the co-op room modal when opened via ?room=XXXX link
+  try {
+    const roomParam = String(new URLSearchParams(location.search).get('room') || '').replace(/\D/g, '').slice(0, 4);
+    if (/^\d{4}$/.test(roomParam)) setTimeout(() => openCoopModal(roomParam), 80);
+  } catch (e) {}
+  window.addEventListener('pagehide', () => {
+    try { if (coop.active && coop.channel) sendCoop('leave', { pid: sessionPid, nick: myNick() }); } catch (e) {}
+  });
 })();
 </script>
 </body>
