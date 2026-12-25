@@ -4,23 +4,27 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>텐 팝</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg-top: #f7f4ee;
-    --bg-bot: #ece7dc;
-    --panel: #ffffff;
-    --ink: #1e2430;
-    --muted: #6e7787;
-    --board-bg: #232a36;
-    --board-well: #1a202a;
-    --grid-line: rgba(255, 255, 255, 0.05);
-    --danger: #ef4444;
-    --ok: #10b981;
-    --gold: #f59e0b;
+    --bg-top: #f6f2eb;
+    --bg-bot: #eef2f5;
+    --panel: rgba(255, 255, 255, 0.88);
+    --ink: #374151;
+    --muted: #6b7280;
+    --board-bg: #ece5d9;
+    --board-well: #fbf8f3;
+    --grid-line: rgba(120, 105, 85, 0.10);
+    --border-soft: #e3ddd3;
+    --danger: #d97a7a;
+    --ok: #5aa98a;
+    --gold: #dba64e;
     --radius-lg: 20px;
     --radius-tile: 12px;
-    --font-display: "Jua", "Pretendard", system-ui, -apple-system, sans-serif;
-    --font-ui: "Pretendard", system-ui, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    --font-display: "Jua", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    --font-ui: "Jua", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
   }
 
   * {
@@ -28,7 +32,10 @@
     -webkit-tap-highlight-color: transparent;
     user-select: none;
     -webkit-user-select: none;
+    font-synthesis: none;
   }
+
+  button, input, textarea, select { font-family: inherit; }
 
   html, body {
     margin: 0;
@@ -98,15 +105,15 @@
     font-family: var(--font-display);
     font-size: 25px;
     letter-spacing: -0.02em;
-    color: #18202e;
+    color: #3a4450;
     line-height: 1;
   }
 
   .level-pill {
     font-size: 12px;
-    font-weight: 800;
-    color: #fff;
-    background: linear-gradient(180deg, #3b82f6, #2563eb);
+    font-weight: 400;
+    color: #3a2a66;
+    background: linear-gradient(180deg, #cfc3f0, #b3a1e0);
     padding: 3px 8px;
     border-radius: 999px;
     line-height: 1.2;
@@ -115,7 +122,7 @@
   .level-pill.bump { animation: lvBump 0.55s ease; }
   @keyframes lvBump {
     0% { transform: scale(1); }
-    35% { transform: scale(1.35); background: linear-gradient(180deg, #fbbf24, #f59e0b); }
+    35% { transform: scale(1.35); background: linear-gradient(180deg, #f6dfa6, #ecc57b); }
     100% { transform: scale(1); }
   }
 
@@ -130,20 +137,20 @@
     width: 36px;
     height: 36px;
     flex-shrink: 0;
-    border: 1px solid rgba(30, 36, 48, 0.1);
+    border: 1px solid #e3ddd3;
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.88);
     color: var(--ink);
     font-size: 16px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 2px 6px rgba(30, 36, 48, 0.06);
+    box-shadow: 0 2px 6px rgba(90, 80, 65, 0.07);
     transition: transform 0.1s ease, background 0.15s ease;
     padding: 0;
   }
-  .icon-btn:active { transform: scale(0.92); background: #fff; }
+  .icon-btn:active { transform: scale(0.92); background: #fbf8f3; }
 
   .nick-btn {
     height: 36px;
@@ -151,25 +158,25 @@
     max-width: 100px;
     flex-shrink: 1;
     min-width: 0;
-    border: 1px solid rgba(30, 36, 48, 0.1);
+    border: 1px solid #e3ddd3;
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.88);
     color: var(--ink);
     font-family: var(--font-ui);
     font-size: 12.5px;
-    font-weight: 800;
+    font-weight: 400;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     cursor: pointer;
-    box-shadow: 0 2px 6px rgba(30, 36, 48, 0.06);
+    box-shadow: 0 2px 6px rgba(90, 80, 65, 0.07);
     transition: transform 0.1s ease, background 0.15s ease;
   }
   .nick-btn:active { transform: scale(0.94); }
   .nick-btn.on {
-    background: linear-gradient(180deg, #ecfdf5, #d1fae5);
-    border-color: #10b981;
-    color: #047857;
+    background: linear-gradient(180deg, #e9f6ee, #d6efdf);
+    border-color: #9ccfb2;
+    color: #2e6e4a;
   }
 
   /* Score row */
@@ -184,8 +191,8 @@
     background: var(--panel);
     border-radius: 14px;
     padding: 7px 12px;
-    box-shadow: 0 2px 8px rgba(30, 36, 48, 0.06);
-    border: 1px solid rgba(30, 36, 48, 0.06);
+    box-shadow: 0 2px 8px rgba(90, 80, 65, 0.06);
+    border: 1px solid #e3ddd3;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -194,16 +201,36 @@
 
   .stat-label {
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 400;
     color: var(--muted);
     letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  /* 같이 하기 HUD: 3번째 카드가 '남은 시간' 타이머로 바뀜 */
+  .stat-card.timer-card { align-items: center; text-align: center; }
+  .stat-card.timer-card .stat-val { font-variant-numeric: tabular-nums; }
+  .stat-card.timer-card.warn { background: #fdf6e3; border-color: #ecd08a; }
+  .stat-card.timer-card.warn .stat-val { color: #8a5f12; }
+  .stat-card.timer-card.danger {
+    background: #fdeeee;
+    border-color: #f0b5b5;
+    animation: timerCardPulse 1s ease-in-out infinite;
+  }
+  .stat-card.timer-card.danger .stat-val { color: #b04545; }
+  @keyframes timerCardPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 2px 8px rgba(90, 80, 65, 0.06); }
+    50% { transform: scale(1.035); box-shadow: 0 0 0 3px rgba(217, 122, 122, 0.16); }
   }
 
   .stat-val {
     font-family: var(--font-display);
     font-size: 22px;
     line-height: 1.1;
-    color: #161d29;
+    color: #374151;
     font-variant-numeric: tabular-nums;
   }
 
@@ -211,15 +238,15 @@
     min-width: 82px;
     align-items: center;
     text-align: center;
-    background: #f3f4f6;
+    background: rgba(246, 242, 235, 0.9);
     transition: background 0.18s ease, transform 0.18s ease;
   }
   .stat-card.combo-card.active {
-    background: linear-gradient(180deg, #fef3c7, #fde68a);
-    border-color: #f59e0b;
+    background: linear-gradient(180deg, #fff4d2, #ffe7ae);
+    border-color: #e6c377;
     transform: scale(1.03);
   }
-  .stat-card.combo-card.active .stat-val { color: #b45309; }
+  .stat-card.combo-card.active .stat-val { color: #7a5612; }
 
   /* Live sum bar + drop timer */
   .status-strip {
@@ -234,15 +261,15 @@
     min-width: 0;
     height: 36px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.92);
-    border: 1.5px solid rgba(30, 36, 48, 0.09);
+    background: rgba(255, 255, 255, 0.9);
+    border: 1.5px solid #e3ddd3;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 15px;
-    font-weight: 800;
+    font-weight: 400;
     color: #4b5563;
-    box-shadow: 0 2px 6px rgba(30, 36, 48, 0.05);
+    box-shadow: 0 2px 6px rgba(90, 80, 65, 0.05);
     transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
     white-space: nowrap;
     overflow: hidden;
@@ -250,23 +277,23 @@
     padding: 0 12px;
   }
   .sum-pill.under {
-    background: #e0f2fe;
-    border-color: #38bdf8;
-    color: #075985;
+    background: #e3f2fb;
+    border-color: #a9d4ea;
+    color: #2b617c;
   }
   .sum-pill.exact {
-    background: #ecfdf5;
-    border-color: #10b981;
-    color: #047857;
+    background: #e4f5e9;
+    border-color: #8ecfa5;
+    color: #2c6a45;
     transform: scale(1.02);
-    box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+    box-shadow: 0 0 12px rgba(110, 180, 140, 0.35);
   }
   .sum-pill.super {
-    background: linear-gradient(90deg, #fef3c7, #fde68a);
-    border-color: #f59e0b;
-    color: #92400e;
+    background: linear-gradient(90deg, #fff1c9, #ffe1a3);
+    border-color: #e6be6e;
+    color: #7e5a14;
     transform: scale(1.03);
-    box-shadow: 0 0 16px rgba(245, 158, 11, 0.65);
+    box-shadow: 0 0 16px rgba(226, 170, 80, 0.45);
   }
 
   .drop-meter {
@@ -280,24 +307,24 @@
     display: flex;
     justify-content: space-between;
     font-size: 10px;
-    font-weight: 800;
+    font-weight: 400;
     color: var(--muted);
   }
   .drop-track {
     height: 7px;
     border-radius: 999px;
-    background: rgba(30, 36, 48, 0.12);
+    background: rgba(90, 80, 65, 0.12);
     overflow: hidden;
   }
   .drop-fill {
     height: 100%;
     width: 0%;
     border-radius: 999px;
-    background: linear-gradient(90deg, #38bdf8, #2563eb);
+    background: linear-gradient(90deg, #a8d4ee, #8bb4e0);
     transition: width 0.08s linear;
   }
   .drop-fill.warn {
-    background: linear-gradient(90deg, #f59e0b, #ef4444);
+    background: linear-gradient(90deg, #ecc57b, #e29a7e);
   }
 
   /* Board */
@@ -319,11 +346,12 @@
     aspect-ratio: 6 / 9;
     margin: auto;
     border-radius: var(--radius-lg);
-    background: linear-gradient(180deg, #2b3443 0%, var(--board-bg) 100%);
+    background: linear-gradient(180deg, #efe9de 0%, var(--board-bg) 100%);
+    border: 1px solid #e3ddd3;
     padding: 8px;
     box-shadow:
-      0 14px 32px rgba(24, 32, 46, 0.22),
-      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      0 14px 32px rgba(90, 80, 65, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.7);
     touch-action: none;
   }
 
@@ -331,12 +359,14 @@
     position: relative;
     width: 100%;
     height: 100%;
+    -webkit-tap-highlight-color: transparent;
     border-radius: 14px;
     background-color: var(--board-well);
     background-image:
       linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
       linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
     background-size: calc(100% / 6) calc(100% / 9);
+    box-shadow: inset 0 2px 8px rgba(120, 100, 75, 0.08);
     overflow: hidden;
     touch-action: none;
   }
@@ -348,13 +378,13 @@
     right: 0;
     top: calc(100% / 9);
     height: 0;
-    border-top: 2px dashed rgba(239, 68, 68, 0.35);
+    border-top: 2px dashed rgba(217, 122, 122, 0.45);
     pointer-events: none;
     z-index: 2;
     transition: border-color 0.2s ease;
   }
   .danger-line.hot {
-    border-top-color: rgba(239, 68, 68, 0.9);
+    border-top-color: rgba(217, 122, 122, 0.95);
   }
 
   .path-svg {
@@ -388,8 +418,33 @@
     width: calc(100% / 6);
     height: calc(100% / 9);
     padding: 3px;
+    transform: translate3d(var(--tx, 0%), var(--ty, 0%), 0);
     transition: transform 0.2s cubic-bezier(0.22, 1.08, 0.38, 1);
-    will-change: transform;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* 새 블럭이 자기 칸 위에서만 아주 짧게 '툭' 내려앉는 입장 애니메이션.
+     기존 블럭에는 절대 다시 걸리지 않는다 (Android/갤럭시 전체 깜빡임 방지). */
+  .tile.drop-in {
+    animation: tileDropIn 0.16s cubic-bezier(0.22, 0.9, 0.36, 1) both;
+  }
+  @keyframes tileDropIn {
+    0% { transform: translate3d(var(--tx, 0%), calc(var(--ty, 0%) - 45%), 0); opacity: 0.55; }
+    100% { transform: translate3d(var(--tx, 0%), var(--ty, 0%), 0); opacity: 1; }
+  }
+
+  /* 3칸 이상 합이 10의 배수가 아닐 때: 선택 블럭 살짝 흔들림 */
+  .tile.shake .tile-face {
+    animation: tileShake 0.34s ease-in-out;
+  }
+  @keyframes tileShake {
+    0%, 100% { transform: translateX(0) rotate(0deg); }
+    20% { transform: translateX(-3px) rotate(-1.6deg); }
+    40% { transform: translateX(3px) rotate(1.4deg); }
+    60% { transform: translateX(-2px) rotate(-0.9deg); }
+    80% { transform: translateX(2px) rotate(0.7deg); }
   }
 
   .tile-face {
@@ -401,47 +456,47 @@
     align-items: center;
     justify-content: center;
     font-family: var(--font-display);
-    font-size: clamp(22px, 6.2vw, 32px);
+    font-size: clamp(25px, 6.8vw, 35px);
     line-height: 1;
     box-shadow:
-      0 3px 0 rgba(0, 0, 0, 0.28),
-      inset 0 2px 0 rgba(255, 255, 255, 0.45);
+      0 3px 0 rgba(120, 100, 75, 0.18),
+      inset 0 2px 0 rgba(255, 255, 255, 0.7);
     transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease, outline-color 0.1s ease;
   }
 
   .tile-num {
     position: relative;
     transform: translateY(-1px);
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.28);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
   }
 
-  /* 1-9 distinct warm ceramic palette (contrast >= 4.5:1) */
-  .tile[data-val="1"] .tile-face { background: linear-gradient(180deg, #ffe4e6, #fda4af); color: #881337; box-shadow: 0 3px 0 #e11d48, inset 0 2px 0 rgba(255,255,255,0.65); }
-  .tile[data-val="2"] .tile-face { background: linear-gradient(180deg, #ffedd5, #fdba74); color: #7c2d12; box-shadow: 0 3px 0 #ea580c, inset 0 2px 0 rgba(255,255,255,0.65); }
-  .tile[data-val="3"] .tile-face { background: linear-gradient(180deg, #fef9c3, #fde047); color: #713f12; box-shadow: 0 3px 0 #ca8a04, inset 0 2px 0 rgba(255,255,255,0.65); }
-  .tile[data-val="4"] .tile-face { background: linear-gradient(180deg, #dcfce7, #86efac); color: #14532d; box-shadow: 0 3px 0 #16a34a, inset 0 2px 0 rgba(255,255,255,0.65); }
-  .tile[data-val="5"] .tile-face { background: linear-gradient(180deg, #ccfbf1, #5eead4); color: #134e4a; box-shadow: 0 3px 0 #0d9488, inset 0 2px 0 rgba(255,255,255,0.65); }
-  .tile[data-val="6"] .tile-face { background: linear-gradient(180deg, #e0f2fe, #7dd3fc); color: #0c4a6e; box-shadow: 0 3px 0 #0284c7, inset 0 2px 0 rgba(255,255,255,0.65); }
-  .tile[data-val="7"] .tile-face { background: linear-gradient(180deg, #e0e7ff, #a5b4fc); color: #1e1b4b; box-shadow: 0 3px 0 #4f46e5, inset 0 2px 0 rgba(255,255,255,0.65); }
-  .tile[data-val="8"] .tile-face { background: linear-gradient(180deg, #f3e8ff, #d8b4fe); color: #4c1d95; box-shadow: 0 3px 0 #7c3aed, inset 0 2px 0 rgba(255,255,255,0.65); }
-  .tile[data-val="9"] .tile-face { background: linear-gradient(180deg, #fce7f3, #f9a8d4); color: #831843; box-shadow: 0 3px 0 #db2777, inset 0 2px 0 rgba(255,255,255,0.65); }
+  /* 1-9 soft macaron pastel palette (text contrast >= 4.5:1) */
+  .tile[data-val="1"] .tile-face { background: linear-gradient(180deg, #ffe8ec 0%, #ffd6dc 100%); color: #9f3548; box-shadow: 0 3px 0 #e8a9b6, inset 0 2px 0 rgba(255,255,255,0.7); }
+  .tile[data-val="2"] .tile-face { background: linear-gradient(180deg, #ffeeda 0%, #ffe2c6 100%); color: #9a5223; box-shadow: 0 3px 0 #eabf94, inset 0 2px 0 rgba(255,255,255,0.7); }
+  .tile[data-val="3"] .tile-face { background: linear-gradient(180deg, #fff6d8 0%, #fff0c2 100%); color: #8a6516; box-shadow: 0 3px 0 #e3cd86, inset 0 2px 0 rgba(255,255,255,0.7); }
+  .tile[data-val="4"] .tile-face { background: linear-gradient(180deg, #e6f7e9 0%, #d8f1dc 100%); color: #2e6e44; box-shadow: 0 3px 0 #a8d4b3, inset 0 2px 0 rgba(255,255,255,0.7); }
+  .tile[data-val="5"] .tile-face { background: linear-gradient(180deg, #e2f5fb 0%, #d2eef7 100%); color: #25607a; box-shadow: 0 3px 0 #9fcfdd, inset 0 2px 0 rgba(255,255,255,0.7); }
+  .tile[data-val="6"] .tile-face { background: linear-gradient(180deg, #e8edfd 0%, #dbe3fc 100%); color: #394f94; box-shadow: 0 3px 0 #a9b8e6, inset 0 2px 0 rgba(255,255,255,0.7); }
+  .tile[data-val="7"] .tile-face { background: linear-gradient(180deg, #f0e9fb 0%, #e8ddf8 100%); color: #5d3e8c; box-shadow: 0 3px 0 #bca7e0, inset 0 2px 0 rgba(255,255,255,0.7); }
+  .tile[data-val="8"] .tile-face { background: linear-gradient(180deg, #fce6f2 0%, #f8d9eb 100%); color: #8c3c6b; box-shadow: 0 3px 0 #dca8c8, inset 0 2px 0 rgba(255,255,255,0.7); }
+  .tile[data-val="9"] .tile-face { background: linear-gradient(180deg, #e4f4f1 0%, #d7edea 100%); color: #2b635e; box-shadow: 0 3px 0 #a1cdc7, inset 0 2px 0 rgba(255,255,255,0.7); }
 
   .tile.selected .tile-face {
     transform: scale(0.92);
-    outline: 3.5px solid #38bdf8;
+    outline: 3.5px solid #e3b25c;
     outline-offset: -1px;
-    filter: brightness(1.08);
+    filter: brightness(1.03);
     z-index: 8;
   }
   .tile.selected.sum-exact .tile-face {
-    outline-color: #10b981;
-    box-shadow: 0 0 0 2px #6ee7b7, 0 0 14px rgba(16, 185, 129, 0.75);
-    filter: brightness(1.12);
+    outline-color: #6fb995;
+    box-shadow: 0 0 0 2px #bfe3cd, 0 0 14px rgba(111, 185, 149, 0.55);
+    filter: brightness(1.04);
   }
   .tile.selected.sum-super .tile-face {
-    outline-color: #f59e0b;
-    box-shadow: 0 0 0 2px #fde68a, 0 0 20px rgba(245, 158, 11, 0.9);
-    filter: brightness(1.16);
+    outline-color: #dea147;
+    box-shadow: 0 0 0 2px #f3d79a, 0 0 20px rgba(222, 161, 71, 0.6);
+    filter: brightness(1.05);
     animation: superPulse 0.5s ease-in-out infinite alternate;
   }
   @keyframes superPulse {
@@ -453,8 +508,8 @@
     animation: hintPulse 0.75s ease-in-out infinite alternate;
   }
   @keyframes hintPulse {
-    from { outline: 3px solid #fde047; transform: scale(1); filter: brightness(1.05); }
-    to { outline: 4px solid #f59e0b; transform: scale(0.94); filter: brightness(1.18); }
+    from { outline: 3px solid #f0c96a; transform: scale(1); filter: brightness(1.02); }
+    to { outline: 4px solid #dea147; transform: scale(0.94); filter: brightness(1.08); }
   }
 
   .tile.clearing .tile-face {
@@ -474,21 +529,21 @@
     position: absolute;
     font-family: var(--font-display);
     font-size: 22px;
-    color: #fff;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+    color: #445066;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 8px rgba(255, 255, 255, 0.7);
     transform: translate(-50%, -50%);
     pointer-events: none;
     animation: floatPop 0.85s ease-out forwards;
     white-space: nowrap;
   }
   .pop-text.combo {
-    color: #fde047;
+    color: #b07a1e;
     font-size: 24px;
   }
   .pop-text.super {
-    color: #fbbf24;
+    color: #c07f2a;
     font-size: 26px;
-    text-shadow: 0 0 10px rgba(245, 158, 11, 0.9), 0 2px 6px rgba(0, 0, 0, 0.6);
+    text-shadow: 0 0 10px rgba(226, 170, 80, 0.6), 0 1px 0 rgba(255, 255, 255, 0.9);
   }
   @keyframes floatPop {
     0% { opacity: 1; transform: translate(-50%, -50%) scale(0.75); }
@@ -518,43 +573,44 @@
 
   .act-btn {
     height: 46px;
-    border: 1px solid rgba(30, 36, 48, 0.09);
+    border: 1px solid #e3ddd3;
     border-radius: 14px;
-    background: #fff;
+    background: rgba(255, 255, 255, 0.88);
     color: var(--ink);
     font-family: var(--font-ui);
     font-size: 14px;
-    font-weight: 800;
+    font-weight: 400;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
-    box-shadow: 0 3px 0 rgba(30, 36, 48, 0.08);
+    box-shadow: 0 3px 0 #ded6c9;
     cursor: pointer;
     transition: transform 0.09s ease, background 0.12s ease;
   }
   .act-btn:active {
     transform: translateY(2px);
-    box-shadow: 0 1px 0 rgba(30, 36, 48, 0.08);
+    box-shadow: 0 1px 0 #ded6c9;
   }
   .act-btn.primary {
-    background: linear-gradient(180deg, #3b82f6, #2563eb);
-    border-color: #1d4ed8;
-    color: #fff;
-    box-shadow: 0 3px 0 #1e40af;
+    background: linear-gradient(180deg, #f9d0c0, #f2b6a2);
+    border-color: #e8b3a2;
+    color: #6b3320;
+    box-shadow: 0 3px 0 #d9927c;
   }
   .act-btn.primary:active {
-    box-shadow: 0 1px 0 #1e40af;
+    box-shadow: 0 1px 0 #d9927c;
   }
+  .act-btn.hidden { display: none; }
 
   /* Overlays */
   .overlay {
     position: absolute;
     inset: 0;
     z-index: 20;
-    background: rgba(17, 24, 39, 0.72);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
+    background: rgba(244, 240, 234, 0.84);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     border-radius: 14px;
     display: flex;
     flex-direction: column;
@@ -562,7 +618,7 @@
     justify-content: center;
     text-align: center;
     padding: 24px 20px;
-    color: #fff;
+    color: #374151;
     gap: 12px;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
@@ -580,19 +636,19 @@
   .overlay-sub {
     font-size: 14px;
     line-height: 1.5;
-    color: rgba(255, 255, 255, 0.88);
+    color: #5f6b78;
     max-width: 260px;
   }
   .overlay-score {
     font-family: var(--font-display);
     font-size: 40px;
-    color: #fde047;
+    color: #9c5f1c;
     line-height: 1;
   }
   .overlay-save {
     font-size: 12px;
-    font-weight: 700;
-    color: #a7f3d0;
+    font-weight: 400;
+    color: #2f7a58;
     min-height: 16px;
   }
   .overlay-btn {
@@ -604,14 +660,14 @@
     border-radius: 999px;
     font-family: var(--font-display);
     font-size: 20px;
-    color: #111827;
-    background: linear-gradient(180deg, #fde047, #f59e0b);
-    box-shadow: 0 4px 0 #b45309;
+    color: #234a42;
+    background: linear-gradient(180deg, #cfe9e1, #aed8cb);
+    box-shadow: 0 4px 0 #7fb3a4;
     cursor: pointer;
   }
   .overlay-btn:active {
     transform: translateY(2px);
-    box-shadow: 0 2px 0 #b45309;
+    box-shadow: 0 2px 0 #7fb3a4;
   }
   .overlay-btn-row {
     display: flex;
@@ -628,11 +684,11 @@
     font-size: 17px;
   }
   .overlay-btn.rank {
-    background: linear-gradient(180deg, #93c5fd, #3b82f6);
-    color: #fff;
-    box-shadow: 0 4px 0 #1e40af;
+    background: linear-gradient(180deg, #d3e0f7, #b4caef);
+    color: #29406b;
+    box-shadow: 0 4px 0 #8aa4d4;
   }
-  .overlay-btn.rank:active { box-shadow: 0 2px 0 #1e40af; }
+  .overlay-btn.rank:active { box-shadow: 0 2px 0 #8aa4d4; }
 
   /* Game-over inline nickname capture */
   .over-nick {
@@ -652,43 +708,43 @@
     min-width: 0;
     height: 44px;
     border-radius: 12px;
-    border: 1.5px solid rgba(255, 255, 255, 0.4);
-    background: rgba(255, 255, 255, 0.96);
-    color: #1e2430;
+    border: 1.5px solid #e3ddd3;
+    background: #fffdf9;
+    color: #374151;
     padding: 0 12px;
     font-family: var(--font-ui);
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 400;
     outline: none;
     user-select: text;
     -webkit-user-select: text;
   }
   .over-nick input:focus {
-    border-color: #fde047;
-    box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.3);
+    border-color: #b3a1e0;
+    box-shadow: 0 0 0 3px rgba(150, 131, 207, 0.2);
   }
   .over-nick button {
     height: 44px;
     padding: 0 13px;
     border: none;
     border-radius: 12px;
-    background: linear-gradient(180deg, #fde047, #f59e0b);
-    color: #111827;
+    background: linear-gradient(180deg, #cfe9e1, #aed8cb);
+    color: #234a42;
     font-family: var(--font-ui);
     font-size: 14px;
-    font-weight: 800;
+    font-weight: 400;
     cursor: pointer;
-    box-shadow: 0 3px 0 #b45309;
+    box-shadow: 0 3px 0 #7fb3a4;
     white-space: nowrap;
     flex-shrink: 0;
   }
-  .over-nick button:active { transform: translateY(2px); box-shadow: 0 1px 0 #b45309; }
+  .over-nick button:active { transform: translateY(2px); box-shadow: 0 1px 0 #7fb3a4; }
   .over-nick button:disabled { opacity: 0.6; }
   .over-nick-err {
     min-height: 15px;
     font-size: 12px;
-    font-weight: 700;
-    color: #fecaca;
+    font-weight: 400;
+    color: #c05a5a;
     text-align: left;
     line-height: 1.3;
   }
@@ -698,7 +754,7 @@
     position: fixed;
     inset: 0;
     z-index: 100;
-    background: rgba(17, 24, 39, 0.62);
+    background: rgba(244, 240, 234, 0.72);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     display: flex;
@@ -718,11 +774,12 @@
     max-height: 100%;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    background: #fff;
+    background: #fffdf9;
     color: var(--ink);
+    border: 1px solid #e3ddd3;
     border-radius: 22px;
     padding: 22px 16px 16px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 20px 50px rgba(90, 80, 65, 0.18);
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -742,21 +799,21 @@
     height: 36px;
     border: none;
     border-radius: 50%;
-    background: #f1f5f9;
-    color: #475569;
+    background: #f3efe8;
+    color: #6b7280;
     font-size: 15px;
-    font-weight: 800;
+    font-weight: 400;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
-  .modal-close:active { background: #e2e8f0; }
+  .modal-close:active { background: #e9e3d9; }
 
   .modal-sub {
     font-size: 13px;
     line-height: 1.45;
-    color: #64748b;
+    color: #6b7280;
     text-align: center;
     margin-top: -4px;
   }
@@ -764,8 +821,8 @@
   .modal-error {
     min-height: 18px;
     font-size: 13px;
-    font-weight: 700;
-    color: #dc2626;
+    font-weight: 400;
+    color: #c05252;
     text-align: center;
     line-height: 1.4;
   }
@@ -775,18 +832,18 @@
     flex-direction: column;
     gap: 4px;
     font-size: 12px;
-    font-weight: 800;
+    font-weight: 400;
     color: var(--muted);
   }
   .field.hidden { display: none; }
   .field input {
     height: 44px;
     border-radius: 12px;
-    border: 1.5px solid #e2e8f0;
+    border: 1.5px solid #e3ddd3;
     padding: 0 12px;
     font-family: var(--font-ui);
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 400;
     color: var(--ink);
     background: #fff;
     user-select: text;
@@ -795,8 +852,8 @@
     width: 100%;
   }
   .field input:focus {
-    border-color: #3b82f6;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    border-color: #9c8ad0;
+    box-shadow: 0 0 0 3px rgba(150, 131, 207, 0.18);
   }
 
   .modal-btn {
@@ -805,37 +862,37 @@
     border-radius: 14px;
     font-family: var(--font-ui);
     font-size: 15px;
-    font-weight: 800;
+    font-weight: 400;
     cursor: pointer;
-    background: #f1f5f9;
-    color: #1e293b;
+    background: #f3efe8;
+    color: #4b5563;
     padding: 0 12px;
     width: 100%;
   }
   .modal-btn:active { transform: scale(0.98); }
   .modal-btn.primary {
-    background: linear-gradient(180deg, #3b82f6, #2563eb);
-    color: #fff;
-    box-shadow: 0 3px 0 #1e40af;
+    background: linear-gradient(180deg, #cfc3f0, #b3a1e0);
+    color: #3a2a66;
+    box-shadow: 0 3px 0 #8f7bc4;
   }
   .modal-btn.primary:disabled { opacity: 0.55; }
   .modal-btn.ghost {
     background: transparent;
-    color: #64748b;
-    border: 1.5px solid #e2e8f0;
+    color: #6b7280;
+    border: 1.5px solid #e3ddd3;
   }
   .modal-btn.hidden { display: none; }
 
   .rank-note {
     font-size: 12.5px;
-    font-weight: 800;
+    font-weight: 400;
     text-align: center;
     padding: 7px 10px;
     border-radius: 999px;
     line-height: 1.35;
   }
-  .rank-note.local { background: #fff7ed; color: #b45309; border: 1px solid #fed7aa; }
-  .rank-note.live { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+  .rank-note.local { background: #fdf4e3; color: #8a6516; border: 1px solid #ecd9b3; }
+  .rank-note.live { background: #e6f5ec; color: #2e6e4a; border: 1px solid #b6dcc4; }
 
   .rank-list {
     display: flex;
@@ -853,20 +910,20 @@
     gap: 5px;
     padding: 8px 7px;
     border-radius: 11px;
-    background: #f8fafc;
+    background: #f8f5f0;
     font-size: 13px;
-    font-weight: 700;
-    color: #334155;
+    font-weight: 400;
+    color: #4b5563;
     flex-shrink: 0;
   }
-  .rank-row.top { background: #fffbeb; }
-  .rank-row.me { background: #eff6ff; box-shadow: inset 0 0 0 1.5px #3b82f6; }
-  .rank-row.me.top { background: #fef9c3; }
-  .r-rank { text-align: center; font-weight: 800; font-size: 14px; }
-  .r-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; color: #111827; }
-  .r-score { font-family: var(--font-display); font-size: 15px; color: #1d4ed8; font-variant-numeric: tabular-nums; }
-  .r-lv { font-size: 11px; color: #64748b; text-align: right; }
-  .r-date { font-size: 11px; color: #94a3b8; text-align: right; }
+  .rank-row.top { background: #fdf6e6; }
+  .rank-row.me { background: #eef2fc; box-shadow: inset 0 0 0 1.5px #9aafe2; }
+  .rank-row.me.top { background: #fbf1d3; }
+  .r-rank { text-align: center; font-weight: 400; font-size: 14px; }
+  .r-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; color: #374151; }
+  .r-score { font-family: var(--font-display); font-size: 15px; color: #4a63ad; font-variant-numeric: tabular-nums; }
+  .r-lv { font-size: 11px; color: #7a8492; text-align: right; }
+  .r-date { font-size: 11px; color: #9aa2ad; text-align: right; }
   .rank-empty {
     text-align: center;
     padding: 26px 10px;
@@ -876,10 +933,10 @@
   }
   .rank-me {
     font-size: 13px;
-    font-weight: 800;
+    font-weight: 400;
     text-align: center;
-    color: #1e293b;
-    background: #f1f5f9;
+    color: #4b5563;
+    background: #f3efe8;
     border-radius: 12px;
     padding: 9px 10px;
     line-height: 1.4;
@@ -895,12 +952,12 @@
      Cooperation (2-player real-time) styles
      ============================================================ */
   .overlay-btn.coop {
-    background: linear-gradient(180deg, #c4b5fd, #8b5cf6);
-    color: #fff;
-    box-shadow: 0 4px 0 #5b21b6;
+    background: linear-gradient(180deg, #e0d7f7, #c5b5ea);
+    color: #3a2a66;
+    box-shadow: 0 4px 0 #9a86cc;
   }
   .overlay-btn.hidden { display: none; }
-  .overlay-btn.coop:active { box-shadow: 0 2px 0 #5b21b6; }
+  .overlay-btn.coop:active { box-shadow: 0 2px 0 #9a86cc; }
   .start-btn-col {
     display: flex;
     flex-direction: column;
@@ -911,13 +968,13 @@
   .start-btn-col .overlay-btn { margin-top: 0; }
   .start-coop-note {
     font-size: 12px;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.78);
+    font-weight: 400;
+    color: #7a8492;
   }
   .over-my-label {
     font-size: 12px;
-    font-weight: 800;
-    color: #fde68a;
+    font-weight: 400;
+    color: #9a6b25;
     letter-spacing: 0.04em;
     margin-bottom: -6px;
   }
@@ -936,8 +993,8 @@
     gap: 6px;
   }
   .coop-result-cell {
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid #e3ddd3;
     border-radius: 12px;
     padding: 6px 6px;
     display: flex;
@@ -948,20 +1005,20 @@
   }
   .coop-result-cell span {
     font-size: 10.5px;
-    font-weight: 800;
-    color: rgba(255, 255, 255, 0.82);
+    font-weight: 400;
+    color: #6b7280;
   }
   .coop-result-cell b {
     font-family: var(--font-display);
     font-size: 21px;
-    color: #fff;
+    color: #374151;
     line-height: 1.1;
     font-variant-numeric: tabular-nums;
   }
   .coop-result-cell small {
     font-size: 10.5px;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.78);
+    font-weight: 400;
+    color: #7a8492;
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -969,8 +1026,8 @@
   }
   .coop-mvp {
     font-size: 13px;
-    font-weight: 800;
-    color: #fde047;
+    font-weight: 400;
+    color: #9c5f1c;
     text-align: center;
     line-height: 1.3;
   }
@@ -982,8 +1039,8 @@
     gap: 5px;
     min-height: 27px;
     font-size: 11.5px;
-    font-weight: 800;
-    color: #334155;
+    font-weight: 400;
+    color: #4b5563;
     overflow: hidden;
   }
   .coop-bar.hidden { display: none; }
@@ -994,8 +1051,8 @@
     height: 27px;
     padding: 0 8px;
     border-radius: 999px;
-    background: #fff;
-    border: 1px solid rgba(30, 36, 48, 0.08);
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #e3ddd3;
     white-space: nowrap;
     min-width: 0;
     font-variant-numeric: tabular-nums;
@@ -1004,25 +1061,25 @@
     font-family: var(--font-display);
     font-size: 13.5px;
     font-weight: 400;
-    color: #1d4ed8;
+    color: #4a63ad;
     line-height: 1;
   }
   .coop-chip.room {
-    background: #ede9fe;
-    border-color: #c4b5fd;
-    color: #5b21b6;
+    background: #efeafb;
+    border-color: #d3c7ef;
+    color: #5b4a94;
     flex-shrink: 0;
   }
   .coop-chip.me { flex-shrink: 0; }
-  .coop-chip.me b { color: #047857; }
+  .coop-chip.me b { color: #2f7a58; }
   .coop-chip.partner {
     flex: 1 1 auto;
-    background: #faf5ff;
-    border-color: #e9d5ff;
-    color: #6b21a8;
+    background: #fbf6fd;
+    border-color: #ecd9f2;
+    color: #7a4e8c;
     overflow: hidden;
   }
-  .coop-chip.partner b { color: #7c3aed; }
+  .coop-chip.partner b { color: #8a5bb8; }
   #coopPartnerName {
     min-width: 0;
     overflow: hidden;
@@ -1031,47 +1088,63 @@
   }
   .coop-chip.total {
     flex-shrink: 0;
-    background: #fff7ed;
-    border-color: #fed7aa;
-    color: #9a3412;
+    background: #fdf4ea;
+    border-color: #f0d9c2;
+    color: #8a5a33;
   }
-  .coop-chip.total b { color: #c2410c; }
+  .coop-chip.total b { color: #9a5a2c; }
   .coop-chip.timer {
     flex-shrink: 0;
-    background: #f0f9ff;
-    border-color: #bae6fd;
-    color: #0369a1;
+    background: #eef6fb;
+    border-color: #c3dcee;
+    color: #356a8a;
   }
-  .coop-chip.timer b { color: #0284c7; letter-spacing: 0.01em; }
+  .coop-chip.timer b { color: #2f7799; letter-spacing: 0.01em; }
   .coop-chip.timer.hidden { display: none; }
   .coop-chip.timer.warn {
-    background: #fffbeb;
-    border-color: #fcd34d;
-    color: #b45309;
+    background: #fdf6e3;
+    border-color: #ecd08a;
+    color: #8a6516;
   }
-  .coop-chip.timer.warn b { color: #d97706; }
+  .coop-chip.timer.warn b { color: #8a5f12; }
   .coop-chip.timer.danger {
-    background: #fef2f2;
-    border-color: #fca5a5;
-    color: #dc2626;
+    background: #fdeeee;
+    border-color: #f0b5b5;
+    color: #b04545;
     animation: coopTimerPulse 1s ease-in-out infinite;
   }
-  .coop-chip.timer.danger b { color: #dc2626; }
+  .coop-chip.timer.danger b { color: #b04545; }
   @keyframes coopTimerPulse {
-    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
-    50% { transform: scale(1.07); box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.18); }
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(217, 122, 122, 0); }
+    50% { transform: scale(1.07); box-shadow: 0 0 0 4px rgba(217, 122, 122, 0.2); }
   }
 
   /* Partner's live finger trail */
   .tile.p-selected .tile-face {
-    outline: 3px dashed #c084fc;
+    outline: 3px dashed #d8a0d8;
     outline-offset: -2px;
-    filter: brightness(1.07);
+    filter: brightness(1.04);
   }
   .pop-text.partner {
-    color: #e9d5ff;
+    color: #8a5bb8;
     font-size: 19px;
-    text-shadow: 0 0 10px rgba(139, 92, 246, 0.85), 0 2px 6px rgba(0, 0, 0, 0.6);
+    text-shadow: 0 0 10px rgba(200, 150, 210, 0.6), 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  .pop-text.penalty {
+    color: #b04545;
+    font-size: 19px;
+    background: rgba(253, 238, 238, 0.95);
+    border: 1.5px solid #f0b5b5;
+    border-radius: 999px;
+    padding: 2px 11px;
+    text-shadow: none;
+    box-shadow: 0 2px 8px rgba(180, 90, 90, 0.2);
+  }
+  .pop-text.penalty.partner {
+    color: #8a5bb8;
+    background: rgba(251, 246, 253, 0.95);
+    border-color: #ecd9f2;
+    box-shadow: 0 2px 8px rgba(150, 110, 180, 0.18);
   }
 
   /* Co-op room modal */
@@ -1086,26 +1159,27 @@
   .coop-nick-block input {
     height: 44px;
     border-radius: 12px;
-    border: 1.5px solid #e2e8f0;
+    border: 1.5px solid #e3ddd3;
     padding: 0 12px;
     font-family: var(--font-ui);
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 400;
     color: var(--ink);
+    background: #fffdf9;
     outline: none;
     width: 100%;
     user-select: text;
     -webkit-user-select: text;
   }
   .coop-nick-block input:focus {
-    border-color: #8b5cf6;
-    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+    border-color: #9c8ad0;
+    box-shadow: 0 0 0 3px rgba(150, 131, 207, 0.18);
   }
   .coop-tabs {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 5px;
-    background: #f1f5f9;
+    background: #f3efe8;
     padding: 4px;
     border-radius: 14px;
   }
@@ -1116,14 +1190,14 @@
     background: transparent;
     font-family: var(--font-ui);
     font-size: 14px;
-    font-weight: 800;
-    color: #64748b;
+    font-weight: 400;
+    color: #78818e;
     cursor: pointer;
   }
   .coop-tab.active {
-    background: #fff;
-    color: #1e293b;
-    box-shadow: 0 2px 6px rgba(30, 36, 48, 0.1);
+    background: #fffdf9;
+    color: #374151;
+    box-shadow: 0 2px 6px rgba(90, 80, 65, 0.1);
   }
   .coop-create-pane.hidden, .coop-join-pane.hidden { display: none; }
   .coop-create-pane, .coop-join-pane {
@@ -1133,7 +1207,7 @@
   }
   .coop-code-label {
     font-size: 12px;
-    font-weight: 800;
+    font-weight: 400;
     color: var(--muted);
     text-align: center;
     letter-spacing: 0.04em;
@@ -1145,7 +1219,7 @@
     letter-spacing: 0.18em;
     text-indent: 0.18em;
     text-align: center;
-    color: #5b21b6;
+    color: #6e5aa8;
   }
   .coop-link-row {
     display: flex;
@@ -1154,11 +1228,11 @@
   }
   .coop-link-text {
     font-size: 11.5px;
-    color: #64748b;
+    color: #6b7280;
     text-align: center;
     word-break: break-all;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: #f8f5f0;
+    border: 1px solid #e3ddd3;
     border-radius: 10px;
     padding: 7px 8px;
     user-select: text;
@@ -1167,32 +1241,33 @@
   .modal-btn.coop-link-btn {
     height: 42px;
     font-size: 14px;
-    background: linear-gradient(180deg, #a78bfa, #7c3aed);
-    box-shadow: 0 3px 0 #5b21b6;
+    background: linear-gradient(180deg, #cfc3f0, #b3a1e0);
+    color: #3a2a66;
+    box-shadow: 0 3px 0 #8f7bc4;
   }
-  .modal-btn.coop-link-btn:active { box-shadow: 0 1px 0 #5b21b6; }
+  .modal-btn.coop-link-btn:active { box-shadow: 0 1px 0 #8f7bc4; }
   .coop-status {
     font-size: 13px;
-    font-weight: 800;
+    font-weight: 400;
     text-align: center;
     border-radius: 12px;
     padding: 10px 10px;
     line-height: 1.4;
   }
   .coop-status.waiting {
-    background: #f8fafc;
-    color: #64748b;
-    border: 1.5px dashed #cbd5e1;
+    background: #f8f5f0;
+    color: #7a8492;
+    border: 1.5px dashed #d8d0c4;
   }
   .coop-status.ready {
-    background: #ecfdf5;
-    color: #047857;
-    border: 1.5px solid #a7f3d0;
+    background: #e6f5ec;
+    color: #2e6e4a;
+    border: 1.5px solid #b6dcc4;
   }
   /* 제한 시간 선택 (방장 로비) */
   .coop-time-row {
-    background: #f8fafc;
-    border: 1.5px solid #e2e8f0;
+    background: #f8f5f0;
+    border: 1.5px solid #e3ddd3;
     border-radius: 14px;
     padding: 9px 10px 10px;
     display: flex;
@@ -1204,15 +1279,15 @@
     align-items: center;
     justify-content: space-between;
     font-size: 12.5px;
-    font-weight: 800;
-    color: #64748b;
+    font-weight: 400;
+    color: #6b7280;
     letter-spacing: 0.02em;
   }
   .coop-time-head b {
     font-family: var(--font-display);
     font-size: 15px;
     font-weight: 400;
-    color: #5b21b6;
+    color: #6e5aa8;
     line-height: 1;
   }
   .coop-time-pills {
@@ -1223,30 +1298,30 @@
   .coop-time-pill {
     height: 44px;
     padding: 0;
-    border: 1.5px solid #e2e8f0;
+    border: 1.5px solid #e3ddd3;
     border-radius: 999px;
-    background: #fff;
+    background: #fffdf9;
     font-family: var(--font-ui);
     font-size: 14px;
-    font-weight: 800;
-    color: #475569;
+    font-weight: 400;
+    color: #5b6470;
     cursor: pointer;
     transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.09s ease;
   }
   .coop-time-pill.active {
-    background: linear-gradient(180deg, #c4b5fd, #8b5cf6);
-    border-color: #7c3aed;
-    color: #fff;
-    box-shadow: 0 2px 0 #5b21b6;
+    background: linear-gradient(180deg, #cfc3f0, #b3a1e0);
+    border-color: #a692d6;
+    color: #3a2a66;
+    box-shadow: 0 2px 0 #8f7bc4;
   }
   .coop-time-pill:active { transform: translateY(1px); }
   .coop-guest-time {
     font-size: 13px;
-    font-weight: 800;
+    font-weight: 400;
     text-align: center;
-    color: #5b21b6;
-    background: #f5f3ff;
-    border: 1.5px solid #ddd6fe;
+    color: #5b4a94;
+    background: #f6f3fc;
+    border: 1.5px solid #ddd3f0;
     border-radius: 12px;
     padding: 9px 10px;
   }
@@ -1254,16 +1329,16 @@
     font-family: var(--font-display);
     font-size: 16px;
     font-weight: 400;
-    color: #6d28d9;
+    color: #6e5aa8;
     margin-left: 2px;
   }
   .coop-net-note {
     font-size: 12px;
     line-height: 1.45;
-    font-weight: 700;
-    color: #b45309;
-    background: #fffbeb;
-    border: 1px solid #fde68a;
+    font-weight: 400;
+    color: #8a6516;
+    background: #fdf6e3;
+    border: 1px solid #ecd08a;
     border-radius: 12px;
     padding: 8px 10px;
     text-align: center;
@@ -1277,11 +1352,12 @@
     height: 52px;
   }
   #coopStartBtn {
-    background: linear-gradient(180deg, #34d399, #10b981);
-    box-shadow: 0 3px 0 #047857;
+    background: linear-gradient(180deg, #bfe5cb, #9dd3b3);
+    color: #1f5136;
+    box-shadow: 0 3px 0 #6fb08c;
   }
   #coopStartBtn:disabled { opacity: 0.45; box-shadow: none; }
-  #coopStartBtn:active { box-shadow: 0 1px 0 #047857; }
+  #coopStartBtn:active { box-shadow: 0 1px 0 #6fb08c; }
 
   /* Toast */
   .toast {
@@ -1291,16 +1367,16 @@
     transform: translate(-50%, -12px);
     z-index: 150;
     max-width: min(92vw, 400px);
-    background: rgba(17, 24, 39, 0.93);
+    background: rgba(84, 92, 106, 0.95);
     color: #fff;
     font-family: var(--font-ui);
     font-size: 13.5px;
-    font-weight: 800;
+    font-weight: 400;
     padding: 10px 16px;
     border-radius: 999px;
     text-align: center;
     line-height: 1.35;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 8px 24px rgba(90, 80, 65, 0.22);
     opacity: 0;
     transition: opacity 0.2s ease, transform 0.2s ease;
     pointer-events: none;
@@ -1312,7 +1388,7 @@
   @media (min-width: 700px) {
     .app { padding: 18px 24px; }
     .shell { max-width: 460px; }
-    .tile-face { font-size: 31px; }
+    .tile-face { font-size: 34px; }
   }
 </style>
 </head>
@@ -1332,17 +1408,17 @@
       </div>
     </div>
 
-    <div class="stats-row">
-      <div class="stat-card">
-        <span class="stat-label">점수</span>
+    <div class="stats-row" id="statsRow">
+      <div class="stat-card" id="statCardScore">
+        <span class="stat-label" id="statLabelScore">점수</span>
         <span class="stat-val" id="scoreVal">0</span>
       </div>
-      <div class="stat-card">
-        <span class="stat-label">최고 점수</span>
+      <div class="stat-card" id="statCardSecond">
+        <span class="stat-label" id="statLabelSecond">최고 점수</span>
         <span class="stat-val" id="bestVal">0</span>
       </div>
       <div class="stat-card combo-card" id="comboCard">
-        <span class="stat-label">콤보</span>
+        <span class="stat-label" id="statLabelThird">콤보</span>
         <span class="stat-val" id="comboVal">-</span>
       </div>
     </div>
@@ -1381,7 +1457,7 @@
             <div class="overlay-sub">위에서 내려오는 숫자 블럭을<br>손가락으로 이어서 합을 <b>10의 배수</b>로 만들면 터져요!<br>10 · 20 · 30… 클수록 점수도 쑥쑥!</div>
             <div class="start-btn-col">
               <button class="overlay-btn" id="startBtn" type="button">혼자 하기</button>
-              <button class="overlay-btn coop" id="coopBtn" type="button">🤝 협동 하기</button>
+              <button class="overlay-btn coop" id="coopBtn" type="button">🤝 같이 하기</button>
             </div>
             <div class="start-coop-note">친구와 같은 보드로 함께! 점수는 각자 쌓여요</div>
           </div>
@@ -1423,7 +1499,7 @@
             <div class="overlay-btn-row">
               <button class="overlay-btn" id="retryBtn" type="button">다시 도전</button>
               <button class="overlay-btn rank" id="overRankBtn" type="button">🏆 랭킹 보기</button>
-              <button class="overlay-btn coop" id="overCoopBtn" type="button">🤝 협동 하기</button>
+              <button class="overlay-btn coop" id="overCoopBtn" type="button">🤝 같이 하기</button>
               <button class="overlay-btn hidden" id="overSoloBtn" type="button">혼자 하기</button>
             </div>
           </div>
@@ -1468,11 +1544,11 @@
   </div>
 </div>
 
-<!-- 협동 방 모달 -->
+<!-- 같이 하기 방 모달 -->
 <div class="modal-backdrop hidden" id="coopModal" role="dialog" aria-modal="true" aria-labelledby="coopTitle">
   <div class="modal-card">
     <button class="modal-close" id="coopClose" type="button" aria-label="닫기">✕</button>
-    <div class="modal-title" id="coopTitle">🤝 협동 하기</div>
+    <div class="modal-title" id="coopTitle">🤝 같이 하기</div>
     <div class="modal-sub">친구와 같은 보드에서 함께 터뜨려요.<br>점수와 콤보는 각자 따로 쌓이고, 각자 랭킹에 올라가요!</div>
 
     <div class="coop-nick-block hidden" id="coopNickBlock">
@@ -1497,7 +1573,7 @@
         </label>
         <button class="modal-btn primary" id="coopJoinBtn" type="button">참가하기</button>
       </div>
-      <div class="coop-net-note hidden" id="coopNetNote">협동 하기는 인터넷이 되는 웹 주소에서만 연결돼요.<br>https://ilsupyun-cpu.github.io/ten-pop/ 에서 열어 주세요.</div>
+      <div class="coop-net-note hidden" id="coopNetNote">같이 하기는 인터넷이 되는 웹 주소에서만 연결돼요.<br>https://ilsupyun-cpu.github.io/ten-pop/ 에서 열어 주세요.</div>
       <div class="modal-error" id="coopError"></div>
     </div>
 
@@ -1577,9 +1653,9 @@
   const BAD_NICK_RAW = ['ㅅㅂ','ㅆㅂ','ㅂㅅ','ㅈㄹ','ㄲㅈ','ㅁㅊ','ㄴㄱㅁ','ㅅㄲ'];
 
   const TILE_COLORS = {
-    1: '#fb7185', 2: '#fb923c', 3: '#facc15',
-    4: '#4ade80', 5: '#2dd4bf', 6: '#38bdf8',
-    7: '#818cf8', 8: '#c084fc', 9: '#f472b6'
+    1: '#f2919f', 2: '#f2b27c', 3: '#e8c96a',
+    4: '#8fc79f', 5: '#8cc6d8', 6: '#9aafe2',
+    7: '#b49ade', 8: '#de95bd', 9: '#8cc2ba'
   };
 
   // State
@@ -1629,6 +1705,7 @@
   let combo = 0;
   let maxCombo = 0;
   let lastClearAt = 0;
+  let missStreak = 0; // 연속 실수 횟수 (1·2칸 실수는 늘지 않음, 유효 클리어·새 판마다 0)
 
   let running = false;
   let paused = false;
@@ -1656,6 +1733,9 @@
   const bestVal = document.getElementById('bestVal');
   const comboVal = document.getElementById('comboVal');
   const comboCard = document.getElementById('comboCard');
+  const statLabelScore = document.getElementById('statLabelScore');
+  const statLabelSecond = document.getElementById('statLabelSecond');
+  const statLabelThird = document.getElementById('statLabelThird');
   const levelPill = document.getElementById('levelPill');
   const sumPill = document.getElementById('sumPill');
   const dropFill = document.getElementById('dropFill');
@@ -1732,6 +1812,7 @@
   const coopGuestStatus = document.getElementById('coopGuestStatus');
   const coopLeaveBtn = document.getElementById('coopLeaveBtn');
   const dropBtnEl = document.getElementById('dropBtn');
+  const restartBtnEl = document.getElementById('restartBtn');
   const overTitle = document.getElementById('overTitle');
   const overMyLabel = document.getElementById('overMyLabel');
   const coopResult = document.getElementById('coopResult');
@@ -1849,6 +1930,16 @@
   function playNoMatchSound() {
     tone({ freq: 270, slideTo: 200, dur: 0.11, type: 'sine', gain: 0.075 });
     tone({ freq: 200, dur: 0.11, type: 'sine', gain: 0.055, delay: 0.08 });
+  }
+
+  // 3칸 이상 합이 10의 배수가 아닐 때 나는 부드러운 '툭' 경고음.
+  // 연속 실수(missStreak)가 쌓일수록 살짝 더 낮아진다.
+  function playPenaltySound(streak) {
+    const k = Math.max(1, Math.min(Number(streak) || 1, 6));
+    const base = 208 - (k - 1) * 18;
+    tone({ freq: base, slideTo: base * 0.68, dur: 0.15, type: 'sine', gain: 0.11 });
+    tone({ freq: base * 0.58, dur: 0.1, type: 'triangle', gain: 0.06, delay: 0.015 });
+    noiseBurst(0.06, 0.03, 0, 420);
   }
 
   function playClearSound(count, comboNum, mult) {
@@ -1999,9 +2090,14 @@
     return 1 + Math.floor(Math.random() * 9);
   }
 
-  function createTileEl(tile) {
+  // Each tile owns ONE persistent DOM node for its whole life (until it is
+  // cleared). Position is driven by --tx/--ty, so a freshly added tile plays a
+  // tiny local drop-in animation on itself (CSS keyframes) instead of sweeping
+  // across the whole board, and NO existing tile node is ever touched or
+  // re-animated on a row drop (fixes Android/Samsung whole-board flicker).
+  function createTileEl(tile, opts) {
     const el = document.createElement('div');
-    el.className = 'tile spawning';
+    el.className = 'tile';
     el.dataset.val = String(tile.val);
     el.dataset.id = String(tile.id);
     const face = document.createElement('div');
@@ -2012,18 +2108,21 @@
     face.appendChild(num);
     el.appendChild(face);
     tile.el = el;
-    // Start above the top edge for smooth drop
-    el.style.transform = `translate3d(${tile.c * 100}%, -105%, 0)`;
+    el.style.setProperty('--tx', `${tile.c * 100}%`);
+    el.style.setProperty('--ty', `${tile.r * 100}%`);
     tilesLayer.appendChild(el);
-    // Force reflow then animate to target row
-    void el.offsetWidth;
-    el.classList.remove('spawning');
-    placeTileEl(tile);
+    if (!opts || opts.animate !== false) {
+      el.classList.add('drop-in');
+      const clear = () => el.classList.remove('drop-in');
+      el.addEventListener('animationend', clear, { once: true });
+      setTimeout(clear, 260);
+    }
   }
 
   function placeTileEl(tile) {
     if (!tile.el) return;
-    tile.el.style.transform = `translate3d(${tile.c * 100}%, ${tile.r * 100}%, 0)`;
+    tile.el.style.setProperty('--tx', `${tile.c * 100}%`);
+    tile.el.style.setProperty('--ty', `${tile.r * 100}%`);
   }
 
   function spawnBlock(preferredCol = -1, instantRow = -1) {
@@ -2113,15 +2212,32 @@
       best = score;
       localStorage.setItem(BEST_KEY, String(best));
     }
-    bestVal.textContent = best.toLocaleString();
     const lv = (mode === 'coop' && coop.active) ? coop.level : currentLevel();
     levelPill.textContent = `LV ${lv}`;
-    if (combo >= 2 && Date.now() - lastClearAt < 3800) {
-      comboVal.textContent = `×${combo}`;
-      comboCard.classList.add('active');
-    } else {
-      comboVal.textContent = '-';
+    if (mode === 'coop' && coop.active && coop.started) {
+      // 같이 하기 HUD: big 3-card row — 내 점수 / 친구(닉네임) 점수 / 남은 시간
+      statLabelScore.textContent = '내 점수';
+      const p = partnerInfo();
+      statLabelSecond.textContent = p ? (p.gone ? `${p.nick} · 나감` : p.nick) : '친구';
+      bestVal.textContent = p ? p.score.toLocaleString() : '0';
+      statLabelThird.textContent = '남은 시간';
+      comboCard.classList.add('timer-card');
       comboCard.classList.remove('active');
+      updateCoopTimerHud();
+    } else {
+      // 혼자 하기 HUD: 점수 / 최고 점수 / 콤보
+      statLabelScore.textContent = '점수';
+      statLabelSecond.textContent = '최고 점수';
+      bestVal.textContent = best.toLocaleString();
+      statLabelThird.textContent = '콤보';
+      comboCard.classList.remove('timer-card', 'warn', 'danger');
+      if (combo >= 2 && Date.now() - lastClearAt < 3800) {
+        comboVal.textContent = `×${combo}`;
+        comboCard.classList.add('active');
+      } else {
+        comboVal.textContent = '-';
+        comboCard.classList.remove('active');
+      }
     }
     updateCoopHud();
   }
@@ -2135,7 +2251,7 @@
       p.className = 'particle';
       p.style.left = cx + '%';
       p.style.top = cy + '%';
-      p.style.background = (mult >= 2 && i % 2 === 0) ? '#fde047' : color;
+      p.style.background = (mult >= 2 && i % 2 === 0) ? '#ecc06a' : color;
       const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.5;
       const baseDist = mult >= 2 ? 34 : 26;
       const dist = baseDist + Math.random() * 24;
@@ -2154,6 +2270,70 @@
     el.style.top = `${((r + 0.5) / ROWS) * 100}%`;
     fxLayer.appendChild(el);
     setTimeout(() => el.remove(), 880);
+  }
+
+  function showPenaltyBadge(r, c, label, partner) {
+    const el = document.createElement('div');
+    el.className = 'pop-text penalty' + (partner ? ' partner' : '');
+    el.textContent = label;
+    el.style.left = `${((c + 0.5) / COLS) * 100}%`;
+    el.style.top = `${((r + 0.5) / ROWS) * 100}%`;
+    fxLayer.appendChild(el);
+    setTimeout(() => el.remove(), 920);
+  }
+
+  function penaltyBadgeLabel(penalty, streak) {
+    return `-${penalty}${streak >= 2 ? ` (×${streak})` : ''}`;
+  }
+
+  function shakeTiles(tiles) {
+    (tiles || []).forEach(t => {
+      const el = t && t.el;
+      if (!el) return;
+      el.classList.remove('shake');
+      void el.offsetWidth;
+      el.classList.add('shake');
+      setTimeout(() => el.classList.remove('shake'), 400);
+    });
+  }
+
+  // 3칸 이상 고른 합이 10의 배수가 아니면: 연속 실수(missStreak)만큼 -5×streak점
+  // (0점 아래로는 내려가지 않음), 콤보 초기화, 선택 블럭 살짝 흔들림 + '-5 / -10 (×2)' 배지 + 부드러운 경고음.
+  // 같이 하기에서는 penalty 브로드캐스트로 상대 화면의 내 점수 카드까지 정확히 맞춘다.
+  function applyPenalty(tiles) {
+    if (!Array.isArray(tiles) || !tiles.length) return;
+    const last = tiles[tiles.length - 1];
+    const cells = tiles.map(t => ({ r: t.r, c: t.c }));
+    if (mode === 'coop' && coop.active) {
+      const e = ensureCoopScore(sessionPid, myNick());
+      const streak = Math.max(0, Number(e.missStreak) || 0) + 1;
+      const penalty = 5 * streak;
+      e.missStreak = streak;
+      e.score = Math.max(0, (Number(e.score) || 0) - penalty);
+      e.combo = 0;
+      missStreak = streak;
+      syncMyScoreFromCoop(false);
+      combo = 0;
+      shakeTiles(tiles);
+      showPenaltyBadge(last.r, last.c, penaltyBadgeLabel(penalty, streak), false);
+      if (soundOn) playPenaltySound(streak);
+      if (coop.isHost) {
+        coop.version++;
+        sendCoop('penalty_ok', { pid: sessionPid, nick: myNick(), delta: -penalty, missStreak: streak, cells, scores: coopPublicScores(), at: Date.now() });
+      } else {
+        sendCoop('penalty_req', { pid: sessionPid, nick: myNick(), penalty, missStreak: streak, cells, at: Date.now() });
+      }
+      updateStats();
+      return;
+    }
+    missStreak += 1;
+    const penalty = 5 * missStreak;
+    score = Math.max(0, score - penalty);
+    combo = 0;
+    shakeTiles(tiles);
+    showPenaltyBadge(last.r, last.c, penaltyBadgeLabel(penalty, missStreak), false);
+    if (soundOn) playPenaltySound(missStreak);
+    updateStats();
   }
 
   /* ============================================================
@@ -2192,7 +2372,7 @@
     pathSvg.innerHTML = '';
     if (selected.length >= 2) {
       const pts = selected.map(t => `${(t.c + 0.5) * 100},${(t.r + 0.5) * 100}`).join(' ');
-      const stroke = kind === 'exact' ? '#10b981' : kind === 'super' ? '#f59e0b' : '#38bdf8';
+      const stroke = kind === 'exact' ? '#6fb995' : kind === 'super' ? '#dea147' : '#e3b25c';
 
       const glow = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
       glow.setAttribute('points', pts);
@@ -2207,7 +2387,7 @@
       const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
       line.setAttribute('points', pts);
       line.setAttribute('fill', 'none');
-      line.setAttribute('stroke', '#ffffff');
+      line.setAttribute('stroke', '#fffaf0');
       line.setAttribute('stroke-width', '8');
       line.setAttribute('stroke-linecap', 'round');
       line.setAttribute('stroke-linejoin', 'round');
@@ -2279,6 +2459,7 @@
 
     if (isMultiple && selected.length >= 2) {
       clearHint();
+      missStreak = 0;
       const now = Date.now();
       if (now - lastClearAt <= 3800) combo++;
       else combo = 1;
@@ -2308,7 +2489,7 @@
       }
 
       selected.forEach(t => {
-        spawnFxAtTile(t, TILE_COLORS[t.val] || '#ffffff', mult);
+        spawnFxAtTile(t, TILE_COLORS[t.val] || '#d8cfc2', mult);
         if (grid[t.r][t.c] === t) grid[t.r][t.c] = null;
         if (t.el) {
           t.el.classList.remove('selected', 'sum-exact', 'sum-super', 'sum-under');
@@ -2340,9 +2521,11 @@
         checkTopOverflow();
       }, 90);
     } else {
-      if (selected.length >= 2) playNoMatchSound();
+      const wrongTiles = selected.slice();
       selected = [];
       renderSelection();
+      if (wrongTiles.length >= 3) applyPenalty(wrongTiles);
+      else if (wrongTiles.length >= 2) playNoMatchSound();
     }
   }
 
@@ -2549,7 +2732,8 @@
         combo: Math.max(0, Number(s.combo) || 0),
         bestCombo: Math.max(0, Number(s.bestCombo) || 0),
         cleared: Math.max(0, Number(s.cleared) || 0),
-        lastClearAt: Number(s.lastClearAt) || 0
+        lastClearAt: Number(s.lastClearAt) || 0,
+        missStreak: Math.max(0, Number(s.missStreak) || 0)
       };
     });
     return out;
@@ -2565,18 +2749,19 @@
         combo: Math.max(0, Number(s.combo) || 0),
         bestCombo: Math.max(0, Number(s.bestCombo) || 0),
         cleared: Math.max(0, Number(s.cleared) || 0),
-        lastClearAt: Number(s.lastClearAt) || 0
+        lastClearAt: Number(s.lastClearAt) || 0,
+        missStreak: Math.max(0, Number(s.missStreak) || 0)
       };
     });
     if (!next[sessionPid]) {
-      next[sessionPid] = coop.scores[sessionPid] || { nick: myNick(), score: 0, combo: 0, bestCombo: 0, cleared: 0, lastClearAt: 0 };
+      next[sessionPid] = coop.scores[sessionPid] || { nick: myNick(), score: 0, combo: 0, bestCombo: 0, cleared: 0, lastClearAt: 0, missStreak: 0 };
     }
     coop.scores = next;
   }
 
   function ensureCoopScore(pid, nick) {
     if (!coop.scores[pid]) {
-      coop.scores[pid] = { nick: nick || '친구', score: 0, combo: 0, bestCombo: 0, cleared: 0, lastClearAt: 0 };
+      coop.scores[pid] = { nick: nick || '친구', score: 0, combo: 0, bestCombo: 0, cleared: 0, lastClearAt: 0, missStreak: 0 };
     }
     if (nick) coop.scores[pid].nick = nick;
     return coop.scores[pid];
@@ -2612,23 +2797,29 @@
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   }
 
-  // Co-op HUD timer pill: normal → amber ≤ 30s → red pulse ≤ 10s (+ tick each second 10→1).
+  // 같이 하기 HUD 타이머 (top 3번째 카드): normal → soft amber ≤ 30s → soft coral pulse ≤ 10s (+ tick 10→1).
   function updateCoopTimerHud() {
-    const show = mode === 'coop' && coop.active && coop.started && coop.durationSec > 0 && running;
+    const show = mode === 'coop' && coop.active && coop.started && coop.durationSec > 0;
     if (!show) {
       coopTimerChip.classList.add('hidden');
       coopTimerChip.classList.remove('warn', 'danger');
+      comboCard.classList.remove('timer-card', 'warn', 'danger');
       return;
     }
     const remain = coopRemainingMs();
-    coopTimerChip.classList.remove('hidden');
-    coopTimer.textContent = formatCoopTimer(remain);
+    coopTimerChip.classList.add('hidden');
+    const txt = formatCoopTimer(remain);
+    coopTimer.textContent = txt;
+    statLabelThird.textContent = '남은 시간';
+    comboCard.classList.add('timer-card');
+    comboCard.classList.remove('active');
+    if (comboVal.textContent !== txt) comboVal.textContent = txt;
     if (gameOver) {
-      coopTimerChip.classList.remove('warn', 'danger');
+      comboCard.classList.remove('warn', 'danger');
       return;
     }
-    coopTimerChip.classList.toggle('warn', remain <= 30000 && remain > 10000);
-    coopTimerChip.classList.toggle('danger', remain <= 10000);
+    comboCard.classList.toggle('warn', remain <= 30000 && remain > 10000);
+    comboCard.classList.toggle('danger', remain <= 10000);
     if (remain > 0 && remain <= 10000) {
       const sec = Math.ceil(remain / 1000);
       if (sec >= 1 && sec <= 10 && sec !== coop.lastTickSec) {
@@ -2638,14 +2829,22 @@
     }
   }
 
+  // ↻ 새 게임 버튼은 혼자 하기에서만 보여 준다 (같이 하기 방에 있는 동안 숨김).
+  function updateRestartBtn() {
+    if (!restartBtnEl) return;
+    restartBtnEl.classList.toggle('hidden', !!coop.active);
+  }
+
   function updateCoopHud() {
+    // 예전 촘촘한 칩 줄(방 8462 · 나 45 · 🤝 친구 30 · 합 75)은 사용하지 않는다.
+    // 위의 큰 3칸 카드가 내 점수 / 친구 점수 / 남은 시간을 대신 보여 준다.
+    coopBar.classList.add('hidden');
+    updateRestartBtn();
     if (mode !== 'coop' || !coop.active || !coop.started) {
-      coopBar.classList.add('hidden');
       coopTimerChip.classList.add('hidden');
       coopTimerChip.classList.remove('warn', 'danger');
       return;
     }
-    coopBar.classList.remove('hidden');
     coopRoomTag.textContent = `방 ${coop.code}`;
     coopMyScore.textContent = score.toLocaleString();
     const p = partnerInfo();
@@ -2750,11 +2949,10 @@
     }
     grid = next;
     if (hintIds.size) clearHint();
-    for (const t of placed) {
-      if (t.el) {
-        t.el.classList.remove('clearing');
-        placeTileEl(t);
-      }
+    // Only tiles that actually changed cell move; stationary tiles are not touched
+    // at all (no style/class churn on a row_spawn -> no Android whole-board flash).
+    for (const t of moved) {
+      if (t.el) placeTileEl(t);
     }
     for (const t of fresh) createTileEl(t);
     updateDangerVisual();
@@ -2981,7 +3179,7 @@
     if (!coop.active) return;
     const msg = unwrapBroadcast(raw);
     if (!msg || typeof msg !== 'object') return;
-    if (msg.pid === sessionPid && (event === 'hello' || event === 'clear_req' || event === 'drop_req' || event === 'restart_req' || event === 'leave' || event === 'selecting')) return;
+    if (msg.pid === sessionPid && (event === 'hello' || event === 'clear_req' || event === 'drop_req' || event === 'restart_req' || event === 'leave' || event === 'selecting' || event === 'penalty_req')) return;
 
     switch (event) {
       case 'hello': {
@@ -3068,6 +3266,40 @@
         if (coop.isHost && coop.active && mode === 'coop' && coop.partner) hostStartCoop();
         break;
       }
+      case 'penalty_req': {
+        // Guest made a 3+ tile wrong selection: host validates/mirrors it in the
+        // authoritative scores map (only that player's score & combo change).
+        if (!coop.isHost || !running || gameOver || mode !== 'coop') break;
+        const pid = msg.pid;
+        if (!pid) break;
+        const e = ensureCoopScore(pid, msg.nick);
+        const streak = Math.max(0, Number(e.missStreak) || 0) + 1;
+        const penalty = 5 * streak;
+        e.missStreak = streak;
+        e.score = Math.max(0, (Number(e.score) || 0) - penalty);
+        e.combo = 0;
+        coop.version++;
+        sendCoop('penalty_ok', { pid, nick: e.nick || '친구', delta: -penalty, missStreak: streak, cells: msg.cells, scores: coopPublicScores(), at: Date.now() });
+        updateStats();
+        if (Array.isArray(msg.cells) && msg.cells.length) {
+          const last = msg.cells[msg.cells.length - 1];
+          showPenaltyBadge(last.r, last.c, `-${penalty}${streak >= 2 ? ` ×${streak}` : ''} (${e.nick || '친구'})`, true);
+        }
+        break;
+      }
+      case 'penalty_ok': {
+        if (msg.pid === sessionPid && coop.isHost) break;
+        if (Array.isArray(msg.scores)) applyCoopScores(msg.scores);
+        if (!coop.isHost && msg.pid === sessionPid) syncMyScoreFromCoop(false);
+        if (msg.pid !== sessionPid && Array.isArray(msg.cells) && msg.cells.length) {
+          const last = msg.cells[msg.cells.length - 1];
+          const pen = Math.abs(Number(msg.delta) || 5);
+          const st = Number(msg.missStreak) || 1;
+          showPenaltyBadge(last.r, last.c, `-${pen}${st >= 2 ? ` ×${st}` : ''} (${msg.nick || '친구'})`, true);
+        }
+        updateStats();
+        break;
+      }
       case 'leave': {
         if (coop.partner && coop.partner.pid === msg.pid) {
           const gone = { pid: coop.partner.pid, nick: coop.partner.nick };
@@ -3111,8 +3343,8 @@
         p.className = 'particle';
         p.style.left = cx + '%';
         p.style.top = cy + '%';
-        if (byMe) p.style.background = (mult >= 2 && i % 2 === 0) ? '#fde047' : ((cell.v && TILE_COLORS[cell.v]) || '#ffffff');
-        else p.style.background = (i % 2 === 0) ? '#c084fc' : '#a7f3d0';
+        if (byMe) p.style.background = (mult >= 2 && i % 2 === 0) ? '#ecc06a' : ((cell.v && TILE_COLORS[cell.v]) || '#d8cfc2');
+        else p.style.background = (i % 2 === 0) ? '#d9a3e0' : '#f4bfd8';
         const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.5;
         const dist = (mult >= 2 ? 34 : 26) + Math.random() * 24;
         p.style.setProperty('--dx', `${Math.cos(ang) * dist}px`);
@@ -3149,12 +3381,15 @@
     const sum = selected.reduce((a, t) => a + t.val, 0);
     const isMultiple = sum >= 10 && sum % 10 === 0;
     if (!isMultiple || selected.length < 2) {
-      if (selected.length >= 2) playNoMatchSound();
+      const wrongTiles = selected.slice();
       selected = [];
       renderSelection();
+      if (wrongTiles.length >= 3) applyPenalty(wrongTiles);
+      else if (wrongTiles.length >= 2) playNoMatchSound();
       return;
     }
     clearHint();
+    missStreak = 0;
     const cells = selected.map(t => ({ r: t.r, c: t.c, v: t.val }));
     selected = [];
     renderSelection();
@@ -3198,6 +3433,7 @@
     const earned = Math.round(basePts * mult * e.combo);
     e.score = Math.max(0, (e.score || 0) + earned);
     e.cleared = (e.cleared || 0) + count;
+    e.missStreak = 0;
     if (nick) e.nick = nick;
     const cellObjs = tiles.map(t => ({ r: t.r, c: t.c, v: t.val }));
     const values = valuesAfterClear(cellObjs);
@@ -3238,6 +3474,7 @@
     const vals = msg.grid;
     if (Array.isArray(vals)) syncGridFromValues(vals);
     const byMe = msg.byPid === sessionPid;
+    if (byMe) missStreak = 0;
     coopClearFx(msg.cells, Number(msg.sum) || 0, Number(msg.earned) || 0, Number(msg.combo) || 1, Number(msg.mult) || 1, byMe, msg.byNick);
     syncMyScoreFromCoop(byMe);
     applyPartnerSelection([]);
@@ -3285,9 +3522,9 @@
     if (!coop.active || !coop.isHost || mode !== 'coop') return;
     if (!coop.partner && !coop.ghost) { showToast('친구가 아직 없어요. 방 코드를 다시 공유해 주세요.'); return; }
     const scores = {};
-    scores[sessionPid] = { nick: myNick(), score: 0, combo: 0, bestCombo: 0, cleared: 0, lastClearAt: 0 };
+    scores[sessionPid] = { nick: myNick(), score: 0, combo: 0, bestCombo: 0, cleared: 0, lastClearAt: 0, missStreak: 0 };
     const other = coop.partner || coop.ghost;
-    scores[other.pid] = { nick: other.nick || '친구', score: 0, combo: 0, bestCombo: 0, cleared: 0, lastClearAt: 0 };
+    scores[other.pid] = { nick: other.nick || '친구', score: 0, combo: 0, bestCombo: 0, cleared: 0, lastClearAt: 0, missStreak: 0 };
     // seed bottom 3 rows on the host, then broadcast the exact grid
     clearHint();
     dragging = false;
@@ -3355,13 +3592,14 @@
     coop.lastTickSec = 0;
     coop.scores = {};
     if (msg.scores) applyCoopScores(msg.scores);
-    if (!coop.scores[sessionPid]) coop.scores[sessionPid] = { nick: myNick(), score: 0, combo: 0, bestCombo: 0, cleared: 0, lastClearAt: 0 };
+    if (!coop.scores[sessionPid]) coop.scores[sessionPid] = { nick: myNick(), score: 0, combo: 0, bestCombo: 0, cleared: 0, lastClearAt: 0, missStreak: 0 };
     const me = coop.scores[sessionPid];
     score = Math.max(0, Number(me.score) || 0);
     combo = 0;
     maxCombo = Math.max(0, Number(me.bestCombo) || 0);
     clearedCount = Math.max(0, Number(me.cleared) || 0);
     lastClearAt = 0;
+    missStreak = 0;
     overToken++;
     dropElapsed = 0;
     lastFrame = 0;
@@ -3383,7 +3621,7 @@
     renderSelection();
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(tick);
-    showToast(durSec > 0 ? `🤝 협동 시작! ${coopDurationLabel(durSec)} 안에 최대한 많이 터뜨려요` : '🤝 협동 시작! 같은 보드에서 각자 점수를 쌓아요');
+    showToast(durSec > 0 ? `🤝 같이 하기 시작! ${coopDurationLabel(durSec)} 안에 최대한 많이 터뜨려요` : '🤝 같이 하기 시작! 같은 보드에서 각자 점수를 쌓아요');
   }
 
   function coopHostGameOver(reason) {
@@ -3420,7 +3658,7 @@
     const total = totalCoopScore();
     const p = partnerInfo();
     const timeUp = !!(msg && msg.reason === 'time_up');
-    overTitle.textContent = timeUp ? '⏱ 시간 종료!' : '🤝 협동 결과';
+    overTitle.textContent = timeUp ? '⏱ 시간 종료!' : '🤝 같이 하기 결과';
     overMyLabel.classList.remove('hidden');
     finalScore.textContent = score.toLocaleString();
     coopResult.classList.remove('hidden');
@@ -3443,6 +3681,7 @@
     }
     coopTimerChip.classList.remove('warn', 'danger');
     if (coop.durationSec > 0) coopTimer.textContent = timeUp ? '00:00' : formatCoopTimer(coopRemainingMs());
+    updateStats();
     overCoopBtn.classList.add('hidden');
     overSoloBtn.classList.remove('hidden');
     overScore = score;
@@ -3555,6 +3794,7 @@
       return;
     }
     showCoopPane('lobby');
+    updateRestartBtn();
     updateCoopDurationUI();
     const host = coop.isHost;
     coopHostPane.classList.toggle('hidden', !host);
@@ -3621,7 +3861,7 @@
       await initBackend();
       if (!sb || !sbReady) {
         coopNetNote.classList.remove('hidden');
-        showCoopError('협동 하기는 인터넷이 되는 웹 주소에서만 연결돼요.');
+        showCoopError('같이 하기는 인터넷이 되는 웹 주소에서만 연결돼요.');
         return;
       }
       let code = '';
@@ -3654,7 +3894,7 @@
       await initBackend();
       if (!sb || !sbReady) {
         coopNetNote.classList.remove('hidden');
-        showCoopError('협동 하기는 인터넷이 되는 웹 주소에서만 연결돼요.');
+        showCoopError('같이 하기는 인터넷이 되는 웹 주소에서만 연결돼요.');
         return;
       }
       await joinCoopChannel(code, false);
@@ -3759,6 +3999,7 @@
     combo = 0;
     maxCombo = 0;
     lastClearAt = 0;
+    missStreak = 0;
     dropElapsed = 0;
     lastFrame = 0;
     gameOver = false;
@@ -3904,7 +4145,7 @@
   function togglePause() {
     if (!running || gameOver) return;
     if (mode === 'coop' && coop.active) {
-      showToast('협동 모드에서는 잠시 멈출 수 없어요. 친구와 같이 달려요!');
+      showToast('같이 하기에서는 잠시 멈출 수 없어요. 친구와 같이 달려요!');
       return;
     }
     paused = !paused;
