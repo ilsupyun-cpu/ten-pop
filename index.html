@@ -3189,45 +3189,96 @@
 
   /* ============================================================
      크리스마스 캐롤 오르골 — #xmasIntro 전용 (전통 캐롤 "We Wish You a Merry Christmas", 퍼블릭 도메인)
-     3/4박자 멜로디를 Web Audio만으로 연주해 오프라인·미니앱에서도 소리가 나요.
+     3/4 왈츠 편곡: 멜로디(오른손) + "쿵-짝-짝" 화음 반주(낮은 베이스 벨 · 롤링 화음 · 글록셴 반짝임)를
+     Web Audio만으로 연주해 오프라인·미니앱에서도 소리가 나요.
      소리 끄기 설정(soundOn)을 따르고, 인사 화면을 떠날 때 부드럽게 페이드아웃돼요.
      ============================================================ */
-  // [MIDI 음정, 길이(박)] — 4=G4, 5=A4, 71=B4, 72=C5, 74=D5, 76=E5, 77=F5, null은 쉼표
-  const CAROL_MELODY = [
-    // We wish you a merry Christmas
-    [67, 1], [72, 1], [72, 1], [74, 1], [72, 1], [71, 1], [69, 1], [69, 2],
-    // We wish you a merry Christmas
-    [69, 1], [74, 1], [74, 1], [76, 1], [74, 1], [72, 1], [71, 1], [67, 2],
-    // We wish you a merry Christmas
-    [67, 1], [76, 1], [76, 1], [77, 1], [76, 1], [74, 1], [72, 1], [69, 2],
-    // and a happy new year!
-    [67, 1], [67, 0.5], [69, 1], [74, 0.5], [71, 0.5], [72, 3],
-    [null, 1]
+  // MIDI: C3=48, D3=50, E3=52, F3=53, G3=55, A3=57 … C5=72, D5=74, E5=76, F5=77 … C6=84, G6=91
+  // 1박 픽업(G4, "We") + 8마디 3/4. 화음 진행(Open Score Library · Real Book 대조):
+  //   | C | F | D7 | G | E7 | Am | F→G7 | C |
+  // 마디마다 — mel: [[MIDI, 박]] 멜로디 · bass: [[마디 안 박, MIDI]] 쿵(1박, 화음 바뀌면 2박에도)
+  //            · chord: [[마디 안 박, [두 음]]] 짝(2·3박 롤링 화음) · shimmer: [[MIDI…]] 구절 첫 박 글록셴
+  //            · flourish: [[MIDI…]] 마지막 C 화음 위 상승 아르페지오
+  const CAROL_PICKUP = [67, 1];
+  const CAROL_MEASURES = [
+    { // m1 | C |
+      chordName: 'C',
+      mel: [[72, 1], [72, 0.5], [74, 0.5], [72, 0.5], [71, 0.5]],
+      bass: [[0, 48]],                      // C3
+      chord: [[1, [64, 67]], [2, [67, 72]]], // E4+G4 → G4+C5
+      shimmer: [84, 91]                     // C6+G6
+    },
+    { // m2 | F |
+      chordName: 'F',
+      mel: [[69, 1], [69, 1], [69, 1]],
+      bass: [[0, 53]],                      // F3
+      chord: [[1, [65, 69]], [2, [69, 72]]]  // F4+A4 → A4+C5
+    },
+    { // m3 | D7 |
+      chordName: 'D7',
+      mel: [[74, 1], [74, 0.5], [76, 0.5], [74, 0.5], [72, 0.5]],
+      bass: [[0, 50]],                      // D3
+      chord: [[1, [66, 69]], [2, [69, 72]]], // F#4+A4 → A4+C5
+      shimmer: [86, 93]                     // D6+A6
+    },
+    { // m4 | G |
+      chordName: 'G',
+      mel: [[71, 1], [67, 1], [67, 1]],
+      bass: [[0, 55]],                      // G3
+      chord: [[1, [67, 71]], [2, [71, 74]]]  // G4+B4 → B4+D5
+    },
+    { // m5 | E7 |
+      chordName: 'E7',
+      mel: [[76, 1], [76, 0.5], [77, 0.5], [76, 0.5], [74, 0.5]],
+      bass: [[0, 52]],                      // E3
+      chord: [[1, [64, 68]], [2, [68, 71]]], // E4+G#4 → G#4+B4
+      shimmer: [88, 95]                     // E6+B6
+    },
+    { // m6 | Am |
+      chordName: 'Am',
+      mel: [[72, 1], [69, 1], [67, 0.5], [67, 0.5]],
+      bass: [[0, 57]],                      // A3
+      chord: [[1, [64, 69]], [2, [69, 72]]]  // E4+A4 → A4+C5
+    },
+    { // m7 | F → G7 | ("and a hap-py new year" — 'py'부터 G7로 바뀜)
+      chordName: 'F-G7',
+      mel: [[69, 1], [74, 1], [71, 1]],
+      bass: [[0, 53], [1, 55]],             // F3 → G3
+      chord: [[1, [67, 71]], [2, [71, 74]]]  // G4+B4 → B4+D5
+    },
+    { // m8 | C | — 마지막 음(2박) + 3박은 쉼, 그 사이 상승 반짝임
+      chordName: 'C',
+      mel: [[72, 2]],
+      bass: [[0, 48]],                      // C3
+      chord: [[1, [64, 67]], [2, [67, 72]]], // E4+G4 → G4+C5
+      shimmer: [84, 91],                    // C6+G6
+      flourish: [84, 88, 91, 96]            // C6-E6-G6-C7 상승 아르페지오 (3박부터)
+    }
   ];
   const CAROL_BEAT = 0.35;  // 1박 = 0.35초 (0.5초의 1.4배 속도로 경쾌하게)
+  const CAROL_LOOP_BEATS = 25; // 픽업 1박 + 8마디 × 3박 = 25박 ≈ 8.75초 한 바퀴
   const CAROL_VOL = 0.5;     // 오르골 버스 볼륨
-  const carol = { out: null, idx: 0, nextTime: 0, timer: null, on: false };
+  const carol = { out: null, idx: 0, baseTime: 0, nextTime: 0, timer: null, on: false };
 
   function carolFreq(midi) {
     return 440 * Math.pow(2, (midi - 69) / 12);
   }
 
-  // 오르골 한 음: 기본음 + 2배음 + 3배음을 짧은 어택과 길게 떨어지는 여운으로 포개요.
-  function musicBoxNote(ctx, dest, freq, when, ring) {
-    const parts = [
-      [1, 1, ring],
-      [2.005, 0.3, ring * 0.6],
-      [3.01, 0.12, ring * 0.42]
-    ];
+  // 오르골/글록셴 공용 한 음: 기본음(삼각파) + 2배음 + 3배음을 짧은 어택과 길게 떨어지는 여운으로 포개요.
+  // amp = 멜로디(1) 기준 배율, ring = 초 단위 여운, bright = 글록셴처럼 2배음이 또렷한 음색.
+  function carolTone(ctx, dest, freq, when, amp, ring, bright) {
+    const parts = bright
+      ? [[1, 1, ring], [2.005, 0.34, ring * 0.55]]
+      : [[1, 1, ring], [2.005, 0.3, ring * 0.6], [3.01, 0.12, ring * 0.42]];
     for (let i = 0; i < parts.length; i++) {
-      const mul = parts[i][0], amp = parts[i][1], dur = parts[i][2];
+      const mul = parts[i][0], a = parts[i][1], dur = parts[i][2];
       try {
         const o = ctx.createOscillator();
         const g = ctx.createGain();
         o.type = i === 0 ? 'triangle' : 'sine';
         o.frequency.setValueAtTime(freq * mul, when);
         g.gain.setValueAtTime(0.0001, when);
-        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, 0.09 * amp), when + 0.008);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, 0.09 * amp * a), when + 0.008);
         g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
         o.connect(g);
         g.connect(dest);
@@ -3237,21 +3288,97 @@
     }
   }
 
+  // 멜로디 한 음 (기존 오르골 음색 그대로)
+  function musicBoxNote(ctx, dest, freq, when, ring) {
+    carolTone(ctx, dest, freq, when, 1, ring, false);
+  }
+
+  // 1박 "쿵": 낮은 베이스 벨 — 멜로디의 0.34배로 따뜻하고 여운은 길게(1.25초)
+  function carolBassNote(ctx, dest, freq, when) {
+    carolTone(ctx, dest, freq, when, 0.34, 1.25, false);
+  }
+
+  // 2·3박 "짝": 두 화음음을 18ms 간격으로 살짝 굴려 올리는 오르골 반짝임 (한 음당 멜로디의 0.18배)
+  function carolChordSparkle(ctx, dest, freqs, when) {
+    for (let i = 0; i < freqs.length; i++) {
+      carolTone(ctx, dest, freqs[i], when + i * 0.018, 0.18, 0.62, false);
+    }
+  }
+
+  // 구절 첫 박의 작은 글록셴 반짝임 (슬레이벨 느낌) — 멜로디의 0.055배로 아주 조용히
+  function carolShimmer(ctx, dest, freqs, when) {
+    for (let i = 0; i < freqs.length; i++) {
+      carolTone(ctx, dest, freqs[i], when + i * 0.03, 0.055, 0.9, true);
+    }
+  }
+
+  // 마지막 C 화음 위 상승 아르페지오 (C6-E6-G6-C7) — 오르골 태엽이 한번 감기는 듯한 마무리
+  function carolFlourish(ctx, dest, freqs, when) {
+    for (let i = 0; i < freqs.length; i++) {
+      carolTone(ctx, dest, freqs[i], when + i * 0.055, 0.052, 0.85, true);
+    }
+  }
+
+  // 3/4 왈츠 편곡을 박 위치 순서대로 펼친 이벤트 목록 (한 바퀴 = 25박)
+  const CAROL_EVENTS = (function buildCarolEvents() {
+    const evs = [];
+    evs.push({ b: 0, t: 'mel', midi: CAROL_PICKUP[0], len: CAROL_PICKUP[1] });
+    let barStart = CAROL_PICKUP[1];
+    for (let m = 0; m < CAROL_MEASURES.length; m++) {
+      const meas = CAROL_MEASURES[m];
+      let t = 0;
+      for (let i = 0; i < meas.mel.length; i++) {
+        evs.push({ b: barStart + t, t: 'mel', midi: meas.mel[i][0], len: meas.mel[i][1] });
+        t += meas.mel[i][1];
+      }
+      if (meas.bass) for (let i = 0; i < meas.bass.length; i++) evs.push({ b: barStart + meas.bass[i][0], t: 'bass', midi: meas.bass[i][1] });
+      if (meas.chord) for (let i = 0; i < meas.chord.length; i++) evs.push({ b: barStart + meas.chord[i][0], t: 'chord', notes: meas.chord[i][1] });
+      if (meas.shimmer) evs.push({ b: barStart, t: 'shimmer', notes: meas.shimmer });
+      if (meas.flourish) evs.push({ b: barStart + 2, t: 'flourish', notes: meas.flourish });
+      barStart += 3;
+    }
+    const order = { bass: 0, shimmer: 1, mel: 2, chord: 3, flourish: 4 };
+    evs.sort(function (a, c) { return a.b - c.b || order[a.t] - order[c.t]; });
+    return evs;
+  })();
+
+  function carolPlayEvent(ctx, out, ev, when) {
+    if (ev.t === 'mel') {
+      const dur = ev.len * CAROL_BEAT;
+      const ring = Math.min(1.5, Math.max(0.52, dur * 1.55));
+      musicBoxNote(ctx, out, carolFreq(ev.midi), when, ring);
+    } else if (ev.t === 'bass') {
+      carolBassNote(ctx, out, carolFreq(ev.midi), when);
+    } else if (ev.t === 'chord') {
+      carolChordSparkle(ctx, out, ev.notes.map(carolFreq), when);
+    } else if (ev.t === 'shimmer') {
+      carolShimmer(ctx, out, ev.notes.map(carolFreq), when);
+    } else if (ev.t === 'flourish') {
+      carolFlourish(ctx, out, ev.notes.map(carolFreq), when);
+    }
+  }
+
   function carolTick() {
     const ctx = audioCtx;
     if (!carol.on || !ctx || !carol.out) return;
     if (ctx.state !== 'running') return; // 첫 터치 전(iOS 자동재생 차단)에는 조용히 기다려요
-    if (carol.nextTime < ctx.currentTime - 0.25) carol.nextTime = ctx.currentTime + 0.08;
+    if (carol.nextTime < ctx.currentTime - 0.3) {
+      // 타이머가 많이 밀렸으면(화면 잠금 등) 지금부터 픽업으로 다시 시작해요
+      carol.baseTime = ctx.currentTime + 0.08;
+      carol.idx = 0;
+      carol.nextTime = carol.baseTime;
+    }
     let guard = 0;
-    while (carol.nextTime < ctx.currentTime + 0.5 && guard++ < 10) {
-      const step = CAROL_MELODY[carol.idx];
-      const dur = step[1] * CAROL_BEAT;
-      if (step[0] !== null) {
-        const ring = Math.min(1.5, Math.max(0.52, dur * 1.55));
-        musicBoxNote(ctx, carol.out, carolFreq(step[0]), carol.nextTime, ring);
+    while (carol.nextTime < ctx.currentTime + 0.55 && guard++ < 24) {
+      const ev = CAROL_EVENTS[carol.idx];
+      carolPlayEvent(ctx, carol.out, ev, carol.baseTime + ev.b * CAROL_BEAT);
+      carol.idx++;
+      if (carol.idx >= CAROL_EVENTS.length) {
+        carol.idx = 0;
+        carol.baseTime += CAROL_LOOP_BEATS * CAROL_BEAT; // 한 바퀴(25박) 뒤 다시 픽업으로
       }
-      carol.nextTime += dur;
-      carol.idx = (carol.idx + 1) % CAROL_MELODY.length;
+      const next = CAROL_EVENTS[carol.idx];
+      carol.nextTime = carol.baseTime + next.b * CAROL_BEAT;
     }
   }
 
@@ -3267,8 +3394,9 @@
       carol.out = out;
       carol.on = true;
       carol.idx = 0;
-      carol.nextTime = ctx.currentTime + 0.15;
-      carol.timer = setInterval(carolTick, 120);
+      carol.baseTime = ctx.currentTime + 0.15;
+      carol.nextTime = carol.baseTime;
+      carol.timer = setInterval(carolTick, 100);
       carolTick();
     } catch (e) {}
   }
