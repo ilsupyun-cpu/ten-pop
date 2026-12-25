@@ -2893,8 +2893,12 @@
     return vals;
   }
 
-  // Reconcile the local board with an authoritative value grid, keeping
-  // existing tile DOM (so gravity slides smoothly) and popping removed ones.
+  // Reconcile the local board with an authoritative value grid.
+  // 1) A tile already in its own cell with the same value stays completely
+  //    untouched (no DOM move, no class/style churn, no re-animation).
+  // 2) Only genuinely moved tiles slide; 3) truly new cells get a fresh tile
+  //    node with the local drop-in animation. This keeps a row_spawn on the
+  //    guest from shuffling/rebuilding the whole board (Android flicker fix).
   function syncGridFromValues(values) {
     if (!Array.isArray(values)) return { removed: [], moved: [], fresh: [] };
     const oldTiles = [];
@@ -2906,24 +2910,35 @@
     const used = new Set();
     const next = emptyGrid();
     const fresh = [];
-    const placed = [];
     const moved = [];
+
+    // Pass 1: same cell, same value → keep the existing tile node untouched.
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         const v = values[r] ? values[r][c] : null;
         if (v == null) continue;
-        let t = null;
-        if (grid[r] && grid[r][c] && grid[r][c].val === v && !used.has(grid[r][c])) t = grid[r][c];
-        if (!t) {
-          let best = null;
-          let bestD = 1e9;
-          for (const o of oldTiles) {
-            if (used.has(o) || o.val !== v) continue;
-            const d = Math.abs(o.r - r) + (o.c === c ? 0 : 20 + Math.abs(o.c - c));
-            if (d < bestD) { bestD = d; best = o; }
-          }
-          t = best;
+        const cur = grid[r][c];
+        if (cur && cur.val === v && !used.has(cur)) {
+          used.add(cur);
+          next[r][c] = cur;
         }
+      }
+    }
+
+    // Pass 2: remaining cells → nearest unused tile of the same value (slides),
+    // otherwise a brand-new tile node.
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const v = values[r] ? values[r][c] : null;
+        if (v == null || next[r][c]) continue;
+        let best = null;
+        let bestD = 1e9;
+        for (const o of oldTiles) {
+          if (used.has(o) || o.val !== v) continue;
+          const d = Math.abs(o.r - r) + (o.c === c ? 0 : 20 + Math.abs(o.c - c));
+          if (d < bestD) { bestD = d; best = o; }
+        }
+        let t = best;
         if (t) {
           used.add(t);
           if (t.r !== r || t.c !== c) { t.r = r; t.c = c; moved.push(t); }
@@ -2932,9 +2947,9 @@
           fresh.push(t);
         }
         next[r][c] = t;
-        placed.push(t);
       }
     }
+
     const removed = [];
     for (const o of oldTiles) {
       if (used.has(o)) continue;
@@ -2949,8 +2964,8 @@
     }
     grid = next;
     if (hintIds.size) clearHint();
-    // Only tiles that actually changed cell move; stationary tiles are not touched
-    // at all (no style/class churn on a row_spawn -> no Android whole-board flash).
+    // Only tiles whose cell actually changed move; stationary tiles are not
+    // touched at all (no style/class churn on a row_spawn → no whole-board flash).
     for (const t of moved) {
       if (t.el) placeTileEl(t);
     }
