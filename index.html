@@ -1385,6 +1385,98 @@
   .toast.hidden { display: none; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+  /* ============================================================
+     Intro splash (first load only · tap to skip · auto fade ~1.4s)
+     ============================================================ */
+  .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: linear-gradient(180deg, #f6f2eb 0%, #eef2f5 100%);
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .intro.hidden { opacity: 0; visibility: hidden; }
+  .intro.instant { transition: none; }
+  .intro-tiles {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .intro-tile {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 32px;
+    line-height: 1;
+    box-shadow: 0 4px 0 rgba(120, 100, 75, 0.18), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+    opacity: 0;
+    transform: scale(0.4) translateY(12px);
+    animation: introPop 0.42s cubic-bezier(0.2, 1.3, 0.4, 1) forwards;
+  }
+  .intro-tile.t3 {
+    background: linear-gradient(180deg, #ffe8ec 0%, #ffd6dc 100%);
+    color: #9f3548;
+    box-shadow: 0 4px 0 #e8a9b6, inset 0 2px 0 rgba(255, 255, 255, 0.7);
+    animation-delay: 0.1s;
+  }
+  .intro-tile.t7 {
+    background: linear-gradient(180deg, #e6f7e9 0%, #d8f1dc 100%);
+    color: #2e6e44;
+    box-shadow: 0 4px 0 #a8d4b3, inset 0 2px 0 rgba(255, 255, 255, 0.7);
+    animation-delay: 0.24s;
+  }
+  .intro-tile.t10 {
+    width: 72px;
+    background: linear-gradient(180deg, #e2f5fb 0%, #d2eef7 100%);
+    color: #25607a;
+    box-shadow: 0 4px 0 #9fcfdd, inset 0 2px 0 rgba(255, 255, 255, 0.7);
+    animation-delay: 0.46s;
+  }
+  .intro-op {
+    font-family: var(--font-display);
+    font-size: 22px;
+    color: #8a93a0;
+    opacity: 0;
+    animation: introFade 0.3s ease forwards;
+  }
+  .op-plus { animation-delay: 0.18s; }
+  .op-arrow { animation-delay: 0.38s; }
+  .intro-title {
+    font-family: var(--font-display);
+    font-size: 46px;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: #3a4450;
+    opacity: 0;
+    animation: introRise 0.4s ease 0.5s forwards;
+  }
+  .intro-sub {
+    font-family: var(--font-display);
+    font-size: 16px;
+    color: #5f6b78;
+    opacity: 0;
+    animation: introRise 0.4s ease 0.66s forwards;
+  }
+  @keyframes introPop {
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes introFade { to { opacity: 1; } }
+  @keyframes introRise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+
   /* Responsive polish on wide screens */
   @media (min-width: 700px) {
     .app { padding: 18px 24px; }
@@ -1394,6 +1486,18 @@
 </style>
 </head>
 <body>
+<!-- 인트로 스플래시: 첫 화면에만 잠깐 보이고, 탭하면 즉시 사라져요 -->
+<div class="intro" id="introScreen" role="presentation" aria-hidden="true">
+  <div class="intro-tiles">
+    <span class="intro-tile t3">3</span>
+    <span class="intro-op op-plus">+</span>
+    <span class="intro-tile t7">7</span>
+    <span class="intro-op op-arrow">→</span>
+    <span class="intro-tile t10">10</span>
+  </div>
+  <div class="intro-title">텐 팝</div>
+  <div class="intro-sub">손가락으로 이어서 10을 만들자!</div>
+</div>
 <div class="app">
   <div class="shell">
     <div class="topbar">
@@ -4658,6 +4762,30 @@
   /* ============================================================
      Init
      ============================================================ */
+  // 인트로 스플래시: 첫 화면에만 잠깐(약 1.4초) 보이고, 아무 곳이나 탭하면 즉시 사라져요.
+  // ?room=XXXX 초대 링크로 들어오면 인트로를 건너뛰고 바로 방으로 들어갑니다.
+  (function initIntro() {
+    const el = document.getElementById('introScreen');
+    if (!el) return;
+    let done = false;
+    const dismiss = () => {
+      if (done) return;
+      done = true;
+      el.classList.add('hidden');
+      setTimeout(() => { try { el.remove(); } catch (e) {} }, 520);
+    };
+    let roomCode = '';
+    try { roomCode = String(new URLSearchParams(location.search).get('room') || '').replace(/\D/g, '').slice(0, 4); } catch (e) {}
+    if (/^\d{4}$/.test(roomCode)) {
+      el.classList.add('instant', 'hidden');
+      done = true;
+      setTimeout(() => { try { el.remove(); } catch (e) {} }, 60);
+      return;
+    }
+    el.addEventListener('pointerdown', dismiss);
+    el.addEventListener('click', dismiss);
+    setTimeout(dismiss, 1400);
+  })();
   updateSoundBtn();
   updateStats();
   updateCoopDurationUI();
