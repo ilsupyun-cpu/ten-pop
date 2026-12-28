@@ -631,16 +631,92 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* 새 블럭이 자기 칸 위에서만 아주 짧게 '툭' 내려앉는 입장 애니메이션.
-     기존 블럭에는 절대 다시 걸리지 않는다 (Android/갤럭시 전체 깜빡임 방지). */
+  /* 새 블럭이 자기 칸 위에서만 확실하게 떨어져 착지 스쿼시 → 반동 바운스 후 정위치에 안착하는 입장 애니메이션.
+     기존 블럭에는 절대 다시 걸리지 않는다 (Android/갤럭시 전체 깜빡임 방지).
+     --drop-delay(ms)로 여러 칸이 함께 생길 때 칸마다 시차를 줄 수 있고, transform/opacity만 써서 GPU 가속을 유지한다. */
   .tile.drop-in {
-    animation: tileDropIn 0.24s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+    animation: tileDropIn var(--drop-dur, 0.42s) linear var(--drop-delay, 0ms) both;
+    transition: none;
   }
   @keyframes tileDropIn {
-    0% { transform: translate3d(var(--tx, 0%), calc(var(--ty, 0%) - 45%), 0) scale(0.96); opacity: 0.55; }
-    62% { transform: translate3d(var(--tx, 0%), calc(var(--ty, 0%) + 3.5%), 0) scale(1.02); opacity: 1; }
-    82% { transform: translate3d(var(--tx, 0%), calc(var(--ty, 0%) - 1.2%), 0) scale(0.994); opacity: 1; }
-    100% { transform: translate3d(var(--tx, 0%), var(--ty, 0%), 0) scale(1); opacity: 1; }
+    0% {
+      transform: translate3d(var(--tx, 0%), calc(var(--ty, 0%) - 150%), 0) scale(0.94, 1.08);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.92, 0.56); /* 점점 빨라지는 가속 낙하 */
+    }
+    10% { opacity: 1; }
+    56% {
+      transform: translate3d(var(--tx, 0%), calc(var(--ty, 0%) + 1.5%), 0) scale(1.12, 0.86); /* 착지 스쿼시 */
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.18, 0.72, 0.28, 1);
+    }
+    74% {
+      transform: translate3d(var(--tx, 0%), calc(var(--ty, 0%) - 13%), 0) scale(0.95, 1.06); /* 반동으로 튀어오름 */
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+    }
+    88% {
+      transform: translate3d(var(--tx, 0%), calc(var(--ty, 0%) + 1.2%), 0) scale(1.035, 0.965); /* 두 번째 착지 */
+      opacity: 1;
+      animation-timing-function: ease-out;
+    }
+    100% {
+      transform: translate3d(var(--tx, 0%), var(--ty, 0%), 0) scale(1, 1);
+      opacity: 1;
+    }
+  }
+  /* 낙하·착지 순간에만 바닥에 닿는 그림자가 살짝 짙어졌다 사라진다 (opacity/transform만 사용) */
+  .tile::after {
+    content: "";
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    top: 86%;
+    height: 22%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(74, 62, 46, 0.42) 0%, rgba(74, 62, 46, 0.18) 48%, rgba(74, 62, 46, 0) 74%);
+    opacity: 0;
+    transform: scale(0.6);
+    pointer-events: none;
+    z-index: -1;
+  }
+  .tile.drop-in::after {
+    animation: tileDropShadow var(--drop-dur, 0.42s) linear var(--drop-delay, 0ms) both;
+  }
+  @keyframes tileDropShadow {
+    0%, 44% { opacity: 0; transform: scale(0.55); }
+    57% { opacity: 0.85; transform: scale(1.06, 1); }
+    76% { opacity: 0.4; transform: scale(0.86); }
+    90% { opacity: 0.62; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.8); }
+  }
+  /* 블럭을 지운 뒤 위 블럭이 빈칸으로 중력 낙하할 때: 떨어진 행 수에 맞춘 가속 낙하 + 착지 스쿼시·바운스.
+     실제로 아래로 내려온 블럭에만 붙이고, 가만히 있던 블럭은 건드리지 않는다 (갤럭시 깜빡임 방지). */
+  .tile.fall {
+    z-index: 5;
+    transition: none;
+    animation: tileFall var(--fall-dur, 0.34s) linear var(--fall-delay, 0ms) both;
+  }
+  @keyframes tileFall {
+    0% {
+      transform: translate3d(var(--fall-x, var(--tx, 0%)), var(--fall-from, var(--ty, 0%)), 0) scale(0.97, 1.07);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.58); /* 점점 빨라지는 가속 낙하 */
+    }
+    60% {
+      transform: translate3d(var(--tx, 0%), calc(var(--ty, 0%) + 1.4%), 0) scale(1.12, 0.86); /* 착지 스쿼시 */
+      animation-timing-function: cubic-bezier(0.18, 0.72, 0.28, 1);
+    }
+    78% {
+      transform: translate3d(var(--tx, 0%), calc(var(--ty, 0%) - var(--fall-bounce, 8%)), 0) scale(0.96, 1.05); /* 반동 */
+      animation-timing-function: ease-in;
+    }
+    91% {
+      transform: translate3d(var(--tx, 0%), calc(var(--ty, 0%) + 0.9%), 0) scale(1.03, 0.97);
+      animation-timing-function: ease-out;
+    }
+    100% {
+      transform: translate3d(var(--tx, 0%), var(--ty, 0%), 0) scale(1, 1);
+    }
   }
 
   /* 선택·터짐 중인 블록은 이웃 위에 살짝 떠 보이게 */
@@ -2476,6 +2552,8 @@
     .board-frame { transform: none; }
     .board-frame.board-shake, .board-frame.board-shake-big { animation: none; }
     .tile.drop-in { animation: tileDropInReduced 0.14s ease-out both; }
+    .tile.drop-in::after { animation: none; }
+    .tile.fall { animation: none; }
     @keyframes tileDropInReduced {
       0% { transform: translate3d(var(--tx, 0%), var(--ty, 0%), 0); opacity: 0.5; }
       100% { transform: translate3d(var(--tx, 0%), var(--ty, 0%), 0); opacity: 1; }
@@ -2625,7 +2703,8 @@
   </defs>
 </svg>
 
-<!-- 2026 크리스마스 인사 화면: 퍼즐 블럭 트리와 인사말이 먼저 반짝이고, 5초 뒤 안내 문구가 뜨면 화면을 터치해 텐 팡 인트로로 넘어가요 -->
+<!-- 2026 크리스마스 인사 화면: 기기 로컬 날짜가 12/24~12/26이거나 ?msg=/?to= 맞춤 카드 주소로 들어왔을 때만 보여요.
+     퍼즐 블럭 트리와 인사말이 먼저 반짝이고, 5초 뒤 안내 문구가 뜨면 화면을 터치해 텐 팡 인트로로 넘어가요 -->
 <div class="xmas-intro" id="xmasIntro" role="presentation" aria-hidden="true">
   <div class="xmas-snow" id="xmasSnow" aria-hidden="true"></div>
   <button class="xmas-sound" id="xmasSoundBtn" type="button" aria-label="캐롤 소리 끄기" title="캐롤 소리 끄기">
@@ -3785,9 +3864,12 @@
     return 1 + Math.floor(Math.random() * 9);
   }
 
+  const DROP_DURATION_MS = 420; // 새 블럭 낙하·착지 스쿼시·바운스 전체 길이 (CSS --drop-dur 기본값과 동일)
+  const DROP_STAGGER_MS = 26;   // 한 줄에 여러 블럭이 같이 생길 때 칸(열)마다 주는 시차
+
   // Each tile owns ONE persistent DOM node for its whole life (until it is
   // cleared). Position is driven by --tx/--ty, so a freshly added tile plays a
-  // tiny local drop-in animation on itself (CSS keyframes) instead of sweeping
+  // local drop-in animation on itself (CSS keyframes) instead of sweeping
   // across the whole board, and NO existing tile node is ever touched or
   // re-animated on a row drop (fixes Android/Samsung whole-board flicker).
   function createTileEl(tile, opts) {
@@ -3807,10 +3889,17 @@
     el.style.setProperty('--ty', `${tile.r * 100}%`);
     tilesLayer.appendChild(el);
     if (!opts || opts.animate !== false) {
+      const delay = Math.max(0, Number(opts && opts.delay) || 0);
+      el.style.setProperty('--drop-dur', `${DROP_DURATION_MS}ms`);
+      el.style.setProperty('--drop-delay', `${delay}ms`);
       el.classList.add('drop-in');
-      const clear = () => el.classList.remove('drop-in');
-      el.addEventListener('animationend', clear, { once: true });
-      setTimeout(clear, 340);
+      const clear = () => {
+        el.removeEventListener('animationend', onEnd);
+        el.classList.remove('drop-in');
+      };
+      const onEnd = (e) => { if (e.target === el) clear(); };
+      el.addEventListener('animationend', onEnd);
+      setTimeout(clear, DROP_DURATION_MS + delay + 120);
     }
   }
 
@@ -3820,7 +3909,33 @@
     tile.el.style.setProperty('--ty', `${tile.r * 100}%`);
   }
 
-  function spawnBlock(preferredCol = -1, instantRow = -1) {
+  // 블럭을 지워 위 블럭이 빈칸으로 내려왔을 때, 실제로 내려온 블럭에만 붙이는 중력 낙하 애니메이션.
+  // 행이 많이 내려올수록 오래·높게 떨어지고, 착지 순간 스쿼시 후 반동으로 튀어오릅니다.
+  // 움직이지 않은 블럭은 이 함수를 부르지 않으므로 전체 보드가 깜빡이지 않아요.
+  function playFallAnim(tile, fromR, fromC) {
+    const el = tile && tile.el;
+    if (!el) return;
+    const rows = Math.max(1, Math.round(tile.r - fromR));
+    const dur = Math.min(0.5, 0.22 + 0.11 * Math.sqrt(rows));
+    const bounce = Math.min(20, 6 + rows * 4);
+    el.style.setProperty('--fall-x', `${fromC * 100}%`);
+    el.style.setProperty('--fall-from', `${fromR * 100}%`);
+    el.style.setProperty('--fall-bounce', `${bounce}%`);
+    el.style.setProperty('--fall-dur', `${dur.toFixed(3)}s`);
+    el.classList.remove('drop-in', 'fall');
+    // 같은 블럭이 연달아 내려올 때도 처음부터 다시 떨어지도록 레이아웃을 한 번 읽어 애니메이션을 재시작해요.
+    void el.offsetWidth;
+    el.classList.add('fall');
+    const clear = () => {
+      el.removeEventListener('animationend', onEnd);
+      el.classList.remove('fall');
+    };
+    const onEnd = (e) => { if (e.target === el) clear(); };
+    el.addEventListener('animationend', onEnd);
+    setTimeout(clear, dur * 1000 + 140);
+  }
+
+  function spawnBlock(preferredCol = -1, instantRow = -1, dropDelay = 0) {
     const openCols = [];
     for (let c = 0; c < COLS; c++) {
       if (getLandingRow(c) >= 0) openCols.push(c);
@@ -3847,7 +3962,7 @@
     const val = pickSmartValue();
     const tile = { id: nextId++, r, c: col, val, el: null };
     grid[r][col] = tile;
-    createTileEl(tile);
+    createTileEl(tile, { delay: dropDelay });
 
     updateDangerVisual();
 
@@ -3891,6 +4006,7 @@
             grid[r][c] = null;
             t.r = writeR;
             placeTileEl(t);
+            playFallAnim(t, r, c);
             moved = true;
           }
           writeR--;
@@ -4940,7 +5056,11 @@
         let t = best;
         if (t) {
           used.add(t);
-          if (t.r !== r || t.c !== c) { t.r = r; t.c = c; moved.push(t); }
+          if (t.r !== r || t.c !== c) {
+            const fromR = t.r, fromC = t.c;
+            t.r = r; t.c = c;
+            moved.push({ tile: t, fromR, fromC });
+          }
         } else {
           t = { id: nextId++, r, c, val: v, el: null };
           fresh.push(t);
@@ -4973,10 +5093,16 @@
     if (hintIds.size) clearHint();
     // Only tiles whose cell actually changed move; stationary tiles are not
     // touched at all (no style/class churn on a row_spawn → no whole-board flash).
-    for (const t of moved) {
-      if (t.el) placeTileEl(t);
+    // 실제로 아래로 내려온 블럭에는 떨어진 거리에 맞는 낙하·바운스 애니메이션을 붙입니다.
+    for (const m of moved) {
+      const t = m.tile;
+      if (!t.el) continue;
+      placeTileEl(t);
+      playFallAnim(t, m.fromR, m.fromC);
     }
-    for (const t of fresh) createTileEl(t);
+    // 새로 생긴 블럭이 여러 개면 열마다 짧은 시차를 줘 물결처럼 떨어뜨려요.
+    const freshStagger = fresh.length > 1;
+    for (const t of fresh) createTileEl(t, { delay: freshStagger ? t.c * DROP_STAGGER_MS : 0 });
     updateDangerVisual();
     if (selected.length && (moved.length > 0 || removed.length > 0)) {
       selected = [];
@@ -5902,6 +6028,7 @@
     showAttackBadge(values.length);
     playAttackInSound();
     const placed = [];
+    let attackIdx = 0;
     for (const v of values) {
       const openCols = [];
       for (let c = 0; c < COLS; c++) {
@@ -5914,10 +6041,13 @@
       const r = getLandingRow(col);
       const tile = { id: nextId++, r, c: col, val: v, el: null };
       grid[r][col] = tile;
-      createTileEl(tile);
+      const delay = attackIdx * DROP_STAGGER_MS;
+      attackIdx++;
+      createTileEl(tile, { delay });
       if (tile.el) {
-        tile.el.classList.add('attack');
-        setTimeout(() => { if (tile.el) tile.el.classList.remove('attack'); }, 1050);
+        const attackEl = tile.el;
+        setTimeout(() => { attackEl.classList.add('attack'); }, delay + 140);
+        setTimeout(() => { attackEl.classList.remove('attack'); }, delay + 140 + 1050);
       }
       placed.push(tile);
       spawnAttackSpark(tile);
@@ -6148,7 +6278,7 @@
     fxLayer.innerHTML = '';
     pathSvg.innerHTML = '';
     for (let r = ROWS - 1; r >= ROWS - 3; r--) {
-      for (let c = 0; c < COLS; c++) spawnBlock(c, r);
+      for (let c = 0; c < COLS; c++) spawnBlock(c, r, c * DROP_STAGGER_MS);
     }
     coop.version = 1;
     coop.level = 1;
@@ -6284,7 +6414,7 @@
       coop.vsSentAt = 0;
       clearVersusMiniBoard();
       for (let r = ROWS - 1; r >= ROWS - 3; r--) {
-        for (let c = 0; c < COLS; c++) spawnBlock(c, r);
+        for (let c = 0; c < COLS; c++) spawnBlock(c, r, c * DROP_STAGGER_MS);
       }
       versusScheduleBoardSync();
     } else {
@@ -6764,9 +6894,10 @@
     updateCoopHud();
 
     // Seed bottom 3 rows nicely (18 starting blocks) so action begins right away!
+    // 열(column)마다 26ms씩 시차를 줘서 블럭이 왼쪽→오른쪽으로 물결처럼 떨어집니다.
     for (let r = ROWS - 1; r >= ROWS - 3; r--) {
       for (let c = 0; c < COLS; c++) {
-        spawnBlock(c, r);
+        spawnBlock(c, r, c * DROP_STAGGER_MS);
       }
     }
     updateStats();
@@ -7854,18 +7985,44 @@
       hideXmasIntro(true);
       return;
     }
-    // 2026 크리스마스: 먼저 퍼즐 블럭 트리 인사 화면(#xmasIntro)을 보여 주고, 5초 뒤 안내 문구가 뜬 다음
-    // 화면을 터치하면 그때부터 텐 팡 인트로(3.2초)가 시작돼요.
-    showXmasIntro(() => {
+    // 2026 크리스마스 인사 화면(#xmasIntro)은 아래 둘 중 하나일 때만 보여요:
+    //  1) 기기 로컬 날짜가 크리스마스 시즌(12/24~12/26)
+    //  2) ?msg= 또는 ?to= 맞춤 카드 주소로 들어온 경우 (날짜와 무관하게 축하 카드를 보여 줌)
+    // 평소에는 건너뛰고 오르골 캐럴도 재생하지 않은 채 곧바로 텐 팡 인트로(3.2초)로 들어가요.
+    function shouldShowXmasIntro() {
+      try {
+        const qp = new URLSearchParams(location.search);
+        if (qp.has('msg') || qp.has('to')) return true;
+      } catch (e) {}
+      const now = new Date();
+      const m = now.getMonth() + 1; // 1~12
+      const d = now.getDate();
+      return m === 12 && d >= 24 && d <= 26;
+    }
+    const playPlainIntro = () => {
       buildIntro();
-      // 인사 화면이 사라지는 동안 같은 터치의 click이 인트로로 넘어가지 않도록, 페이드가 끝난 뒤에 인트로 조작을 켭니다.
-      setTimeout(() => {
-        if (done) return;
-        el.addEventListener('pointerdown', dismiss);
-        el.addEventListener('click', dismiss);
-        setTimeout(dismiss, 3200);
-      }, 430);
-    });
+      el.addEventListener('pointerdown', dismiss);
+      el.addEventListener('click', dismiss);
+      setTimeout(dismiss, 3200);
+    };
+    if (shouldShowXmasIntro()) {
+      // 2026 크리스마스: 먼저 퍼즐 블럭 트리 인사 화면(#xmasIntro)을 보여 주고, 5초 뒤 안내 문구가 뜬 다음
+      // 화면을 터치하면 그때부터 텐 팡 인트로(3.2초)가 시작돼요.
+      showXmasIntro(() => {
+        buildIntro();
+        // 인사 화면이 사라지는 동안 같은 터치의 click이 인트로로 넘어가지 않도록, 페이드가 끝난 뒤에 인트로 조작을 켭니다.
+        setTimeout(() => {
+          if (done) return;
+          el.addEventListener('pointerdown', dismiss);
+          el.addEventListener('click', dismiss);
+          setTimeout(dismiss, 3200);
+        }, 430);
+      });
+    } else {
+      // 평소(크리스마스 시즌·맞춤 주소 모두 아님): 인사 화면은 숨기고 캐럴도 틀지 않아요.
+      hideXmasIntro(true);
+      playPlainIntro();
+    }
   })();
   updateSoundBtn();
   updateStats();
